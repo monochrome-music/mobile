@@ -154,8 +154,15 @@ pub(crate) fn parse_track(o: &Obj, fallback: Option<&str>) -> Option<Track> {
     if artists.is_empty() {
         artists.extend(ref_from_obj(o, "artist"));
     }
-    let d = double_of(o, "duration").unwrap_or(0.0);
+    let d = o.get("duration").map(crate::legacy::duration_secs).unwrap_or(0.0);
     let kind = str_of(o, "type");
+    let first_artist = artists.first().map(|a| a.name.clone()).unwrap_or_default();
+    if let Some(a) = album {
+        crate::legacy::note_album(&str_of(a, "id").unwrap_or_default(), &str_of(a, "title").unwrap_or_default(), &first_artist);
+    }
+    for a in &artists {
+        crate::legacy::note_artist(&a.id, &a.name);
+    }
     Some(Track {
         id,
         title: str_of(o, "title").unwrap_or_else(|| "Unknown title".into()),
@@ -192,9 +199,12 @@ pub(crate) fn parse_album(o: &Obj, fallback: &str) -> Album {
     if artists.is_empty() {
         artists = refs_from_array(o, "artists");
     }
+    let id = str_of(o, "id").unwrap_or_else(|| fallback.into());
+    let title = str_of(o, "title").unwrap_or_else(|| "Unknown album".into());
+    crate::legacy::note_album(&id, &title, artists.first().map(|a| a.name.as_str()).unwrap_or(""));
     Album {
-        id: str_of(o, "id").unwrap_or_else(|| fallback.into()),
-        title: str_of(o, "title").unwrap_or_else(|| "Unknown album".into()),
+        id,
+        title,
         artists,
         artwork: [str_of(o, "cover"), str_of(o, "image")].into_iter().flatten().find(|s| url_like(s)),
         release_date: str_of(o, "releaseDate"),
@@ -211,9 +221,12 @@ pub(crate) fn min_artist(a: &Artist, added_at: i64) -> Obj {
 }
 
 pub(crate) fn parse_artist(o: &Obj, fallback: &str) -> Artist {
+    let id = str_of(o, "id").unwrap_or_else(|| fallback.into());
+    let name = str_of(o, "name").unwrap_or_else(|| "Unknown artist".into());
+    crate::legacy::note_artist(&id, &name);
     Artist {
-        id: str_of(o, "id").unwrap_or_else(|| fallback.into()),
-        name: str_of(o, "name").unwrap_or_else(|| "Unknown artist".into()),
+        id,
+        name,
         avatar: [str_of(o, "picture"), str_of(o, "image")].into_iter().flatten().find(|s| url_like(s)),
     }
 }

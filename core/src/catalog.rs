@@ -63,6 +63,11 @@ impl Catalog {
         if let Some(p) = self.albums.lock().unwrap().get(id) {
             return Ok(p.clone());
         }
+        if let Some(real) = self.legacy_album(id).await {
+            let page = Box::pin(self.album_inner(&real)).await?;
+            self.albums.lock().unwrap().insert(id.to_string(), page.clone());
+            return Ok(page);
+        }
         let root = self.get(&format!("/releases/{}", enc(id))).await?;
         let root = root.as_object().ok_or_else(malformed)?;
         let album = parse_album(root).ok_or_else(|| CoreError::Malformed("Malformed album".into()))?;
@@ -81,9 +86,40 @@ impl Catalog {
         Ok(page)
     }
 
+    async fn legacy_album(&self, id: &str) -> Option<String> {
+        use crate::legacy::{album_hint, is_legacy_id, norm};
+        if !is_legacy_id(id) {
+            return None;
+        }
+        let (title, artist) = album_hint(id)?;
+        let root = self.get(&format!("/search/releases?q={}&limit=10", enc(format!("{artist} {title}").trim()))).await.ok()?;
+        let (t, a) = (norm(&title), norm(&artist));
+        let hit = objects(arr_of(root.as_object()?, "releases"))
+            .filter_map(parse_album)
+            .find(|al| norm(&al.title) == t && (a.is_empty() || al.artists.iter().any(|r| norm(&r.name) == a)));
+        hit.map(|al| al.id)
+    }
+
+    async fn legacy_artist(&self, id: &str) -> Option<String> {
+        use crate::legacy::{artist_hint, is_legacy_id, norm};
+        if !is_legacy_id(id) {
+            return None;
+        }
+        let name = artist_hint(id)?;
+        let root = self.get(&format!("/search/artists?q={}&limit=10", enc(&name))).await.ok()?;
+        let n = norm(&name);
+        let hit = objects(arr_of(root.as_object()?, "artists")).filter_map(parse_artist).find(|ar| norm(&ar.name) == n);
+        hit.map(|ar| ar.id)
+    }
+
     pub async fn artist_inner(&self, id: &str) -> Result<ArtistPage> {
         if let Some(p) = self.artists.lock().unwrap().get(id) {
             return Ok(p.clone());
+        }
+        if let Some(real) = self.legacy_artist(id).await {
+            let page = Box::pin(self.artist_inner(&real)).await?;
+            self.artists.lock().unwrap().insert(id.to_string(), page.clone());
+            return Ok(page);
         }
         let root = self.get(&format!("/artists/{}", enc(id))).await?;
         let root = root.as_object().ok_or_else(malformed)?;

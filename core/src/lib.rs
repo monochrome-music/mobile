@@ -13,6 +13,7 @@ mod export;
 mod home;
 mod http;
 mod json;
+mod legacy;
 mod library;
 mod links;
 mod listener;
