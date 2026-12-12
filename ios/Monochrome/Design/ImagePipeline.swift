@@ -11,7 +11,7 @@ actor ImagePipeline {
         let config = URLSessionConfiguration.default
         config.urlCache = URLCache(memoryCapacity: 16 << 20, diskCapacity: 256 << 20)
         config.requestCachePolicy = .returnCacheDataElseLoad
-        config.timeoutIntervalForRequest = 8
+        config.timeoutIntervalForRequest = 15
         return URLSession(configuration: config)
     }()
 
@@ -49,23 +49,48 @@ actor ImagePipeline {
         return img
     }
 
+    private static let retryDelays: [UInt64] = [1, 3]
+
     private static func load(_ url: URL, session: URLSession) async -> Data? {
+        for attempt in 0...retryDelays.count {
+            switch await loadOnce(url, session: session) {
+            case .done(let data): return data
+            case .gone: return nil
+            case .retry:
+                guard attempt < retryDelays.count, !Task.isCancelled else { return nil }
+                try? await Task.sleep(nanoseconds: retryDelays[attempt] * 1_000_000_000)
+            }
+        }
+        return nil
+    }
+
+    private enum Outcome { case done(Data), gone, retry }
+
+    private static func retryable(_ status: Int) -> Bool { status >= 500 || status == 429 || status == 408 }
+
+    private static func loadOnce(_ url: URL, session: URLSession) async -> Outcome {
         let req = URLRequest(url: url)
         let cache = session.configuration.urlCache
         if Net.fallback {
-            if let hit = cache?.cachedResponse(for: req) { return hit.data }
+            if let hit = cache?.cachedResponse(for: req) { return .done(hit.data) }
         } else {
             do {
-                return try await session.data(for: req).0
+                let (data, resp) = try await session.data(for: req)
+                let status = (resp as? HTTPURLResponse)?.statusCode ?? 200
+                if (200..<300).contains(status) { return .done(data) }
+                return retryable(status) ? .retry : .gone
             } catch {
-                guard Net.isTransport(error), await Net.confirm(url) else { return nil }
+                if (error as? URLError)?.code == .cancelled { return .gone }
+                guard Net.isTransport(error) else { return .gone }
+                guard await Net.confirm(url) else { return .retry }
             }
         }
-        guard let r = try? await Net.fetch(url), (200..<300).contains(r.status) else { return nil }
+        guard let r = try? await Net.fetch(url) else { return .retry }
+        guard (200..<300).contains(r.status) else { return retryable(r.status) ? .retry : .gone }
         if let resp = HTTPURLResponse(url: url, statusCode: r.status, httpVersion: "HTTP/1.1", headerFields: r.contentType.map { ["Content-Type": $0] }) {
             cache?.storeCachedResponse(CachedURLResponse(response: resp, data: r.body), for: req)
         }
-        return r.body
+        return .done(r.body)
     }
 
     private static func downsample(_ data: Data, pixels: Int) -> UIImage? {
@@ -96,6 +121,7 @@ struct Artwork: View {
     var pixels: Int = 320
 
     @State private var image: UIImage?
+    @State private var wake = 0
 
     init(url: String?, radius: CGFloat = 6, circle: Bool = false, pixels: Int = 320) {
         self.url = url
@@ -123,7 +149,10 @@ struct Artwork: View {
             }
         }
         .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius, style: .continuous)))
-        .task(id: url) {
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if image == nil, url != nil { wake += 1 }
+        }
+        .task(id: "\(url ?? "")#\(wake)") {
             guard let url else { image = nil; return }
             if let hit = ImagePipeline.cached(url, pixels: pixels) {
                 image = hit

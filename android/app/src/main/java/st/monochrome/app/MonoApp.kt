@@ -23,10 +23,41 @@ class MonoApp : Application(), SingletonImageLoader.Factory {
         ScrobbleHook.init(this)
     }
 
+    private val imageHttp by lazy { container.http.newBuilder().addInterceptor(RetryImages()).build() }
+
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { container.http })) }
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttp })) }
         .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("images")).maxSizeBytes(256L * 1024 * 1024).build() }
         .crossfade(220)
         .build()
+}
+
+private class RetryImages : okhttp3.Interceptor {
+    private val delays = longArrayOf(1000, 3000)
+
+    override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+        val req = chain.request()
+        var attempt = 0
+        while (true) {
+            val last = attempt >= delays.size
+            val res = try {
+                chain.proceed(req)
+            } catch (e: java.io.IOException) {
+                if (last || chain.call().isCanceled()) throw e
+                null
+            }
+            if (res != null) {
+                val retry = res.code >= 500 || res.code == 429 || res.code == 408
+                if (!retry || last) return res
+                res.close()
+            }
+            try {
+                Thread.sleep(delays[attempt])
+            } catch (e: InterruptedException) {
+                throw java.io.InterruptedIOException()
+            }
+            attempt++
+        }
+    }
 }
