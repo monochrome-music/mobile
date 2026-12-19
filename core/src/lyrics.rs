@@ -1,5 +1,5 @@
 use crate::downloads::{DownloadIndex, DownloadItem, DownloadState};
-use crate::http::{enc, enc_component, send_proxied, Ctx};
+use crate::http::{enc, enc_component, send_proxied, Ctx, DEFAULT_API_ROOT};
 use crate::json::*;
 use crate::models::{join_names, LyricLine, LyricWord, Lyrics, Track};
 use crate::rt::{now_ms, run_ok, spawn};
@@ -21,6 +21,7 @@ const LRCLIB: &str = "https://lrclib.net/api";
 const GOOGLE: &str = "https://translate.googleapis.com/translate_a/single";
 const SRC_LRCRED: &str = "lrc.red";
 const SRC_LRCLIB: &str = "LRCLIB";
+const SRC_RIPPER: &str = "ripper";
 const TTM: &[u8] = b"http://www.w3.org/ns/ttml#metadata";
 const WS: &str = r"[ \t\n\x0B\x0C\r]";
 const RECHECK_MS: i64 = 7 * 24 * 3600 * 1000;
@@ -358,6 +359,83 @@ pub fn from_ttml(xml: &str) -> Option<Lyrics> {
     build(lines, synced, SRC_LRCRED)
 }
 
+fn ms_of(v: &Value) -> Option<i64> {
+    let f = v.as_f64()?;
+    Some(if v.is_f64() { (f * 1000.0).round() as i64 } else { f as i64 })
+}
+
+fn close_ends(lines: &mut [LyricLine]) {
+    for i in 0..lines.len() {
+        if lines[i].end_ms <= lines[i].time_ms {
+            lines[i].end_ms = lines.get(i + 1).map_or(lines[i].time_ms + 5000, |n| n.time_ms.max(lines[i].time_ms));
+        }
+    }
+}
+
+pub fn parse_kpoe(body: &Value) -> Vec<LyricLine> {
+    let Some(arr) = body["lyrics"].as_array().or(body["data"]["lyrics"].as_array()).or(body["data"].as_array()) else { return vec![] };
+    let line_only = matches!(body["type"].as_str(), Some("Line" | "line"));
+    let mut out = vec![];
+    for l in arr {
+        let start = ms_of(&l["time"]).unwrap_or(0).max(0);
+        let end = ms_of(&l["duration"]).map_or(0, |d| start + d.max(0));
+        let (mut words, mut bg) = (vec![], vec![]);
+        if !line_only {
+            for s in l["syllabus"].as_array().or(l["words"].as_array()).into_iter().flatten() {
+                let Some(text) = s["text"].as_str().filter(|t| !t.is_empty()) else { continue };
+                let t0 = ms_of(&s["time"]).unwrap_or(start);
+                let w = LyricWord { start_ms: t0, end_ms: ms_of(&s["duration"]).map_or(t0, |d| t0 + d.max(0)), text: text.to_string() };
+                if s["isBackground"].as_bool() == Some(true) { bg.push(w) } else { words.push(w) }
+            }
+        }
+        let text = match l["text"].as_str().map(str::trim).filter(|t| !t.is_empty()) {
+            Some(t) => t.to_string(),
+            None => words.iter().map(|w| w.text.as_str()).collect::<String>().trim().to_string(),
+        };
+        if text.is_empty() && bg.is_empty() {
+            continue;
+        }
+        let mut ln = line(start, end, text);
+        ln.words = words;
+        ln.background = bg;
+        ln.align_end = l["element"]["singer"].as_str() == Some("v2");
+        out.push(ln);
+    }
+    close_ends(&mut out);
+    out
+}
+
+fn plain_lines(text: &str) -> Vec<LyricLine> {
+    text.lines().map(str::trim).filter(|t| !t.is_empty()).map(|t| line(0, 0, t.to_string())).collect()
+}
+
+pub fn from_src(v: &Value) -> Option<Lyrics> {
+    let label = v["source"].as_str().filter(|s| !s.is_empty()).unwrap_or(SRC_RIPPER);
+    let timed = v["timing"].as_u64().unwrap_or(2) < 2;
+    let body = &v["body"];
+    let lines = match v["kind"].as_str()? {
+        "ttml" => parse_ttml(body.as_str()?)?,
+        "kpoe" => parse_kpoe(body),
+        "lrc" => match parse_lrc(body.as_str()?) {
+            l if l.is_empty() => plain_lines(body.as_str()?),
+            l => l,
+        },
+        "lrcred" => {
+            let mut l: Vec<LyricLine> = body["lyrics"]["lines"].as_array()?.iter().filter_map(|x| {
+                let text = x["text"].as_str().map(str::trim).filter(|t| !t.is_empty())?;
+                let t0 = x["begin"].as_f64().map_or(0, |b| (b * 1000.0).round() as i64);
+                Some(line(t0, x["end"].as_f64().map_or(0, |e| (e * 1000.0).round() as i64), text.to_string()))
+            }).collect();
+            close_ends(&mut l);
+            l
+        }
+        "plain" => plain_lines(body.as_str()?),
+        _ => return None,
+    };
+    let synced = timed && lines.iter().any(|l| l.time_ms > 0);
+    build(lines, synced, label)
+}
+
 fn from_lrclib(o: &Obj) -> Option<Lyrics> {
     if let Some(l) = str_of(o, "syncedLyrics").and_then(|s| build(parse_lrc(&s), true, SRC_LRCLIB)) {
         return Some(l);
@@ -419,6 +497,7 @@ impl Saved {
         let mut l = match self.source.as_str() {
             SRC_LRCRED => from_ttml(&self.raw)?,
             SRC_LRCLIB => from_lrclib(serde_json::from_str::<Value>(&self.raw).ok()?.as_object()?)?,
+            SRC_RIPPER => from_src(&serde_json::from_str::<Value>(&self.raw).ok()?)?,
             _ => return None,
         };
         apply(&mut l, &self.translations, true);
@@ -636,7 +715,36 @@ impl LyricsApi {
             .map(Saved::lrclib))
     }
 
+    async fn ripper(&self, track: &Track) -> Option<Saved> {
+        let session = self.session.current();
+        if session.is_empty() || !self.session.is_fresh() {
+            return None;
+        }
+        let mut q = vec![("title", track.title.trim().to_string()), ("artist", track.first_artist()), ("s", session)];
+        if let Some(a) = track.album_title.as_deref().map(str::trim).filter(|a| !a.is_empty()) {
+            q.push(("album", a.to_string()));
+        }
+        if track.duration_ms > 0 {
+            q.push(("duration", ((track.duration_ms as f64) / 1000.0).round().to_string()));
+        }
+        if let Some(i) = track.isrc.as_deref().map(str::trim).filter(|i| !i.is_empty()) {
+            q.push(("isrc", i.to_string()));
+        }
+        let qs = q.iter().map(|(k, v)| format!("{k}={}", enc_component(v))).collect::<Vec<_>>().join("&");
+        let res = self.ctx.http.get(format!("{DEFAULT_API_ROOT}/v2/lyrics?{qs}")).timeout(Duration::from_secs(25)).send().await.ok()?;
+        if !res.status().is_success() {
+            return None;
+        }
+        let v: Value = serde_json::from_str(&res.text().await.ok()?).ok()?;
+        let src = v["sources"].as_array()?.iter().find(|s| from_src(s).is_some())?;
+        let keep = serde_json::json!({ "source": src["source"], "kind": src["kind"], "timing": src["timing"], "body": src["body"] });
+        Some(Saved { source: SRC_RIPPER.into(), raw: keep.to_string(), checked: now_ms(), ..Default::default() })
+    }
+
     async fn fetch_remote(&self, track: &Track) -> Result<Option<Saved>, ()> {
+        if let Some(s) = self.ripper(track).await {
+            return Ok(Some(s));
+        }
         let isrc = match track.isrc.clone().filter(|i| !i.trim().is_empty()) {
             Some(i) => Some(i),
             None => self.find_isrc(track).await,
@@ -957,6 +1065,28 @@ mod tests {
         let l = from_lrclib(&o(serde_json::json!({"instrumental": true, "syncedLyrics": null, "plainLyrics": null}))).unwrap();
         assert!(l.instrumental);
         assert!(from_lrclib(&o(serde_json::json!({"instrumental": false}))).is_none());
+    }
+
+    #[test]
+    fn ripper_sources() {
+        let kpoe = serde_json::json!({"source": "Spicy Lyrics", "kind": "kpoe", "timing": 0, "body": {"type": "Word", "lyrics": [
+            {"time": 1000, "duration": 1000, "text": "hello you", "element": {"singer": "v2"}, "syllabus": [
+                {"text": "hel", "time": 1000, "duration": 200}, {"text": "lo ", "time": 1200, "duration": 300}, {"text": "you", "time": 1500, "duration": 500}, {"text": "(ooh)", "time": 1600, "duration": 300, "isBackground": true}]},
+            {"time": 3000, "text": "next"}]}});
+        let l = from_src(&kpoe).unwrap();
+        assert_eq!(l.source.as_deref(), Some("Spicy Lyrics"));
+        let s = l.synced.unwrap();
+        assert_eq!((s[0].time_ms, s[0].end_ms, s[0].words.len(), s[0].background.len(), s[0].align_end), (1000, 2000, 3, 1, true));
+        assert_eq!(s[0].words[1].text, "lo ");
+        assert_eq!((s[1].time_ms, s[1].end_ms), (3000, 8000));
+        let ttml = serde_json::json!({"source": "BiniLyrics", "kind": "ttml", "timing": 0, "body": TTML});
+        assert!(from_src(&ttml).unwrap().synced.unwrap()[0].words.len() > 1);
+        let plain = from_src(&serde_json::json!({"source": "Genius", "kind": "plain", "timing": 2, "body": "a\n\nb"})).unwrap();
+        assert_eq!((plain.synced.is_none(), plain.plain_lines.len()), (true, 2));
+        let lrc = from_src(&serde_json::json!({"source": "Unison", "kind": "lrc", "timing": 1, "body": "[00:01.00]A\n[00:02.00]B"})).unwrap();
+        assert_eq!(lrc.synced.unwrap().len(), 2);
+        let saved = Saved { source: SRC_RIPPER.into(), raw: kpoe.to_string(), ..Default::default() };
+        assert_eq!(saved.decode().unwrap().source.as_deref(), Some("Spicy Lyrics"));
     }
 
     #[test]
