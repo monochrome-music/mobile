@@ -640,9 +640,15 @@ pub fn normalize_providers(saved: &[LyricsProvider]) -> Vec<LyricsProvider> {
 
 pub fn pick_source<'a>(sources: &'a [Value], prefs: &[LyricsProvider]) -> Option<&'a Value> {
     let rank = |s: &Value| prefs.iter().position(|p| p.enabled && p.id == provider_of(s["source"].as_str().unwrap_or("")));
-    let mut ok: Vec<(usize, usize, &Value)> = sources.iter().enumerate().filter_map(|(i, s)| rank(s).map(|r| (r, i, s))).collect();
-    ok.sort_by_key(|(r, i, _)| (*r, *i));
-    ok.into_iter().map(|(_, _, s)| s).find(|s| from_src(s).is_some())
+    sources.iter().filter_map(|s| Some((sync_tier(&from_src(s)?), rank(s)?, s))).min_by_key(|(t, r, _)| (*t, *r)).map(|(_, _, s)| s)
+}
+
+fn sync_tier(l: &Lyrics) -> u8 {
+    match &l.synced {
+        Some(lines) if lines.iter().any(|x| x.words.len() > 1) => 0,
+        Some(_) => 1,
+        None => 2,
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -880,6 +886,7 @@ impl LyricsApi {
             return Ok(Some(s));
         }
         let mut result = Ok(None);
+        let mut best: Option<(u8, Saved)> = None;
         for p in self.prefs().into_iter().filter(|p| p.enabled) {
             match p.id.as_str() {
                 "lrcred" => {
@@ -889,20 +896,32 @@ impl LyricsApi {
                     };
                     if let Some(i) = isrc {
                         if let Some(ttml) = self.call(&format!("{BASE}/s/{}.ttml", i.trim())).await {
-                            if from_ttml(&ttml).is_some() {
-                                return Ok(Some(Saved { source: SRC_LRCRED.into(), raw: ttml, checked: now_ms(), ..Default::default() }));
+                            if let Some(l) = from_ttml(&ttml) {
+                                let tier = sync_tier(&l);
+                                let saved = Saved { source: SRC_LRCRED.into(), raw: ttml, checked: now_ms(), ..Default::default() };
+                                if tier == 0 {
+                                    return Ok(Some(saved));
+                                }
+                                if best.as_ref().is_none_or(|(t, _)| tier < *t) {
+                                    best = Some((tier, saved));
+                                }
                             }
                         }
                     }
                 }
                 "lrclib" => match self.lrclib(track).await {
-                    Ok(Some(s)) => return Ok(Some(s)),
+                    Ok(Some(s)) => {
+                        let tier = s.decode().map_or(2, |l| sync_tier(&l));
+                        if best.as_ref().is_none_or(|(t, _)| tier < *t) {
+                            best = Some((tier, s));
+                        }
+                    }
                     r => result = r,
                 },
                 _ => {}
             }
         }
-        result
+        best.map_or(result, |(_, s)| Ok(Some(s)))
     }
 
     async fn get_inner(&self, track: Track) -> Lyrics {
@@ -1363,6 +1382,28 @@ mod provider_tests {
         prefs.iter_mut().for_each(|p| p.enabled = p.id == "lrclib");
         assert_eq!(pick_source(&srcs, &prefs).unwrap()["source"], "LRCLIB");
         assert_eq!(provider_of("LyricsPlus (KPoe)"), "lyricsplus");
+    }
+
+    #[test]
+    fn prefers_better_synced_sources() {
+        let word = r#"<tt itunes:timing="Word"><body><div><p begin="1.0" end="3.0"><span begin="1.0" end="2.0">a</span> <span begin="2.0" end="3.0">b</span></p></div></body></tt>"#;
+        let plain = serde_json::json!({ "source": "Genius", "kind": "plain", "timing": 2, "body": "a b" });
+        let line = serde_json::json!({ "source": "LRCLIB", "kind": "lrc", "timing": 1, "body": "[00:01.00]a b" });
+        let line2 = serde_json::json!({ "source": "Unison", "kind": "lrc", "timing": 1, "body": "[00:01.00]a b" });
+        let words = serde_json::json!({ "source": "BiniLyrics", "kind": "ttml", "timing": 0, "body": word });
+        let on = |id: &str| LyricsProvider { id: id.into(), name: String::new(), enabled: true };
+        let mut prefs = normalize_providers(&[on("genius"), on("lrclib"), on("unison"), on("bini")]);
+        let name = |v: Option<&Value>| v.map(|s| s["source"].as_str().unwrap().to_string());
+        let all = vec![plain.clone(), line2.clone(), line.clone(), words];
+        assert_eq!(name(pick_source(&all, &prefs)).as_deref(), Some("BiniLyrics"));
+        prefs.iter_mut().filter(|p| p.id == "bini").for_each(|p| p.enabled = false);
+        assert_eq!(name(pick_source(&all, &prefs)).as_deref(), Some("LRCLIB"));
+        assert_eq!(name(pick_source(&[plain], &prefs)).as_deref(), Some("Genius"));
+        assert_eq!(name(pick_source(&[], &prefs)), None);
+    }
+
+    #[test]
+    fn matches_provider_labels() {
         assert_eq!(provider_of("LRCLIB (unsynced)"), "lrclib");
     }
 }

@@ -33,13 +33,49 @@ private enum Entry: Identifiable {
     static func build(_ lines: [LyricLine]) -> [Entry] {
         var out: [Entry] = []
         if let first = lines.first, first.timeMs >= gapMs { out.append(.gap(start: 0, end: first.timeMs)) }
+        var sung: Int64 = 0
         for (i, line) in lines.enumerated() {
             let next = i + 1 < lines.count ? lines[i + 1].timeMs : .max
             let end = line.endMs > line.timeMs ? line.endMs : next
             out.append(.line(i, line, start: line.timeMs, end: end))
-            if line.endMs > 0, next != .max, next - line.endMs >= gapMs { out.append(.gap(start: line.endMs, end: next)) }
+            sung = max(sung, line.endMs)
+            if line.endMs > 0, next != .max, next - sung >= gapMs { out.append(.gap(start: sung, end: next)) }
         }
         return out
+    }
+}
+
+private struct Live: Equatable {
+    var active = -1
+    var focus = -1
+    var lines: Set<Int> = []
+    var background: Set<Int> = []
+
+    init() {}
+
+    init(_ entries: [Entry], at pos: Int64) {
+        let p = pos + 120
+        for (i, e) in entries.enumerated() {
+            guard e.start <= p else { break }
+            if e.isGap && p >= e.end { continue }
+            active = i
+        }
+        focus = active
+        guard active >= 0 else { return }
+        if !entries[active].isGap { lines.insert(active) }
+        for i in max(0, active - 12)..<active {
+            guard case let .line(_, line, _, end) = entries[i] else { continue }
+            if line.words.map(\.endMs).max().map({ $0 > pos }) ?? (end > p) {
+                lines.insert(i)
+                if i >= active - 3 { focus = min(focus, i) }
+            } else if let end = line.background.map(\.endMs).max(), end > pos {
+                background.insert(i)
+            }
+        }
+    }
+
+    func distance(_ i: Int) -> Int {
+        active < 0 ? i + 1 : lines.reduce(abs(i - active)) { min($0, abs(i - $1)) }
     }
 }
 
@@ -292,8 +328,7 @@ private struct SyncedLyrics: View {
     let translate: Bool
     @Environment(PlayerEngine.self) private var player
     @State private var entries: [Entry] = []
-    @State private var active = -1
-    @State private var linger = -1
+    @State private var live = Live()
     @State private var lastDrag: Date = .distantPast
     @State private var dragging = false
     @State private var settled = false
@@ -306,16 +341,15 @@ private struct SyncedLyrics: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(entries.enumerated()), id: \.element.id) { i, entry in
-                        let distance = active < 0 ? i + 1 : abs(i - active)
                         switch entry {
                         case let .line(_, line, start, _):
-                            LineItem(line: line, isActive: i == active, bgLive: i == linger, distance: userScrolling ? 0 : distance, wordSynced: wordSynced, offset: offset, romanize: romanize, translate: translate) {
+                            LineItem(line: line, isActive: live.lines.contains(i), bgLive: live.background.contains(i), distance: userScrolling ? 0 : live.distance(i), wordSynced: wordSynced, offset: offset, romanize: romanize, translate: translate) {
                                 lastDrag = .distantPast
                                 player.seek(to: Double(max(start + offset, 0)))
                             }
                             .id(entry.id)
                         case let .gap(start, end):
-                            GapDots(start: start, end: end, active: i == active, offset: offset)
+                            GapDots(start: start, end: end, active: i == live.active, offset: offset)
                                 .id(entry.id)
                         }
                     }
@@ -336,18 +370,17 @@ private struct SyncedLyrics: View {
                 TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !player.isPlaying)) { _ in
                     let pos = player.positionMs()
                     Color.clear
-                        .onChange(of: activeIndex(pos), initial: true) { _, a in
-                            withAnimation(.spring(ratio: 0.85, stiffness: 200)) { active = a }
+                        .onChange(of: Live(entries, at: Int64(pos) - offset), initial: true) { _, l in
+                            withAnimation(.spring(ratio: 0.85, stiffness: 200)) { live = l }
                         }
-                        .onChange(of: lingerIndex(pos), initial: true) { _, l in linger = l }
                 }
             }
-            .onChange(of: active) { _, a in scroll(proxy, to: a) }
+            .onChange(of: live.focus) { _, i in scroll(proxy, to: i) }
             .onChange(of: dragging) { _, d in
                 guard !d else { return }
                 Task {
                     try? await Task.sleep(for: .seconds(3.05))
-                    if !dragging { scroll(proxy, to: active) }
+                    if !dragging { scroll(proxy, to: live.focus) }
                 }
             }
         }
@@ -366,26 +399,6 @@ private struct SyncedLyrics: View {
                 proxy.scrollTo(id, anchor: UnitPoint(x: 0, y: 0.24))
             }
         }
-    }
-
-    private func lingerIndex(_ pos: Double) -> Int {
-        let p = Int64(pos) - offset + 120
-        guard active > 0, active < entries.count else { return -1 }
-        for i in stride(from: active - 1, through: max(0, active - 3), by: -1) {
-            if case let .line(_, line, start, _) = entries[i], start <= p, let end = line.background.map(\.endMs).max(), end > p { return i }
-        }
-        return -1
-    }
-
-    private func activeIndex(_ pos: Double) -> Int {
-        let p = Int64(pos) - offset + 120
-        var a = -1
-        for (i, e) in entries.enumerated() {
-            guard e.start <= p else { break }
-            if e.isGap && p >= e.end { continue }
-            a = i
-        }
-        return a
     }
 }
 

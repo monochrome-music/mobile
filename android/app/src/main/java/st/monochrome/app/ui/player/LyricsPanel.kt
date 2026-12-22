@@ -113,6 +113,37 @@ private sealed interface Entry {
     data class Gap(override val start: Long, override val end: Long) : Entry
 }
 
+private data class Live(val active: Int = -1, val focus: Int = -1, val lines: Set<Int> = emptySet(), val background: Set<Int> = emptySet()) {
+    fun distance(i: Int): Int = if (active < 0) i + 1 else lines.fold(abs(i - active)) { d, l -> minOf(d, abs(i - l)) }
+}
+
+private fun liveAt(entries: List<Entry>, pos: Long): Live {
+    val p = pos + 120
+    var active = -1
+    for (i in entries.indices) {
+        val e = entries[i]
+        if (e.start > p) break
+        if (e is Entry.Gap && p >= e.end) continue
+        active = i
+    }
+    if (active < 0) return Live()
+    val lines = HashSet<Int>()
+    val background = HashSet<Int>()
+    var focus = active
+    if (entries[active] is Entry.Line) lines.add(active)
+    for (i in maxOf(0, active - 12) until active) {
+        val e = entries[i] as? Entry.Line ?: continue
+        val sung = e.line.words.maxOfOrNull { it.endMs }
+        if (if (sung != null) sung > pos else e.end > p) {
+            lines.add(i)
+            if (i >= active - 3) focus = minOf(focus, i)
+        } else if ((e.line.background.maxOfOrNull { it.endMs } ?: 0L) > pos) {
+            background.add(i)
+        }
+    }
+    return Live(active, focus, lines, background)
+}
+
 @Composable
 fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
     val mono = LocalMono.current
@@ -303,11 +334,13 @@ private fun Sublines(line: LyricLine, romanize: Boolean, translate: Boolean, end
 private fun buildEntries(lines: List<LyricLine>): List<Entry> {
     val out = ArrayList<Entry>()
     lines.firstOrNull()?.let { if (it.timeMs >= GAP_MS) out.add(Entry.Gap(0, it.timeMs)) }
+    var sung = 0L
     lines.forEachIndexed { i, line ->
         val next = lines.getOrNull(i + 1)?.timeMs ?: Long.MAX_VALUE
         val end = if (line.endMs > line.timeMs) line.endMs else next
         out.add(Entry.Line(i, line, line.timeMs, end))
-        if (line.endMs > 0 && next != Long.MAX_VALUE && next - line.endMs >= GAP_MS) out.add(Entry.Gap(line.endMs, next))
+        sung = maxOf(sung, line.endMs)
+        if (line.endMs > 0 && next != Long.MAX_VALUE && next - sung >= GAP_MS) out.add(Entry.Gap(sung, next))
     }
     return out
 }
@@ -332,34 +365,8 @@ private fun SyncedLyrics(key: String, lines: List<LyricLine>, source: String, of
     val mono = LocalMono.current
     val entries = remember(lines) { buildEntries(lines) }
     val smooth = rememberSmoothPosition(offset)
-    val active by remember(entries) {
-        derivedStateOf {
-            val p = smooth.longValue + 120
-            var a = -1
-            for (i in entries.indices) {
-                val e = entries[i]
-                if (e.start <= p) {
-                    if (e is Entry.Gap && p >= e.end) continue
-                    a = i
-                } else break
-            }
-            a
-        }
-    }
-    val linger by remember(entries) {
-        derivedStateOf {
-            val p = smooth.longValue + 120
-            val a = active
-            var l = -1
-            if (a in 1 until entries.size) {
-                for (i in (a - 1) downTo maxOf(0, a - 3)) {
-                    val e = entries[i]
-                    if (e is Entry.Line && e.start <= p && (e.line.background.maxOfOrNull { it.endMs } ?: 0L) > p) { l = i; break }
-                }
-            }
-            l
-        }
-    }
+    val live by remember(entries) { derivedStateOf { liveAt(entries, smooth.longValue) } }
+    val focus = live.focus
     val listState = rememberLazyListState()
     val dragged by listState.interactionSource.collectIsDraggedAsState()
     var lastDrag by remember { mutableLongStateOf(0L) }
@@ -368,20 +375,20 @@ private fun SyncedLyrics(key: String, lines: List<LyricLine>, source: String, of
     val wordSynced = remember(lines) { lines.any { it.words.isNotEmpty() } }
 
     LaunchedEffect(dragged) { if (dragged) lastDrag = System.currentTimeMillis() }
-    LaunchedEffect(active, dragged) {
-        if (active < 0 || dragged || System.currentTimeMillis() - lastDrag < 3000) return@LaunchedEffect
+    LaunchedEffect(focus, dragged) {
+        if (focus < 0 || dragged || System.currentTimeMillis() - lastDrag < 3000) return@LaunchedEffect
         val anchor = (listState.layoutInfo.viewportSize.height * 0.24f).toInt()
-        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == active }
+        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == focus }
         when {
             !settled -> {
-                listState.scrollToItem(active, -anchor)
+                listState.scrollToItem(focus, -anchor)
                 settled = true
             }
             item != null -> listState.animateScrollBy(
                 (item.offset - anchor).toFloat(),
                 spring(dampingRatio = 1f, stiffness = 90f),
             )
-            else -> listState.animateScrollToItem(active, -anchor)
+            else -> listState.animateScrollToItem(focus, -anchor)
         }
     }
 
@@ -392,14 +399,13 @@ private fun SyncedLyrics(key: String, lines: List<LyricLine>, source: String, of
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 56.dp, bottom = with(density) { 360.dp }),
     ) {
         itemsIndexed(entries, key = { i, e -> "$i-${e.start}" }) { i, entry ->
-            val distance = if (active < 0) i + 1 else abs(i - active)
             when (entry) {
-                is Entry.Gap -> GapDots(entry, i == active, smooth)
+                is Entry.Gap -> GapDots(entry, i == live.active, smooth)
                 is Entry.Line -> LineItem(
                     entry,
-                    isActive = i == active,
-                    bgLive = i == linger,
-                    distance = if (userScrolling) 0 else distance,
+                    isActive = i in live.lines,
+                    bgLive = i in live.background,
+                    distance = if (userScrolling) 0 else live.distance(i),
                     wordSynced = wordSynced,
                     smooth = smooth,
                     romanize = romanize,

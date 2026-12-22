@@ -25,7 +25,7 @@ struct LyricsProvidersList: View {
                 .padding(.vertical, 6)
             }
             HStack {
-                Text("Lyrics come from the first enabled provider that has them.")
+                Text("Word-synced lyrics are used first, then line-synced, then plain. Your order decides between equals.")
                     .mono(.bodySmall).foregroundStyle(Mono.faint)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Reset") { save([]) }

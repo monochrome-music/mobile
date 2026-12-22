@@ -47,6 +47,7 @@ final class PlayerEngine {
     @ObservationIgnored private var loaders: [UUID: CoreAssetLoader] = [:]
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var prepareTask: Task<Void, Never>?
+    @ObservationIgnored private var pending: UUID?
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
     @ObservationIgnored private var autoTask: Task<Void, Never>?
     @ObservationIgnored private var autoFailedFor: String?
@@ -196,7 +197,13 @@ final class PlayerEngine {
         ended = false
         playWhenReady = true
         Audio.activate()
-        if player.currentItem == nil { startCurrent(at: positionMs(), play: true) } else { player.play() }
+        if player.currentItem != nil {
+            player.play()
+        } else if pending != nil {
+            buffering = true
+        } else {
+            startCurrent(at: positionMs(), play: true)
+        }
         updateNowPlaying()
         connectEvent?(true)
     }
@@ -243,6 +250,11 @@ final class PlayerEngine {
         finishCrossfade()
         setAnchor(target, rate: anchorRate)
         ended = false
+        if let item = current, let info = stream, Self.needsCut(info),
+           player.currentItem.map({ target > 0 || offset(of: $0) > 0 }) ?? (pending != nil) {
+            reload(item, info, at: target)
+            return
+        }
         player.seek(to: CMTime(seconds: target / 1000, preferredTimescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor in self?.syncTime() }
         }
@@ -341,6 +353,7 @@ final class PlayerEngine {
     }
 
     private func startCurrent(at ms: Double, play: Bool) {
+        pending = nil
         guard let item = current else { return stop() }
         finishCrossfade()
         prepareTask?.cancel()
@@ -367,15 +380,7 @@ final class PlayerEngine {
             do {
                 let info = try await self.resolve(item.track)
                 guard !Task.isCancelled, self.current?.id == item.id else { return }
-                let avItem = self.makeItem(info, for: item)
-                self.player.insert(avItem, after: nil)
-                self.stream = info
-                self.refreshGain()
-                if ms > 500 {
-                    await avItem.seek(to: CMTime(seconds: ms / 1000, preferredTimescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
-                }
-                if self.playWhenReady { self.player.play() }
-                self.preloadNext()
+                try await self.insert(info, for: item, at: ms > 500 ? ms : 0)
                 guard !info.isLocal else { return }
                 let probe = await self.data.probe(info, trackId: item.track.id)
                 if self.current?.id == item.id { self.probe = probe }
@@ -385,6 +390,53 @@ final class PlayerEngine {
                 await self.handleFailure(error, item: item)
             }
         }
+    }
+
+    private static func needsCut(_ info: StreamInfo) -> Bool {
+        !info.isLocal && info.format.localizedCaseInsensitiveContains("flac")
+    }
+
+    private func offset(of av: AVPlayerItem?) -> Double {
+        ((av?.asset as? AVURLAsset)?.resourceLoader.delegate as? CoreAssetLoader)?.base ?? 0
+    }
+
+    private func clock() -> Double {
+        player.currentTime().seconds + offset(of: player.currentItem)
+    }
+
+    private func insert(_ info: StreamInfo, for item: QueueItem, at ms: Double) async throws {
+        let token = pending ?? UUID()
+        pending = token
+        defer { if pending == token { pending = nil } }
+        stream = info
+        let cut = ms > 0 && Self.needsCut(info) ? try? await FlacCut.find(info.url, at: ms / 1000) : nil
+        try Task.checkCancellation()
+        guard current?.id == item.id else { return }
+        let av = makeItem(info, for: item, cut: cut)
+        player.insert(av, after: nil)
+        refreshGain()
+        if ms > 0, cut == nil {
+            await av.seek(to: CMTime(seconds: ms / 1000, preferredTimescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
+            try Task.checkCancellation()
+        }
+        if playWhenReady { player.play() }
+        preloadNext()
+    }
+
+    private func reload(_ item: QueueItem, _ info: StreamInfo, at ms: Double) {
+        prepareTask?.cancel()
+        preloadTask?.cancel()
+        player.removeAllItems()
+        loaded.removeAll()
+        itemObservations.removeAll()
+        loaders.removeAll()
+        pending = UUID()
+        bufferedMs = 0
+        buffering = playWhenReady
+        setAnchor(ms, rate: 0)
+        updateNowPlaying()
+        connectEvent?(false)
+        prepareTask = Task { [weak self] in try? await self?.insert(info, for: item, at: ms) }
     }
 
     private func stop() {
@@ -409,14 +461,14 @@ final class PlayerEngine {
         return info
     }
 
-    private func makeItem(_ info: StreamInfo, for item: QueueItem) -> AVPlayerItem {
+    private func makeItem(_ info: StreamInfo, for item: QueueItem, cut: FlacCut? = nil) -> AVPlayerItem {
         let asset: AVURLAsset
-        if Net.fallback, let loader = CoreAssetLoader(source: info.url) {
+        if cut != nil || Net.fallback, let loader = CoreAssetLoader(source: info.url, cut: cut) {
             asset = AVURLAsset(url: loader.assetURL)
             asset.resourceLoader.setDelegate(loader, queue: loader.queue)
             loaders[item.id] = loader
         } else {
-            asset = AVURLAsset(url: info.url)
+            asset = AVURLAsset(url: info.url, options: info.isLocal ? [AVURLAssetPreferPreciseDurationAndTimingKey: true] : nil)
         }
         let av = AVPlayerItem(asset: asset)
         av.preferredForwardBufferDuration = 30
@@ -438,7 +490,7 @@ final class PlayerEngine {
                 let end = obj.loadedTimeRanges.last.map { CMTimeRangeGetEnd($0.timeRangeValue).seconds } ?? 0
                 Task { @MainActor in
                     guard let self, self.current?.id == id else { return }
-                    self.bufferedMs = Int64(end * 1000)
+                    self.bufferedMs = Int64((end + (cut?.seconds ?? 0)) * 1000)
                 }
             },
         ]
@@ -467,7 +519,7 @@ final class PlayerEngine {
             return
         }
         if current?.id == id {
-            if duration.isFinite, duration > 0 { durationMs = Int64(duration * 1000) }
+            if duration.isFinite, duration > 0 { durationMs = Int64((duration + offset(of: loaded[id])) * 1000) }
             retries[item.track.id] = nil
             if reported.insert(item.track.id).inserted {
                 let tid = item.track.id
@@ -548,8 +600,7 @@ final class PlayerEngine {
         observations.append(player.observe(\.timeControlStatus, options: [.new]) { [weak self] p, _ in
             let status = p.timeControlStatus
             let rate = Double(p.rate)
-            let secs = p.currentTime().seconds
-            Task { @MainActor in self?.statusChanged(status, rate: rate, seconds: secs) }
+            Task { @MainActor in self?.statusChanged(status, rate: rate) }
         })
         observations.append(player.observe(\.currentItem, options: [.new]) { [weak self] p, _ in
             let item = p.currentItem.map(ObjectIdentifier.init)
@@ -594,10 +645,11 @@ final class PlayerEngine {
 
     @ObservationIgnored private var resumeAfterInterruption = false
 
-    private func statusChanged(_ status: AVPlayer.TimeControlStatus, rate: Double, seconds: Double) {
+    private func statusChanged(_ status: AVPlayer.TimeControlStatus, rate: Double) {
         isPlaying = status == .playing
         buffering = playWhenReady && (status == .waitingToPlayAtSpecifiedRate || player.currentItem == nil) && error == nil
         if let item = player.currentItem {
+            let seconds = clock()
             if item.status != .readyToPlay {
                 setAnchor(positionMs(), rate: 0)
             } else if seconds.isFinite {
@@ -609,7 +661,7 @@ final class PlayerEngine {
 
     private func syncTime() {
         guard player.currentItem?.status == .readyToPlay else { return }
-        let secs = player.currentTime().seconds
+        let secs = clock()
         guard secs.isFinite else { return }
         setAnchor(secs * 1000, rate: player.timeControlStatus == .playing ? Double(player.rate) : 0)
     }
@@ -645,6 +697,7 @@ final class PlayerEngine {
         guard let id, let cur = current, let av = loaded[cur.id], ObjectIdentifier(av) == id else { return }
         if consumeSleepAtEnd() { return }
         if repeatMode == .one {
+            if offset(of: av) > 0 { return seek(to: 0) }
             av.seek(to: .zero, completionHandler: nil)
             player.play()
             return

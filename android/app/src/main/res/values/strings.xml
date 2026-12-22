@@ -1420,7 +1420,7 @@
     <string name="lyrics_options">Lyrics options</string>
     <string name="lyrics_providers">Lyrics providers</string>
     <string name="lyrics_providers_detail">Choose and order where lyrics come from</string>
-    <string name="lyrics_providers_hint">Lyrics come from the first enabled provider that has them.</string>
+    <string name="lyrics_providers_hint">Word-synced lyrics are used first, then line-synced, then plain. Your order decides between equals.</string>
     <string name="lyrics_providers_reset">Reset</string>
     <string name="lyrics_move_up">Move up</string>
     <string name="lyrics_move_down">Move down</string>
