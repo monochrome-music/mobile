@@ -121,6 +121,8 @@ enum CoreEvent: Sendable {
     case downloads(DownloadsContent)
     case downloadProgress(DownloadProgress)
     case auth(AuthEvent, AccountContent)
+    case customCovers(CustomCoverMap)
+    case sourceUnavailable(String, SourceChoice)
 }
 
 enum LibraryCommand: Sendable {
@@ -191,6 +193,10 @@ protocol MonoData: AnyObject, Sendable {
     func resolveStream(trackId: String, quality: StreamQuality) async throws -> StreamInfo
     func probe(_ stream: StreamInfo, trackId: String) async -> AudioProbe?
     func reportStream(trackId: String, ok: Bool)
+    func canChooseSource(trackId: String) -> Bool
+    func sourceChoice(trackId: String) -> SourceChoice
+    func setSourceChoice(_ choice: SourceChoice, for track: Track)
+    func sourceOptions(trackId: String, quality: StreamQuality) -> [SourceOption]
 
     var challengeURL: URL { get }
     func challenge() -> ChallengeStatus

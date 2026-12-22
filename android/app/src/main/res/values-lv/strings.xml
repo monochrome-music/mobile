@@ -201,6 +201,8 @@
     <string name="settings_group_account">Konts</string>
     <string name="settings_group_display">Attēlojums</string>
     <string name="settings_group_streaming_quality">Straumēšanas kvalitāte</string>
+    <string name="settings_group_mobile_quality">Kvalitāte mobilajos datos</string>
+    <string name="settings_mobile_quality_same">Kā Wi-Fi tīklā</string>
     <string name="settings_group_playback">Atskaņošana</string>
     <string name="settings_group_downloads">Lejupielādes</string>
     <string name="settings_group_storage">Krātuve</string>
@@ -286,6 +288,15 @@
     <string name="playback_settings_crossfade_detail">Pārklāt dziesmu beigas un sākumu</string>
     <string name="playback_settings_crossfade_duration_title">Plūstošās pārejas ilgums</string>
     <string name="playback_settings_crossfade_duration_detail">Cik ilgi dziesmas pārklājas</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Sapludina dziesmas ar ritmā saskaņotām DJ pārejām. Ja miksēt nav iespējams, izmanto pārklāšanos</string>
+    <string name="playback_settings_automix_style_title">AutoMix stils</string>
+    <string name="playback_settings_automix_style_detail">Cik garas un drosmīgas ir pārejas</string>
+    <string name="playback_settings_automix_style_auto">Līdzsvarots</string>
+    <string name="playback_settings_automix_style_smooth">Garas pārejas</string>
+    <string name="playback_settings_automix_style_quick">Ātras pārejas</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix tempa saskaņošana</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Maina tempu līdz 8%, lai saskaņotu ritmu; ja izslēgts, ne vairāk kā 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="zero">%1$d sekundes</item>
         <item quantity="one">%1$d sekunde</item>

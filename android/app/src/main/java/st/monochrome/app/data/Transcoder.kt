@@ -11,6 +11,7 @@ import android.os.Build
 import java.io.File
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
@@ -19,6 +20,8 @@ import kotlin.math.sin
 import st.monochrome.core.DownloadFormat
 
 object Transcoder {
+    const val BITRATE_KBPS = 256
+
     val supported: List<DownloadFormat>
         get() = buildList {
             add(DownloadFormat.ORIGINAL)
@@ -107,7 +110,9 @@ object Transcoder {
             resampler?.finish { enc.write(it) }
             enc.finish()
             encoder = null
-            return dst.length() > 0
+            val written = enc.durationUs
+            val expected = if (input.containsKey(MediaFormat.KEY_DURATION)) input.getLong(MediaFormat.KEY_DURATION) else written
+            return written > 0 && abs(expected - written) < SLACK_US && abs(durationUs(dst) - written) < SLACK_US
         } catch (_: Exception) {
             return false
         } finally {
@@ -118,6 +123,25 @@ object Transcoder {
         }
     }
 
+    fun durationUs(file: File): Long {
+        val extractor = MediaExtractor()
+        try {
+            extractor.setDataSource(file.path)
+            if (extractor.trackCount == 0) return 0
+            extractor.selectTrack(0)
+            var last = 0L
+            while (extractor.sampleTime >= 0) {
+                last = extractor.sampleTime
+                extractor.advance()
+            }
+            return last
+        } finally {
+            extractor.release()
+        }
+    }
+
+    private const val SLACK_US = 500_000L
+
     private class Encoder(mime: String, private val rate: Int, private val channels: Int, dst: File) {
         private val codec = MediaCodec.createEncoderByType(mime)
         private val muxer = MediaMuxer(
@@ -127,10 +151,11 @@ object Transcoder {
         private val info = MediaCodec.BufferInfo()
         private var track = -1
         private var frames = 0L
+        val durationUs: Long get() = frames * 1_000_000L / rate
 
         init {
             val f = MediaFormat.createAudioFormat(mime, rate, channels)
-            f.setInteger(MediaFormat.KEY_BIT_RATE, 256_000)
+            f.setInteger(MediaFormat.KEY_BIT_RATE, BITRATE_KBPS * 1000)
             f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 64 * 1024)
             if (mime == MediaFormat.MIMETYPE_AUDIO_AAC) f.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
             codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -165,11 +190,11 @@ object Transcoder {
                     queued = true
                 } else drain(false)
             }
-            drain(true)
+            check(drain(true))
             codec.stop()
-            codec.release()
             muxer.stop()
             muxer.release()
+            codec.release()
         }
 
         fun abort() {
@@ -178,12 +203,12 @@ object Transcoder {
             runCatching { muxer.release() }
         }
 
-        private fun drain(end: Boolean) {
+        private fun drain(end: Boolean): Boolean {
             var idle = 0
             while (true) {
                 val o = codec.dequeueOutputBuffer(info, if (end) 10_000 else 0)
                 when {
-                    o == MediaCodec.INFO_TRY_AGAIN_LATER -> if (!end || ++idle > 500) return
+                    o == MediaCodec.INFO_TRY_AGAIN_LATER -> if (!end || ++idle > 500) return false
                     o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                         track = muxer.addTrack(codec.outputFormat)
                         muxer.start()
@@ -197,7 +222,7 @@ object Transcoder {
                             muxer.writeSampleData(track, buf, info)
                         }
                         codec.releaseOutputBuffer(o, false)
-                        if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
+                        if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return track >= 0
                     }
                 }
             }

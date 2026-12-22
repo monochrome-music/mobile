@@ -24,6 +24,8 @@ const MAX_ACTIVE: usize = 2;
 const ATTEMPTS: u32 = 4;
 const PROGRESS_INTERVAL_MS: i64 = 250;
 const COVER_TIMEOUT: Duration = Duration::from_secs(15);
+const STAGED: &str = ".staged";
+const CONVERTED: [&str; 2] = ["m4a", "opus"];
 const LOSSLESS_RETRY: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
@@ -116,6 +118,15 @@ pub(crate) struct DownloadIndex {
     dir: PathBuf,
 }
 
+fn average_kbps(bytes: i64, duration_ms: i64) -> Option<i32> {
+    (bytes > 0 && duration_ms > 0).then(|| (bytes * 8 / duration_ms) as i32)
+}
+
+fn stage(src: &Path, dst: &Path) -> std::io::Result<()> {
+    std::fs::copy(src, dst)?;
+    std::fs::File::open(dst)?.sync_all()
+}
+
 fn file_stem(id: &str) -> String {
     id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect()
 }
@@ -158,7 +169,75 @@ impl DownloadIndex {
     pub fn new(data_dir: &Path) -> Self {
         let dir = data_dir.join("downloads");
         let _ = std::fs::create_dir_all(&dir);
-        DownloadIndex { store: Store::load(data_dir.join("downloads.json"), Duration::from_millis(300)), dir }
+        let index = DownloadIndex { store: Store::load(data_dir.join("downloads.json"), Duration::from_millis(300)), dir };
+        index.recover();
+        index
+    }
+
+    fn recover(&self) {
+        let Ok(entries) = std::fs::read_dir(&self.dir) else { return };
+        let mut files: HashSet<String> = HashSet::new();
+        for name in entries.flatten().filter_map(|e| e.file_name().into_string().ok()) {
+            if name.ends_with(STAGED) {
+                let _ = std::fs::remove_file(self.dir.join(name));
+            } else {
+                files.insert(name);
+            }
+        }
+        let mut orphans = vec![];
+        self.store.update(|cur| {
+            let owned: HashSet<&str> = cur.items.iter().filter_map(|i| i.file.as_deref()).collect();
+            files.retain(|f| !CONVERTED.iter().any(|e| f.ends_with(&format!(".{e}"))) || !owned.contains(f.as_str()));
+            let mut next = cur.clone();
+            for i in next.items.iter_mut().filter(|i| i.state == DownloadState::Completed && i.uri.is_none()) {
+                let Some(file) = i.file.clone() else { continue };
+                let stem = file_stem(&i.track.id);
+                let other = CONVERTED.iter().map(|e| format!("{stem}.{e}")).find(|f| *f != file && files.contains(f));
+                let Some(other) = other else { continue };
+                if files.contains(&file) {
+                    orphans.push(other);
+                } else {
+                    i.bytes = std::fs::metadata(self.dir.join(&other)).map(|m| m.len() as i64).unwrap_or(0);
+                    i.total = i.bytes;
+                    i.format = other.rsplit('.').next().unwrap_or_default().into();
+                    i.lossless = false;
+                    i.bitrate = average_kbps(i.bytes, i.track.duration_ms);
+                    i.file = Some(other);
+                }
+            }
+            Some(next)
+        });
+        for f in orphans {
+            let _ = std::fs::remove_file(self.dir.join(f));
+        }
+    }
+
+    fn replace(&self, id: &str, from: &str, staged: &Path, format: &str, bitrate: Option<i32>) -> bool {
+        let file = format!("{}.{format}", file_stem(id));
+        if !CONVERTED.contains(&format) || file == from {
+            return false;
+        }
+        let Ok(bytes) = std::fs::metadata(staged).map(|m| m.len() as i64) else { return false };
+        let mut replaced = false;
+        self.store.update(|cur| {
+            let mut next = cur.clone();
+            let i = next.items.iter_mut().find(|i| i.track.id == id && i.state == DownloadState::Completed && i.uri.is_none() && i.file.as_deref() == Some(from))?;
+            if bytes == 0 || std::fs::rename(staged, self.dir.join(&file)).is_err() {
+                return None;
+            }
+            i.file = Some(file);
+            i.format = format.into();
+            i.lossless = false;
+            i.bitrate = bitrate;
+            i.bytes = bytes;
+            i.total = bytes;
+            replaced = true;
+            Some(next)
+        });
+        if replaced {
+            let _ = std::fs::remove_file(self.dir.join(from));
+        }
+        replaced
     }
 
     fn with_path(&self, mut i: DownloadItem) -> DownloadItem {
@@ -193,6 +272,7 @@ impl DownloadIndex {
             quality: item.quality.param().into(),
             excluded: 0,
             resolved_at: now_ms(),
+            choice: None,
         })
     }
 
@@ -310,6 +390,16 @@ impl Downloads {
         if changed {
             self.notify();
         }
+    }
+
+    pub(crate) fn convertible(&self, since: i64) -> Vec<DownloadItem> {
+        self.index
+            .items()
+            .into_iter()
+            .filter(|i| i.state == DownloadState::Completed && i.completed_at >= since && i.uri.is_none() && i.lossless)
+            .filter(|i| i.file.as_deref().is_some_and(|f| f.ends_with(".flac") && self.index.dir.join(f).is_file()))
+            .map(|i| self.index.with_path(i))
+            .collect()
     }
 
     fn notify(&self) {
@@ -444,11 +534,19 @@ impl Downloads {
             i.error = None;
         });
         let mut error = String::new();
+        let mut switched = false;
         for attempt in 0..ATTEMPTS {
-            if attempt > 0 {
+            if attempt > 0 && !switched {
                 tokio::time::sleep(Duration::from_secs(2u64.pow(attempt))).await;
             }
-            match self.fetch(&item).await {
+            switched = false;
+            let info = self.resolve(id, item.quality).await;
+            let choice = info.as_ref().ok().and_then(|i| i.choice);
+            let result = match info {
+                Ok(info) => self.fetch(&item, info).await,
+                Err(e) => Err(e),
+            };
+            match result {
                 Ok(done) => {
                     if let Some(url) = item.track.artwork.as_deref().filter(|u| u.starts_with("http")) {
                         let _ = tokio::time::timeout(COVER_TIMEOUT, self.covers.save(&self.ctx, url)).await;
@@ -468,7 +566,14 @@ impl Downloads {
                 }
                 Err(e) => {
                     error = e.to_string();
-                    if matches!(e, CoreError::Api { code: 404 | 451, .. } | CoreError::Malformed(_)) {
+                    let gone = matches!(e, CoreError::Api { code: 404 | 451, .. } | CoreError::Malformed(_));
+                    if let Some(choice) = choice.filter(|_| gone || attempt + 2 == ATTEMPTS) {
+                        let _ = tokio::fs::remove_file(self.index.part(id)).await;
+                        self.streams.fall_back(id, item.quality.param(), choice);
+                        switched = true;
+                        continue;
+                    }
+                    if gone {
                         break;
                     }
                 }
@@ -497,7 +602,7 @@ impl Downloads {
 
     async fn resolve(&self, id: &str, quality: StreamQuality) -> Result<StreamInfo> {
         let info = self.streams.resolve_remote(id, quality.param()).await?;
-        if quality != StreamQuality::Lossless || info.lossless || is_episode_id(id) {
+        if quality != StreamQuality::Lossless || info.lossless || info.choice.is_some() || is_episode_id(id) {
             return Ok(info);
         }
         tokio::time::sleep(LOSSLESS_RETRY).await;
@@ -505,9 +610,8 @@ impl Downloads {
         Ok(self.streams.resolve_remote(id, quality.param()).await.unwrap_or(info))
     }
 
-    async fn fetch(&self, item: &DownloadItem) -> Result<Done> {
+    async fn fetch(&self, item: &DownloadItem, mut info: StreamInfo) -> Result<Done> {
         let id = item.track.id.as_str();
-        let info = self.resolve(id, item.quality).await?;
         let part = self.index.part(id);
         let mut have = tokio::fs::metadata(&part).await.map(|m| m.len() as i64).unwrap_or(0);
         let expected = self.index.get(id).map(|i| i.total).unwrap_or(0);
@@ -516,6 +620,17 @@ impl Downloads {
             req = req.header("Range", format!("bytes={have}-"));
         }
         let mut res = req.send().await?;
+        if have == 0 && info.lossless && info.choice.is_none() && item.quality == StreamQuality::Lossless && !is_episode_id(id) && res.status().is_success() && lossy_reply(&res) {
+            tokio::time::sleep(LOSSLESS_RETRY).await;
+            self.streams.forget_quality(id, item.quality.param());
+            if let Ok(next) = self.streams.resolve_remote(id, item.quality.param()).await {
+                if let Ok(r) = self.ctx.http.get(&next.url).send().await {
+                    if r.status().is_success() && !lossy_reply(&r) {
+                        (info, res) = (next, r);
+                    }
+                }
+            }
+        }
         let code = res.status().as_u16();
         if code == 416 {
             let _ = tokio::fs::remove_file(&part).await;
@@ -578,6 +693,15 @@ impl Downloads {
 fn continues(have: i64, expected: i64, length: Option<u64>, range: Option<&str>) -> bool {
     let full = range.and_then(|r| r.rsplit('/').next()).and_then(|t| t.trim().parse::<i64>().ok()).or_else(|| length.map(|l| l as i64 + have));
     expected > 0 && full == Some(expected)
+}
+
+fn lossy_reply(res: &reqwest::Response) -> bool {
+    res.headers().get("content-type").and_then(|h| h.to_str().ok()).is_some_and(lossy_type)
+}
+
+fn lossy_type(kind: &str) -> bool {
+    let kind = kind.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    matches!(kind.as_str(), "audio/mp4" | "audio/m4a" | "audio/x-m4a" | "audio/aac" | "audio/mpeg" | "audio/mp3" | "audio/ogg" | "audio/opus" | "audio/webm")
 }
 
 fn io(e: std::io::Error) -> CoreError {
@@ -722,6 +846,17 @@ impl Downloads {
         old.is_some()
     }
 
+    pub fn replace_file(&self, track_id: String, original: String, path: String, format: String, bitrate: Option<i32>) -> bool {
+        let Some(from) = Path::new(&original).file_name().and_then(|f| f.to_str()) else { return false };
+        let staged = self.index.dir.join(format!("{}.{}{STAGED}", file_stem(&track_id), uuid::Uuid::new_v4()));
+        let done = stage(Path::new(&path), &staged).is_ok() && self.index.replace(&track_id, from, &staged, &format, bitrate);
+        let _ = std::fs::remove_file(&staged);
+        if done {
+            self.notify();
+        }
+        done
+    }
+
     pub fn set_quality(&self, quality: Option<StreamQuality>) {
         self.edit(|idx| {
             let changed = idx.settings.quality != quality;
@@ -780,6 +915,44 @@ mod tests {
     }
 
     #[test]
+    fn lossy_replies_are_recognised() {
+        for kind in ["audio/mp4", "audio/ogg; codecs=opus", "Audio/MPEG", "audio/aac"] {
+            assert!(lossy_type(kind), "{kind}");
+        }
+        for kind in ["audio/flac", "audio/x-flac", "application/octet-stream", ""] {
+            assert!(!lossy_type(kind), "{kind}");
+        }
+    }
+
+    #[test]
+    fn download_from_a_broken_source_uses_automatic() {
+        let base = Arc::new(Mutex::new(String::new()));
+        let at = base.clone();
+        let (root, seen) = crate::streams::tests::server(move |p| {
+            if p.starts_with("/v2/play/") {
+                let name = if p.contains("only=") { "gone" } else { "song" };
+                let url = format!("{}/{name}", at.lock().unwrap());
+                return (200, serde_json::json!({ "url": url, "rid": name, "exp": now_ms() / 1000 + 86_400, "quality": "high", "format": "aac" }).to_string());
+            }
+            if p == "/song" { (200, "x".repeat(200)) } else { (404, String::new()) }
+        });
+        *base.lock().unwrap() = root.clone();
+        let (d, streams, l) = crate::streams::tests::downloads(&root);
+        streams.set_source_choice("1".into(), "Song".into(), crate::streams::SourceChoice::Source2);
+        d.enqueue(vec![item("1", DownloadState::Queued).track]);
+        for _ in 0..100 {
+            if d.index.get("1").is_some_and(|i| matches!(i.state, DownloadState::Completed | DownloadState::Failed)) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let item = d.index.get("1").unwrap();
+        assert_eq!((item.state, item.bytes), (DownloadState::Completed, 200));
+        assert_eq!(*l.sources.lock().unwrap(), [("Song".to_string(), crate::streams::SourceChoice::Source2)]);
+        assert!(seen.lock().unwrap().contains(&"/gone".to_string()));
+    }
+
+    #[test]
     fn helpers() {
         assert_eq!(file_stem("12/3:a"), "12_3_a");
         assert_eq!(extension(b"fLaC\0\0\0\x22\0\0\0\0\0\0\0\0\0\0\x0a\xc4\x42\xf0", "x"), "flac");
@@ -800,6 +973,61 @@ mod tests {
         assert!(!continues(10, 100, Some(40), Some("bytes 10-49/50")));
         assert!(!continues(10, 0, Some(90), Some("bytes 10-99/100")));
         assert!(!continues(10, 100, None, Some("bytes 10-99/*")));
+    }
+
+    fn index_with(item_: DownloadItem) -> DownloadIndex {
+        let dir = std::env::temp_dir().join(format!("mono-dl-{}", uuid::Uuid::new_v4()));
+        let idx = DownloadIndex::new(&dir);
+        idx.store.update(|_| Some(Index { items: vec![item_], ..Default::default() }));
+        idx
+    }
+
+    fn names(idx: &DownloadIndex) -> Vec<String> {
+        let mut n: Vec<String> = std::fs::read_dir(&idx.dir).unwrap().flatten().filter(|e| e.path().is_file()).map(|e| e.file_name().into_string().unwrap()).collect();
+        n.sort();
+        n
+    }
+
+    #[test]
+    fn replaces_only_the_expected_original() {
+        let idx = index_with(item("7", DownloadState::Completed));
+        let staged = idx.dir.join("7.a.staged");
+        std::fs::write(idx.dir.join("7.flac"), b"fLaC").unwrap();
+        std::fs::write(&staged, b"").unwrap();
+        assert!(!idx.replace("7", "7.flac", &staged, "m4a", Some(256)));
+        std::fs::write(&staged, b"ftyp12").unwrap();
+        assert!(!idx.replace("7", "other.flac", &staged, "m4a", Some(256)));
+        assert!(!idx.replace("7", "7.flac", &staged, "exe", Some(256)));
+        assert!(!idx.replace("8", "7.flac", &staged, "m4a", Some(256)));
+        assert!(idx.local("7").unwrap().1.lossless);
+        assert_eq!(names(&idx), ["7.a.staged", "7.flac"]);
+        assert!(idx.replace("7", "7.flac", &staged, "m4a", Some(251)));
+        assert_eq!(names(&idx), ["7.m4a"]);
+        let i = idx.local("7").unwrap().1;
+        assert_eq!((i.format.as_str(), i.lossless, i.bitrate, i.bytes, i.total), ("m4a", false, Some(251), 6, 6));
+        assert!(!idx.replace("7", "7.flac", &staged, "m4a", Some(251)));
+        let _ = std::fs::remove_dir_all(idx.dir.parent().unwrap());
+    }
+
+    #[test]
+    fn recovers_interrupted_conversions() {
+        let mut it = item("7", DownloadState::Completed);
+        it.track.duration_ms = 1000;
+        let idx = index_with(it);
+        for f in ["7.flac", "7.m4a", "7.x.staged", "9.mp3"] {
+            std::fs::write(idx.dir.join(f), vec![0u8; 32_000]).unwrap();
+        }
+        idx.recover();
+        assert_eq!(names(&idx), ["7.flac", "9.mp3"]);
+        assert!(idx.local("7").unwrap().1.lossless);
+        std::fs::rename(idx.dir.join("7.flac"), idx.dir.join("7.opus")).unwrap();
+        idx.recover();
+        assert_eq!(names(&idx), ["7.opus", "9.mp3"]);
+        let i = idx.local("7").unwrap().1;
+        assert_eq!((i.format.as_str(), i.lossless, i.bitrate, i.bytes), ("opus", false, Some(256), 32_000));
+        idx.recover();
+        assert_eq!(names(&idx), ["7.opus", "9.mp3"]);
+        let _ = std::fs::remove_dir_all(idx.dir.parent().unwrap());
     }
 
     #[test]

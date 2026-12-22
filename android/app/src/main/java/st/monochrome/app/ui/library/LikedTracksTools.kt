@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.ui.res.pluralStringResource
 import st.monochrome.app.R
@@ -103,7 +104,7 @@ fun LikedTracksList(tracks: List<Track>, contentPadding: PaddingValues) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) { header(Modifier) }
             if (shown.isEmpty()) item(key = "nomatch", span = { GridItemSpan(maxLineSpan) }) { noMatch() }
             itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
-                MediaCard(t.title, t.artistLine, t.artwork, onClick = { mono.player.play(shown, i, from = from) }, modifier = Modifier.fillMaxWidth())
+                MediaCard(t.title, t.artistLine, t.cover, onClick = { mono.player.play(shown, i, from = from) }, modifier = Modifier.fillMaxWidth())
             }
         }
     } else {

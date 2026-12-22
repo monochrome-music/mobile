@@ -44,6 +44,8 @@ class Downloads internal constructor(
 
     fun relocate(id: String, uri: String): Boolean = core.relocate(id, uri)
 
+    fun replaceFile(id: String, original: String, path: String, format: String, bitrateKbps: Int?): Boolean = core.replaceFile(id, original, path, format, bitrateKbps)
+
     private fun drop(uris: List<String>) {
         if (uris.isEmpty()) return
         Thread {

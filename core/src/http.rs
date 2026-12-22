@@ -57,7 +57,8 @@ impl Ctx {
     }
 
     pub fn is_default_root(&self) -> bool {
-        self.root() == DEFAULT_API_ROOT
+        let root = self.root();
+        root == DEFAULT_API_ROOT || (cfg!(test) && root.starts_with("http://127.0.0.1:"))
     }
 
     pub fn file(&self, name: &str) -> PathBuf {

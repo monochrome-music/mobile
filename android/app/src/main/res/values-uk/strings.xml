@@ -229,6 +229,8 @@
     <string name="settings_group_account">Обліковий запис</string>
     <string name="settings_group_display">Відображення</string>
     <string name="settings_group_streaming_quality">Якість стримінгу</string>
+    <string name="settings_group_mobile_quality">Якість у мобільній мережі</string>
+    <string name="settings_mobile_quality_same">Як через Wi-Fi</string>
     <string name="settings_group_playback">Відтворення</string>
     <string name="settings_group_downloads">Завантаження</string>
     <string name="settings_group_storage">Сховище</string>
@@ -318,6 +320,15 @@
     <string name="playback_settings_crossfade_detail">Накладати кінець і початок треків</string>
     <string name="playback_settings_crossfade_duration_title">Тривалість переходу</string>
     <string name="playback_settings_crossfade_duration_detail">Як довго треки накладаються</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Зводить треки діджейськими переходами в ритм. Якщо звести не можна, використовується кросфейд</string>
+    <string name="playback_settings_automix_style_title">Стиль AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Наскільки довгі та сміливі переходи</string>
+    <string name="playback_settings_automix_style_auto">Збалансований</string>
+    <string name="playback_settings_automix_style_smooth">Довгі переходи</string>
+    <string name="playback_settings_automix_style_quick">Швидкі переходи</string>
+    <string name="playback_settings_automix_tempo_title">Підлаштування темпу AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Змінює темп до 8%, щоб поєднати ритм; якщо вимкнено, не більше ніж на 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d секунда</item>
         <item quantity="few">%1$d секунди</item>

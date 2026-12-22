@@ -71,7 +71,7 @@ struct FullPlayer: View {
             GeometryReader { geo in
                 ZStack {
                     Color.black
-                    AnimatedBackdrop(artwork: track.artwork, accent: accent, playing: player.isPlaying)
+                    AnimatedBackdrop(artwork: track.cover, accent: accent, playing: player.isPlaying)
                     VStack(spacing: 0) {
                         TopBar(track: track)
                         panels(track)
@@ -270,7 +270,7 @@ private struct FloatingArt: View {
                     }
                 }
                 ZStack {
-                    Artwork(url: shown.artwork, radius: radius, pixels: 1200)
+                    Artwork(url: shown.cover, radius: radius, pixels: 1200)
                         .id(shown.id)
                         .transition(swipe.swiped ? .identity : .opacity.animation(.easeInOut(duration: 0.3)))
                 }
@@ -285,7 +285,7 @@ private struct FloatingArt: View {
     }
 
     private func neighbor(_ t: Track, radius: CGFloat) -> some View {
-        Artwork(url: t.artwork, radius: radius, pixels: 1200)
+        Artwork(url: t.cover, radius: radius, pixels: 1200)
             .themedShadow(color: .black.opacity(0.4), radius: 20, y: 10)
     }
 }

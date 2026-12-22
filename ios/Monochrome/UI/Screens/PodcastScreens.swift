@@ -146,7 +146,7 @@ struct PodcastsScreen: View {
             if !r.shows.isEmpty {
                 SectionHeader(title: String(localized: "Shows"))
                 ForEach(r.shows) { s in
-                    ListRow(artwork: s.image, title: s.title, subtitle: s.author ?? String(localized: "Podcast"), explicit: s.explicit) { open(s) }
+                    ListRow(artwork: s.cover, title: s.title, subtitle: s.author ?? String(localized: "Podcast"), explicit: s.explicit) { open(s) }
                 }
             }
             if !r.episodes.isEmpty {
@@ -179,7 +179,7 @@ private struct PodcastCard: View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
-                .overlay { Artwork(url: show.image, radius: 6, pixels: 480) }
+                .overlay { Artwork(url: show.cover, radius: 6, pixels: 480) }
             Text(show.title)
                 .mono(.titleSmall)
                 .foregroundStyle(Mono.text)
@@ -210,7 +210,7 @@ struct EpisodeRow: View {
     var body: some View {
         let current = player.currentTrack?.id == episode.track.id
         HStack(spacing: 0) {
-            Artwork(url: episode.image, radius: 4, pixels: 168).frame(width: 56, height: 56).padding(.trailing, 14)
+            Artwork(url: CoverStore.shared.display(episode.image, track: episode.track.id, album: episode.track.albumId), radius: 4, pixels: 168).frame(width: 56, height: 56).padding(.trailing, 14)
             VStack(alignment: .leading, spacing: 3) {
                 Text(episode.title)
                     .mono(.titleSmall)
@@ -380,7 +380,7 @@ private struct PodcastShowContent: View {
         self.loadingMore = loadingMore
         self.toggleSort = toggleSort
         self.loadMore = loadMore
-        _accent = State(initialValue: AccentExtractor.cached(page.show.image) ?? Mono.defaultAccent)
+        _accent = State(initialValue: AccentExtractor.cached(page.show.cover) ?? Mono.defaultAccent)
     }
 
     var body: some View {
@@ -454,7 +454,8 @@ private struct PodcastShowContent: View {
                 Color.clear.frame(height: 24)
             }
         }
-        .modifier(ExtractedAccent(url: show.image, accent: $accent))
+        .modifier(ExtractedAccent(url: show.cover, accent: $accent))
+        .overlay(alignment: .topTrailing) { PodcastMenuButton(show: show) }
     }
 }
 
@@ -468,7 +469,7 @@ private struct PodcastHeader: View {
         VStack(spacing: 0) {
             GeometryReader { g in
                 let side = g.size.width * 0.6
-                Artwork(url: show.image, radius: 8, pixels: 900)
+                Artwork(url: show.cover, radius: 8, pixels: 900)
                     .frame(width: side, height: side)
                     .themedShadow(color: accent.opacity(0.45), radius: 24, y: 8)
                     .pullGrow(rest: top + 64)
@@ -491,7 +492,7 @@ private struct PodcastHeader: View {
         .frame(maxWidth: .infinity)
         .background {
             ZStack {
-                SoftCover(url: show.image).opacity(0.9)
+                SoftCover(url: show.cover).opacity(0.9)
                 LinearGradient(colors: [accent.opacity(0.55), Mono.black.opacity(0.7), Mono.black], startPoint: .top, endPoint: .bottom)
             }.stretchy()
         }

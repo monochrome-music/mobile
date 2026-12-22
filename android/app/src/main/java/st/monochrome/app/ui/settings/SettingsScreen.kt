@@ -140,6 +140,24 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                 )
             }
         }
+        Group(stringResource(R.string.settings_group_mobile_quality))
+        val mobileQuality by mono.container.streaming.mobile.collectAsStateWithLifecycle()
+        (listOf<StreamQuality?>(null) + StreamQuality.entries).forEach { q ->
+            Row(
+                Modifier.fillMaxWidth().clickable { mono.player.setMobileQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(q?.labelRes ?: R.string.settings_mobile_quality_same), style = MaterialTheme.typography.titleMedium)
+                    Text(q?.let { stringResource(it.detailRes) } ?: stringResource(R.string.settings_download_quality_current, stringResource(lib.quality.labelRes)), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                RadioButton(
+                    selected = mobileQuality == q,
+                    onClick = { mono.player.setMobileQuality(q) },
+                    colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
+                )
+            }
+        }
         Text(
             stringResource(R.string.settings_quality_applies_note),
             style = MaterialTheme.typography.bodySmall,

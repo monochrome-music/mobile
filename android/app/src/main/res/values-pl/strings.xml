@@ -208,6 +208,8 @@
     <string name="settings_group_account">Konto</string>
     <string name="settings_group_display">Wygląd</string>
     <string name="settings_group_streaming_quality">Jakość streamingu</string>
+    <string name="settings_group_mobile_quality">Jakość przy danych komórkowych</string>
+    <string name="settings_mobile_quality_same">Taka sama jak w Wi-Fi</string>
     <string name="settings_group_playback">Odtwarzanie</string>
     <string name="settings_group_downloads">Pobieranie</string>
     <string name="settings_group_storage">Pamięć</string>
@@ -294,6 +296,15 @@
     <string name="playback_settings_crossfade_detail">Nakładaj koniec utworu na początek następnego</string>
     <string name="playback_settings_crossfade_duration_title">Czas przenikania</string>
     <string name="playback_settings_crossfade_duration_detail">Jak długo utwory się nakładają</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Łączy utwory przejściami DJ-skimi w rytmie. Gdy miks nie jest możliwy, używa przenikania</string>
+    <string name="playback_settings_automix_style_title">Styl AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Jak długie i odważne są przejścia</string>
+    <string name="playback_settings_automix_style_auto">Zrównoważony</string>
+    <string name="playback_settings_automix_style_smooth">Długie miksy</string>
+    <string name="playback_settings_automix_style_quick">Szybkie miksy</string>
+    <string name="playback_settings_automix_tempo_title">Dopasowanie tempa AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Zmienia tempo o maks. 8%, aby zgrać rytm; po wyłączeniu o maks. 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d sekunda</item>
         <item quantity="few">%1$d sekundy</item>

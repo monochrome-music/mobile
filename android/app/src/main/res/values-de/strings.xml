@@ -194,6 +194,8 @@
     <string name="settings_group_account">Konto</string>
     <string name="settings_group_display">Anzeige</string>
     <string name="settings_group_streaming_quality">Streamingqualität</string>
+    <string name="settings_group_mobile_quality">Qualität bei mobilen Daten</string>
+    <string name="settings_mobile_quality_same">Wie im WLAN</string>
     <string name="settings_group_playback">Wiedergabe</string>
     <string name="settings_group_downloads">Downloads</string>
     <string name="settings_group_storage">Speicher</string>
@@ -278,6 +280,15 @@
     <string name="playback_settings_crossfade_detail">Ende und Anfang von Titeln überlappen lassen</string>
     <string name="playback_settings_crossfade_duration_title">Überblendungsdauer</string>
     <string name="playback_settings_crossfade_duration_detail">Wie lange sich Titel überlappen</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Titel mit taktgenauen DJ-Übergängen mischen. Wenn kein Mix möglich ist, wird überblendet</string>
+    <string name="playback_settings_automix_style_title">AutoMix-Stil</string>
+    <string name="playback_settings_automix_style_detail">Wie lang und wie gewagt die Übergänge sind</string>
+    <string name="playback_settings_automix_style_auto">Ausgewogen</string>
+    <string name="playback_settings_automix_style_smooth">Lange Übergänge</string>
+    <string name="playback_settings_automix_style_quick">Schnelle Mixe</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix-Tempoanpassung</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Tempo um bis zu 8% anpassen, um die Beats anzugleichen; wenn aus, höchstens 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d Sekunde</item>
         <item quantity="other">%1$d Sekunden</item>

@@ -1,13 +1,43 @@
 package st.monochrome.app.data
 
+import androidx.annotation.StringRes
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
+import st.monochrome.app.R
+import st.monochrome.app.i18n.UiText
 import st.monochrome.core.CoreException
+import st.monochrome.core.SourceChoice
+import st.monochrome.core.SourceOption
 import st.monochrome.core.Streams
 import java.io.IOException
 
 class SessionRequiredException : IOException("Playback check required")
 
-class StreamResolver internal constructor(private val core: Streams) {
+@get:StringRes val SourceChoice.labelRes: Int
+    get() = when (this) {
+        SourceChoice.AUTOMATIC -> R.string.source_automatic
+        SourceChoice.SOURCE1 -> R.string.source_1
+        SourceChoice.SOURCE2 -> R.string.source_2
+        SourceChoice.SOURCE3 -> R.string.source_3
+    }
+
+class StreamResolver internal constructor(private val core: Streams, private val changes: MutableStateFlow<Int>, val messages: SharedFlow<UiText>) {
+    val sources: StateFlow<Int> = changes
+
+    fun canChoose(trackId: String): Boolean = core.canChooseSource(trackId)
+
+    fun choice(trackId: String): SourceChoice = core.sourceChoice(trackId)
+
+    fun options(trackId: String, quality: String): List<SourceOption> = core.sourceOptions(trackId, quality)
+
+    fun choose(track: Track, choice: SourceChoice) {
+        core.setSourceChoice(track.id, track.title, choice)
+        changes.update { it + 1 }
+    }
+
     fun clear() = core.clearCache()
 
     fun probed(info: StreamInfo): StreamProbe? = core.probed(info)

@@ -201,6 +201,8 @@
     <string name="settings_group_account">Cont</string>
     <string name="settings_group_display">Afișare</string>
     <string name="settings_group_streaming_quality">Calitatea streamingului</string>
+    <string name="settings_group_mobile_quality">Calitatea pe date mobile</string>
+    <string name="settings_mobile_quality_same">La fel ca pe Wi-Fi</string>
     <string name="settings_group_playback">Redare</string>
     <string name="settings_group_downloads">Descărcări</string>
     <string name="settings_group_storage">Stocare</string>
@@ -286,6 +288,15 @@
     <string name="playback_settings_crossfade_detail">Suprapune finalul unei piese cu începutul următoarei</string>
     <string name="playback_settings_crossfade_duration_title">Durata crossfade</string>
     <string name="playback_settings_crossfade_duration_detail">Cât timp se suprapun piesele</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Îmbină piesele cu tranziții de DJ sincronizate pe ritm. Folosește crossfade când mixarea nu e posibilă</string>
+    <string name="playback_settings_automix_style_title">Stil AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Cât de lungi și îndrăznețe sunt tranzițiile</string>
+    <string name="playback_settings_automix_style_auto">Echilibrat</string>
+    <string name="playback_settings_automix_style_smooth">Mixaje lungi</string>
+    <string name="playback_settings_automix_style_quick">Mixaje rapide</string>
+    <string name="playback_settings_automix_tempo_title">Potrivirea tempoului AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Ajustează tempoul cu până la 8% pentru a sincroniza ritmul; dezactivat, cel mult 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d secundă</item>
         <item quantity="few">%1$d secunde</item>

@@ -24,6 +24,7 @@ import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import st.monochrome.app.data.CoverArt
 
 private val cache = ConcurrentHashMap<String, Color>()
 
@@ -37,7 +38,8 @@ private fun tune(argb: Int): Color {
 }
 
 @Composable
-fun rememberAccent(url: String?): State<Color> {
+fun rememberAccent(artwork: String?): State<Color> {
+    val url = CoverArt.of(artwork)
     val context = LocalContext.current
     val dynamic = Appearance.dynamicActive
     val fallback = Mono.DefaultAccent

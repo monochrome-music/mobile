@@ -100,7 +100,7 @@ final class Router {
         toastTask?.cancel()
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask = Task {
-            try? await Task.sleep(for: .milliseconds(1800))
+            try? await Task.sleep(for: .milliseconds(max(1800, text.count * 60)))
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.2)) { toast = nil }
         }
@@ -146,6 +146,7 @@ final class AppModel {
         player = PlayerEngine(data: data, library: library, downloads: downloads)
         devices = DeviceConnect(data: data, player: player, router: router)
         MenuStore.shared.attach(data)
+        CoverStore.shared.attach(data)
         data.connect { [weak self] in self?.handle($0) }
         library.load()
         home.load()
@@ -166,6 +167,11 @@ final class AppModel {
         case .challenge(let c): session.apply(c)
         case .downloads(let c): downloads.apply(c)
         case .downloadProgress(let p): downloads.apply(p)
+        case .customCovers(let m):
+            CoverStore.shared.apply(m)
+            player.updateNowPlaying()
+        case .sourceUnavailable(let title, let source):
+            router.showToast(String(localized: "\(source.label) isn't available for “\(title)”. Using Automatic.", comment: "Toast when the source chosen for a song fails. First %@ is Source 1, 2 or 3; second %@ is the song title."))
         case .auth(let e, let c):
             account.apply(e, c)
             switch e {

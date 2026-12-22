@@ -2813,3 +2813,41 @@
 /* Button and toast: save the edited theme to the user's list. Used in ThemeStudio. */
 "Save to My themes" = "Save to My themes";
 
+/* Menu item: pick a photo to use as the cover. Used in CoverActions. */
+"Change cover" = "Change cover";
+
+/* Menu item: go back to the original cover. Used in CoverActions. */
+"Reset cover" = "Reset cover";
+
+/* Toast after picking a cover. Used in CoverActions. */
+"Cover changed on this device" = "Cover changed on this device";
+
+/* Toast after resetting a cover. Used in CoverActions. */
+"Original cover restored" = "Original cover restored";
+
+/* Toast when a picked photo can't be used as a cover. Used in CoverActions. */
+"Couldn't use that image" = "Couldn't use that image";
+
+/* Source picker option. Used in SourceSheet. */
+"Automatic" = "Automatic";
+
+/* Source picker option. Used in SourceSheet. */
+"Source 1" = "Source 1";
+
+/* Source picker option. Used in SourceSheet. */
+"Source 2" = "Source 2";
+
+/* Source picker option. Used in SourceSheet. */
+"Source 3" = "Source 3";
+
+/* Description of the Automatic source. Used in SourceSheet. */
+"Picks the best one available" = "Picks the best one available";
+
+/* Shown under a source that failed for this song. Used in SourceSheet. */
+"Not available for this song" = "Not available for this song";
+
+/* Note in the source picker for a downloaded song. Used in SourceSheet. */
+"This song plays from your download. To use another source for it, remove the download and download it again." = "This song plays from your download. To use another source for it, remove the download and download it again.";
+
+/* Toast when the chosen source fails; first %@ is the source, second is the song title. Used in AppModel. */
+"%@ isn't available for “%@”. Using Automatic." = "%@ isn't available for “%@”. Using Automatic.";

@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import st.monochrome.app.data.artistLine
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.components.typeName
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.DetailScaffold
@@ -101,7 +102,7 @@ fun CollectionScreen(kind: String, contentPadding: PaddingValues) {
             if (kind == "albums") {
                 if (lib.albums.isEmpty()) item { MessageState(stringResource(R.string.collection_albums_empty_title), stringResource(R.string.collection_albums_empty_body), icon = Icons.Rounded.Album) }
                 items(lib.albums, key = { it.album.id }) { s ->
-                    ListRow(s.album.artwork, s.album.title, "${s.album.typeName()} · ${s.album.artistLine}") { mono.open(s.album) }
+                    ListRow(s.album.cover, s.album.title, "${s.album.typeName()} · ${s.album.artistLine}") { mono.open(s.album) }
                 }
             } else {
                 if (tracks.isEmpty()) item {

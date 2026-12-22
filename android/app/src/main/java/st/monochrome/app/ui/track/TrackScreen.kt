@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.track
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
 import android.os.Build
@@ -122,7 +123,7 @@ private fun Pending(content: @Composable () -> Unit) {
 private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: PaddingValues) {
     val mono = LocalMono.current
     val context = LocalContext.current
-    val accent by rememberAccent(track.artwork)
+    val accent by rememberAccent(track.cover)
     val lib by mono.library.state.collectAsStateWithLifecycle()
     val player by mono.player.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -144,7 +145,7 @@ private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: Paddin
                 item {
                     Box(Modifier.fillMaxWidth()) {
                         if (MonoStyle.blur && Build.VERSION.SDK_INT >= 31) AsyncImage(
-                            model = track.artwork,
+                            model = track.cover,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.matchParentSize().blur(60.dp),
@@ -159,7 +160,7 @@ private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: Paddin
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Artwork(
-                                track.artwork,
+                                track.cover,
                                 Modifier.fillMaxWidth(0.68f).aspectRatio(1f).monoShadow(24.dp, MonoStyle.artShape(8.dp), accent),
                                 radius = 8.dp,
                             )

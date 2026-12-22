@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import st.monochrome.app.playback.AutomixMode
 import st.monochrome.app.playback.PlaybackSettings
 import st.monochrome.app.playback.ReplayGainMode
 import st.monochrome.app.ui.LocalMono
@@ -96,10 +97,21 @@ fun PlaybackSettingsScreen(contentPadding: PaddingValues) {
         Option(stringResource(R.string.playback_settings_crossfade_title), stringResource(R.string.playback_settings_crossfade_detail), onClick = { settings.update { it.copy(crossfade = !it.crossfade) } }) {
             Switch(c.crossfade, { on -> settings.update { it.copy(crossfade = on) } }, colors = monoSwitchColors())
         }
-        Option(stringResource(R.string.playback_settings_crossfade_duration_title), stringResource(R.string.playback_settings_crossfade_duration_detail), enabled = c.crossfade) {
+        Option(stringResource(R.string.playback_settings_crossfade_duration_title), stringResource(R.string.playback_settings_crossfade_duration_detail), enabled = c.crossfade || c.automix) {
             val res = LocalResources.current
-            Choice(seconds(c.crossfadeSeconds, res), PlaybackSettings.CROSSFADE_OPTIONS, { seconds(it, res) }, enabled = c.crossfade) { n ->
+            Choice(seconds(c.crossfadeSeconds, res), PlaybackSettings.CROSSFADE_OPTIONS, { seconds(it, res) }, enabled = c.crossfade || c.automix) { n ->
                 settings.update { it.copy(crossfadeSeconds = n) }
+            }
+        }
+        Option(stringResource(R.string.playback_settings_automix_title), stringResource(R.string.playback_settings_automix_detail), onClick = { settings.update { it.copy(automix = !it.automix) } }) {
+            Switch(c.automix, { on -> settings.update { it.copy(automix = on) } }, colors = monoSwitchColors())
+        }
+        if (c.automix) {
+            Option(stringResource(R.string.playback_settings_automix_style_title), stringResource(R.string.playback_settings_automix_style_detail)) {
+                LocalResources.current.let { r -> Choice(r.getString(c.automixMode.label), AutomixMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(automixMode = m) } } }
+            }
+            Option(stringResource(R.string.playback_settings_automix_tempo_title), stringResource(R.string.playback_settings_automix_tempo_detail), onClick = { settings.update { it.copy(automixTempo = !it.automixTempo) } }) {
+                Switch(c.automixTempo, { on -> settings.update { it.copy(automixTempo = on) } }, colors = monoSwitchColors())
             }
         }
         Line()

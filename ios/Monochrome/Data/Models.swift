@@ -140,8 +140,20 @@ struct StreamInfo: Sendable {
     var bitrate: Int?
     var quality: StreamQuality
     var excluded: Int = 0
+    var choice: SourceChoice?
     var resolvedAt: Int64 = 0
     var isLocal: Bool { url.isFileURL }
+}
+
+enum SourceChoice: String, Sendable, CaseIterable {
+    case automatic, source1, source2, source3
+}
+
+struct SourceOption: Identifiable, Sendable {
+    var choice: SourceChoice
+    var detail: String?
+    var unavailable: Bool
+    var id: SourceChoice { choice }
 }
 
 struct AudioProbe: Sendable, Equatable {

@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.abs
 import st.monochrome.app.R
 import st.monochrome.app.data.artistLine
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.Artwork
 import st.monochrome.app.ui.theme.LocalAccent
@@ -96,7 +97,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(onClick = onExpand),
     ) {
         Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Artwork(track.artwork, Modifier.size(if (minimal) 34.dp else 44.dp), radius = 5.dp)
+            Artwork(track.cover, Modifier.size(if (minimal) 34.dp else 44.dp), radius = 5.dp)
             Spacer(Modifier.width(if (minimal) 10.dp else 12.dp))
             AnimatedContent(
                 track,

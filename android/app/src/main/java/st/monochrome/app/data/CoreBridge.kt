@@ -4,11 +4,14 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import st.monochrome.app.R
+import st.monochrome.app.i18n.UiText
 import st.monochrome.core.AccountState
 import st.monochrome.core.ChallengeHandler
 import st.monochrome.core.ChallengeState
 import st.monochrome.core.CoreConfig
 import st.monochrome.core.CoreListener
+import st.monochrome.core.CustomCoversState
 import st.monochrome.core.DownloadProgress
 import st.monochrome.core.DownloadSettings
 import st.monochrome.core.DownloadState
@@ -16,6 +19,7 @@ import st.monochrome.core.HomeState
 import st.monochrome.core.LegacyData
 import st.monochrome.core.MonoCore
 import st.monochrome.core.SecureStorage
+import st.monochrome.core.SourceChoice
 import st.monochrome.core.defaultApiRoot
 
 internal class Gated<T>(initial: T) {
@@ -47,6 +51,9 @@ internal class CoreBridge : CoreListener, ChallengeHandler {
     val artists = MutableStateFlow(Shelf<Artist>())
     val genres = MutableStateFlow<List<Genre>>(emptyList())
     val explore = MutableStateFlow<Map<Int, ExploreFeed>>(emptyMap())
+    val customCovers = MutableStateFlow(CustomCoversState(emptyMap(), emptyMap(), emptyMap()))
+    val sourceMessages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val sources = MutableStateFlow(0)
     private var homeRevision = 0uL
 
     override fun onLibrary(state: LibraryState, revision: ULong) = library.offer(state, revision)
@@ -104,7 +111,18 @@ internal class CoreBridge : CoreListener, ChallengeHandler {
         }
     }
 
+    override fun onCustomCovers(state: CustomCoversState) {
+        CoverArt.update(state)
+        customCovers.value = state
+    }
+
+    override fun onSourceUnavailable(title: String, source: SourceChoice) {
+        sources.update { it + 1 }
+        sourceMessages.tryEmit(UiText.Res(R.string.source_fell_back, UiText.Res(source.labelRes), title))
+    }
+
     fun attach(core: MonoCore) {
+        onCustomCovers(core.customCovers().state())
         core.library().let { library.offer(it.state(), it.revision()) }
         core.playlists().let { playlists.offer(it.state(), it.revision()) }
         onAccount(core.account().state())

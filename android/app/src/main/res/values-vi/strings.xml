@@ -187,6 +187,8 @@
     <string name="settings_group_account">Tài khoản</string>
     <string name="settings_group_display">Hiển thị</string>
     <string name="settings_group_streaming_quality">Chất lượng phát trực tuyến</string>
+    <string name="settings_group_mobile_quality">Chất lượng khi dùng dữ liệu di động</string>
+    <string name="settings_mobile_quality_same">Giống Wi-Fi</string>
     <string name="settings_group_playback">Phát nhạc</string>
     <string name="settings_group_downloads">Tải xuống</string>
     <string name="settings_group_storage">Bộ nhớ</string>
@@ -270,6 +272,15 @@
     <string name="playback_settings_crossfade_detail">Chồng phần cuối bài này lên phần đầu bài sau</string>
     <string name="playback_settings_crossfade_duration_title">Thời lượng chuyển tiếp</string>
     <string name="playback_settings_crossfade_duration_detail">Thời gian các bài hát chồng lên nhau</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Hòa trộn các bài hát bằng chuyển tiếp kiểu DJ khớp nhịp. Dùng crossfade khi không thể trộn</string>
+    <string name="playback_settings_automix_style_title">Kiểu AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Độ dài và mức táo bạo của chuyển tiếp</string>
+    <string name="playback_settings_automix_style_auto">Cân bằng</string>
+    <string name="playback_settings_automix_style_smooth">Trộn dài</string>
+    <string name="playback_settings_automix_style_quick">Trộn nhanh</string>
+    <string name="playback_settings_automix_tempo_title">Khớp nhịp độ AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Điều chỉnh nhịp độ tối đa 8% để khớp nhịp; khi tắt, tối đa 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d giây</item>
     </plurals>

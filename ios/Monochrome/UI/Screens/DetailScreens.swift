@@ -122,7 +122,7 @@ private struct AlbumContent: View {
 
     init(page: AlbumPage) {
         self.page = page
-        _accent = State(initialValue: AccentExtractor.cached(page.album.artwork) ?? Mono.defaultAccent)
+        _accent = State(initialValue: AccentExtractor.cached(page.album.cover) ?? Mono.defaultAccent)
     }
 
     var body: some View {
@@ -178,7 +178,7 @@ private struct AlbumContent: View {
                 Color.clear.frame(height: 24)
             }
         }
-        .modifier(ExtractedAccent(url: album.artwork, accent: $accent))
+        .modifier(ExtractedAccent(url: album.cover, accent: $accent))
         .overlay(alignment: .topTrailing) { EntityMenuButton(target: .album(album)) }
         .trackSelectable("album:\(album.id)")
         .onAppear { library.recordRecent(.album, id: album.id, title: album.title, subtitle: album.artistLine, artwork: album.artwork) }
@@ -204,7 +204,7 @@ private struct AlbumHeader: View {
         VStack(spacing: 0) {
             GeometryReader { g in
                 let side = g.size.width * 0.68
-                Artwork(url: album.artwork, radius: 8, pixels: 900)
+                Artwork(url: album.cover, radius: 8, pixels: 900)
                     .frame(width: side, height: side)
                     .themedShadow(color: accent.opacity(0.45), radius: 24, y: 8)
                     .pullGrow(rest: top + 64)
@@ -231,7 +231,7 @@ private struct AlbumHeader: View {
         .frame(maxWidth: .infinity)
         .background {
             ZStack {
-                SoftCover(url: album.artwork).opacity(0.9)
+                SoftCover(url: album.cover).opacity(0.9)
                 LinearGradient(colors: [accent.opacity(0.55), Mono.black.opacity(0.7), Mono.black], startPoint: .top, endPoint: .bottom)
             }.stretchy()
         }
@@ -691,7 +691,7 @@ private struct EditRow<G: Gesture>: View {
         let t = item.track
         HStack(spacing: 0) {
             IconButton(icon: "xmark", size: 16, color: Mono.muted, action: onRemove)
-            Artwork(url: t.artwork, radius: 4, pixels: 132).frame(width: 44, height: 44).padding(.trailing, 12)
+            Artwork(url: t.cover, radius: 4, pixels: 132).frame(width: 44, height: 44).padding(.trailing, 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(t.title).mono(.titleMedium).foregroundStyle(Mono.text).lineLimit(1)
                 Text(t.artistLine).mono(.bodyMedium).foregroundStyle(Mono.muted).lineLimit(1)

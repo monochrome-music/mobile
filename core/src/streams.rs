@@ -3,18 +3,22 @@ use crate::error::{CoreError, Result};
 use crate::messages::CoreMessage;
 use crate::http::{enc, enc_component, read_prefix, Ctx};
 use crate::json::{bool_opt, long_of, str_of, Obj};
+use crate::listener::CoreListener;
 use crate::podcasts::is_episode_id;
 use crate::rt::{now_ms, run, run_ok, spawn};
 use crate::session::Session;
 use crate::store::JsonFile;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const TTL_MS: i64 = 20 * 60 * 1000;
 const EXPIRY_MARGIN_S: i64 = 10 * 60;
 const UNAVAILABLE_MS: i64 = 10 * 60 * 1000;
+const STRIKE_MS: i64 = 2 * 60 * 1000;
+const CHOICE_WAIT_S: u64 = 5;
 const RATE_RETRIES: u32 = 2;
 const MAX_WAIT_S: u64 = 60;
 const MAX_FAILURES: u32 = 3;
@@ -45,6 +49,61 @@ pub struct StreamInfo {
     pub quality: String,
     pub excluded: i32,
     pub resolved_at: i64,
+    #[uniffi(default = None)]
+    pub choice: Option<SourceChoice>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "lowercase")]
+pub enum SourceChoice {
+    #[default]
+    Automatic,
+    Source1,
+    Source2,
+    Source3,
+}
+
+impl SourceChoice {
+    const ALL: [SourceChoice; 4] = [SourceChoice::Automatic, SourceChoice::Source1, SourceChoice::Source2, SourceChoice::Source3];
+
+    fn only(self) -> Option<&'static str> {
+        match self {
+            SourceChoice::Automatic => None,
+            SourceChoice::Source1 => Some("newapi"),
+            SourceChoice::Source2 => Some("fallback"),
+            SourceChoice::Source3 => Some("fallback2"),
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            SourceChoice::Automatic => "Auto",
+            SourceChoice::Source1 => "Source 1",
+            SourceChoice::Source2 => "Source 2",
+            SourceChoice::Source3 => "Source 3",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SourceOption {
+    pub choice: SourceChoice,
+    pub detail: Option<String>,
+    pub unavailable: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Chosen {
+    source: SourceChoice,
+    #[serde(default)]
+    title: String,
+}
+
+fn key_of(track_id: &str, quality: &str, choice: SourceChoice) -> String {
+    match choice.only() {
+        Some(o) => format!("{track_id}|{quality}|{o}"),
+        None => format!("{track_id}|{quality}"),
+    }
 }
 
 fn khz(hz: i32) -> String {
@@ -85,10 +144,10 @@ impl StreamProbe {
         }
     }
 
-    pub fn details(&self, excluded: i32) -> Vec<ProbeDetail> {
+    pub fn details(&self, excluded: i32, choice: SourceChoice) -> Vec<ProbeDetail> {
         let mut out = Vec::new();
         let mut add = |n: &str, v: String| out.push(ProbeDetail { name: n.into(), value: v });
-        add("Source", "Auto".into());
+        add("Source", choice.label().into());
         if self.is_flac() {
             add("Format", "FLAC (lossless)".into());
             if let Some(d) = self.bit_depth {
@@ -197,8 +256,11 @@ fn with_session(url: String, s: &str) -> String {
     format!("{url}{sep}s={}", enc_component(s))
 }
 
-pub(crate) fn play_url(root: &str, track_id: &str, quality: &str, failed: Option<&str>, s: &str) -> String {
+pub(crate) fn play_url(root: &str, track_id: &str, quality: &str, choice: SourceChoice, failed: Option<&str>, s: &str) -> String {
     let mut url = format!("{root}/v2/play/{}?q={}", enc_component(track_id), enc(quality));
+    if let Some(o) = choice.only() {
+        url.push_str(&format!("&only={o}"));
+    }
     if let Some(f) = failed.filter(|f| !f.is_empty()) {
         url.push_str(&format!("&failed={}", enc(f)));
     }
@@ -270,6 +332,10 @@ pub(crate) fn parse_play(status: u16, retry_after: Option<&str>, body: &str, req
     }
 }
 
+fn missing(e: &CoreError) -> bool {
+    matches!(e, CoreError::Api { .. })
+}
+
 fn no_stream(code: u16) -> CoreError {
     CoreError::api(code, CoreMessage::NoStream { code })
 }
@@ -334,11 +400,16 @@ pub struct Streams {
     unavailable: Mutex<HashMap<String, i64>>,
     probes: Mutex<HashMap<String, StreamProbe>>,
     saved: JsonFile<BTreeMap<String, String>>,
+    chosen: JsonFile<BTreeMap<String, Chosen>>,
+    fallen: Mutex<HashSet<String>>,
+    strikes: Mutex<HashMap<String, i64>>,
+    listener: Arc<dyn CoreListener>,
 }
 
 impl Streams {
-    pub(crate) fn new(ctx: Arc<Ctx>, session: Arc<Session>, downloads: Arc<DownloadIndex>) -> Self {
+    pub(crate) fn new(ctx: Arc<Ctx>, session: Arc<Session>, downloads: Arc<DownloadIndex>, listener: Arc<dyn CoreListener>) -> Self {
         let saved = JsonFile::load(ctx.file("stream_probes.json"));
+        let chosen = JsonFile::load(ctx.file("song_sources.json"));
         Streams {
             ctx,
             session,
@@ -348,6 +419,10 @@ impl Streams {
             unavailable: Mutex::default(),
             probes: Mutex::default(),
             saved,
+            chosen,
+            fallen: Mutex::default(),
+            strikes: Mutex::default(),
+            listener,
         }
     }
 
@@ -364,6 +439,55 @@ impl Streams {
         self.cache.lock().unwrap().clear();
         self.plays.lock().unwrap().clear();
         self.unavailable.lock().unwrap().clear();
+        self.fallen.lock().unwrap().clear();
+    }
+
+    pub(crate) fn clear_choices(&self) {
+        self.chosen.set(BTreeMap::new());
+        self.fallen.lock().unwrap().clear();
+    }
+
+    fn choosable(&self, track_id: &str) -> bool {
+        self.ctx.is_default_root() && !is_episode_id(track_id)
+    }
+
+    fn chosen(&self, track_id: &str) -> SourceChoice {
+        if !self.choosable(track_id) {
+            return SourceChoice::Automatic;
+        }
+        self.chosen.read(|m| m.get(track_id).map(|c| c.source).unwrap_or_default())
+    }
+
+    fn effective(&self, track_id: &str, quality: &str) -> SourceChoice {
+        let choice = self.chosen(track_id);
+        if self.fallen.lock().unwrap().contains(&key_of(track_id, quality, choice)) {
+            SourceChoice::Automatic
+        } else {
+            choice
+        }
+    }
+
+    pub(crate) fn fall_back(&self, track_id: &str, quality: &str, choice: SourceChoice) {
+        let title = match self.chosen.read(|m| m.get(track_id).filter(|c| c.source == choice).map(|c| c.title.clone())) {
+            Some(t) => t,
+            None => return,
+        };
+        let told = {
+            let mut fallen = self.fallen.lock().unwrap();
+            let prefix = format!("{track_id}|");
+            let told = fallen.iter().any(|k| k.starts_with(&prefix));
+            fallen.insert(key_of(track_id, quality, choice));
+            told
+        };
+        if !told {
+            self.listener.on_source_unavailable(title, choice);
+        }
+    }
+
+    fn struck(&self, track_id: &str) -> bool {
+        let now = now_ms();
+        let last = self.strikes.lock().unwrap().insert(track_id.to_string(), now);
+        last.is_some_and(|t| now - t < STRIKE_MS)
     }
 
     fn failures(&self, track_id: &str) -> u32 {
@@ -385,7 +509,21 @@ impl Streams {
     }
 
     pub async fn resolve_remote(&self, track_id: &str, quality: &str) -> Result<StreamInfo> {
-        let key = format!("{track_id}|{quality}");
+        let choice = self.effective(track_id, quality);
+        if choice == SourceChoice::Automatic {
+            return self.resolve_from(track_id, quality, choice).await;
+        }
+        let e = match self.resolve_from(track_id, quality, choice).await {
+            Err(e) if missing(&e) => e,
+            r => return r,
+        };
+        let info = self.resolve_from(track_id, quality, SourceChoice::Automatic).await.map_err(|a| if missing(&a) { e } else { a })?;
+        self.fall_back(track_id, quality, choice);
+        Ok(info)
+    }
+
+    async fn resolve_from(&self, track_id: &str, quality: &str, choice: SourceChoice) -> Result<StreamInfo> {
+        let key = key_of(track_id, quality, choice);
         let hit = self.cache.lock().unwrap().get(&key).cloned();
         if let Some((info, _)) = hit.filter(|(i, e)| fresh(i, *e)) {
             self.touch(track_id);
@@ -398,30 +536,30 @@ impl Streams {
             let s = self.session.ensure_inner(false).await;
             (self.direct(track_id, quality, &s).await?, 0)
         } else {
-            self.play(track_id, quality, &key).await?
+            self.play(track_id, quality, choice, &key).await?
         };
         self.cache.lock().unwrap().insert(key, (info.clone(), exp));
         Ok(info)
     }
 
-    async fn play(&self, track_id: &str, quality: &str, key: &str) -> Result<(StreamInfo, i64)> {
+    async fn play(&self, track_id: &str, quality: &str, choice: SourceChoice, key: &str) -> Result<(StreamInfo, i64)> {
         let root = self.ctx.root();
         let mut renewed = false;
         let mut waits = 0;
         loop {
             let s = self.session.ensure_inner(false).await;
             let failed = self.plays.lock().unwrap().get(track_id).and_then(|p| p.failed.clone());
-            let res = self.ctx.http.get(play_url(&root, track_id, quality, failed.as_deref(), &s)).send().await?;
+            let res = self.ctx.http.get(play_url(&root, track_id, quality, choice, failed.as_deref(), &s)).send().await?;
             let status = res.status().as_u16();
             let retry_after = res.headers().get("retry-after").and_then(|h| h.to_str().ok()).map(str::to_string);
             let body = res.text().await.unwrap_or_default();
             match parse_play(status, retry_after.as_deref(), &body, quality) {
-                PlayReply::Grant(g) => return Ok(self.granted(track_id, quality, g)),
+                PlayReply::Grant(g) => return Ok(self.granted(track_id, quality, choice, g)),
                 PlayReply::Unavailable => {
                     self.unavailable.lock().unwrap().insert(key.to_string(), now_ms() + UNAVAILABLE_MS);
                     return Err(no_stream(404));
                 }
-                PlayReply::RateLimited(wait) if waits < RATE_RETRIES => {
+                PlayReply::RateLimited(wait) if waits < RATE_RETRIES && (choice == SourceChoice::Automatic || wait <= CHOICE_WAIT_S) => {
                     waits += 1;
                     tokio::time::sleep(Duration::from_secs(wait)).await;
                 }
@@ -438,7 +576,7 @@ impl Streams {
         }
     }
 
-    fn granted(&self, track_id: &str, quality: &str, g: Grant) -> (StreamInfo, i64) {
+    fn granted(&self, track_id: &str, quality: &str, choice: SourceChoice, g: Grant) -> (StreamInfo, i64) {
         let now = now_ms();
         let mut plays = self.plays.lock().unwrap();
         let p = plays.entry(track_id.to_string()).or_default();
@@ -452,6 +590,7 @@ impl Streams {
             quality: quality.into(),
             excluded: p.failures as i32,
             resolved_at: now,
+            choice: choice.only().map(|_| choice),
         };
         (info, g.exp)
     }
@@ -493,6 +632,7 @@ impl Streams {
             quality: quality.into(),
             excluded: n as i32,
             resolved_at: now_ms(),
+            choice: None,
         })
     }
 
@@ -507,7 +647,11 @@ impl Streams {
 
     pub fn info_any(&self, track_id: &str) -> Option<StreamInfo> {
         let prefix = format!("{track_id}|");
-        self.cache.lock().unwrap().iter().find(|(k, _)| k.starts_with(&prefix)).map(|(_, v)| v.0.clone())
+        let choice = Some(self.chosen(track_id)).filter(|c| *c != SourceChoice::Automatic);
+        let cache = self.cache.lock().unwrap();
+        let mut found: Vec<&StreamInfo> = cache.iter().filter(|(k, _)| k.starts_with(&prefix)).map(|(_, v)| &v.0).collect();
+        found.sort_by_key(|i| if i.choice == choice { 0 } else if i.choice.is_none() { 1 } else { 2 });
+        found.first().map(|i| (*i).clone())
     }
 
     pub fn forget_inner(&self, track_id: &str) {
@@ -516,7 +660,11 @@ impl Streams {
     }
 
     pub fn forget_quality(&self, track_id: &str, quality: &str) {
-        self.cache.lock().unwrap().remove(&format!("{track_id}|{quality}"));
+        self.cache.lock().unwrap().remove(&key_of(track_id, quality, self.effective(track_id, quality)));
+    }
+
+    fn saved_for(&self, track_id: &str, quality: &str, choice: SourceChoice) -> Option<StreamProbe> {
+        self.saved.read(|m| m.get(&key_of(track_id, quality, choice)).and_then(|s| StreamProbe::decode(s)))
     }
 
     async fn probe_inner(&self, info: &StreamInfo) -> Option<StreamProbe> {
@@ -557,7 +705,7 @@ impl Streams {
     }
 
     pub fn info_for(&self, track_id: String, quality: String) -> Option<StreamInfo> {
-        self.cache.lock().unwrap().get(&format!("{track_id}|{quality}")).map(|v| v.0.clone())
+        self.cache.lock().unwrap().get(&key_of(&track_id, &quality, self.effective(&track_id, &quality))).map(|v| v.0.clone())
     }
 
     pub fn forget(&self, track_id: String) {
@@ -565,8 +713,14 @@ impl Streams {
     }
 
     pub fn report(&self, track_id: String, ok: bool) {
-        let live = self.info_any(&track_id).is_some();
+        let info = self.info_any(&track_id);
+        let live = info.is_some();
         let note = self.plays.lock().unwrap().get_mut(&track_id).and_then(|p| p.settle(ok, live, now_ms()));
+        if let Some((info, choice)) = info.filter(|_| !ok).and_then(|i| i.choice.map(|c| (i, c))) {
+            if self.struck(&track_id) {
+                self.fall_back(&track_id, &info.quality, choice);
+            }
+        }
         if !ok && live {
             self.forget_inner(&track_id);
         }
@@ -584,11 +738,11 @@ impl Streams {
     }
 
     pub fn saved(&self, track_id: String, quality: String) -> Option<StreamProbe> {
-        self.saved.read(|m| m.get(&format!("{track_id}|{quality}")).and_then(|s| StreamProbe::decode(s)))
+        self.saved_for(&track_id, &quality, self.effective(&track_id, &quality))
     }
 
     pub fn save(&self, track_id: String, quality: String, probe: StreamProbe) {
-        let k = format!("{track_id}|{quality}");
+        let k = key_of(&track_id, &quality, self.effective(&track_id, &quality));
         let v = probe.encode();
         self.saved.update(|m| {
             if m.get(&k) == Some(&v) {
@@ -598,6 +752,46 @@ impl Streams {
                 true
             }
         });
+    }
+
+    pub fn can_choose_source(&self, track_id: String) -> bool {
+        self.choosable(&track_id)
+    }
+
+    pub fn source_choice(&self, track_id: String) -> SourceChoice {
+        self.chosen(&track_id)
+    }
+
+    pub fn set_source_choice(&self, track_id: String, title: String, choice: SourceChoice) {
+        let prefix = format!("{track_id}|");
+        self.fallen.lock().unwrap().retain(|k| !k.starts_with(&prefix));
+        self.unavailable.lock().unwrap().retain(|k, _| !k.starts_with(&prefix));
+        self.plays.lock().unwrap().remove(&track_id);
+        self.strikes.lock().unwrap().remove(&track_id);
+        self.chosen.update(|m| match choice {
+            SourceChoice::Automatic => m.remove(&track_id).is_some(),
+            _ => {
+                let next = Chosen { source: choice, title };
+                m.insert(track_id, next.clone()) != Some(next)
+            }
+        });
+    }
+
+    pub fn source_options(&self, track_id: String, quality: String) -> Vec<SourceOption> {
+        SourceChoice::ALL
+            .into_iter()
+            .map(|choice| {
+                let key = key_of(&track_id, &quality, choice);
+                let live = self.cache.lock().unwrap().get(&key).map(|v| v.0.clone());
+                let probed = live.as_ref().and_then(|i| self.probes.lock().unwrap().get(&i.url).cloned());
+                let probe = probed.or_else(|| self.saved_for(&track_id, &quality, choice));
+                SourceOption {
+                    choice,
+                    detail: probe.map(|p| p.label()).or_else(|| live.map(|i| i.label())),
+                    unavailable: self.fallen.lock().unwrap().contains(&key),
+                }
+            })
+            .collect()
     }
 
     pub fn clear_cache(&self) {
@@ -610,9 +804,9 @@ pub fn probe_label(probe: StreamProbe) -> String {
     probe.label()
 }
 
-#[uniffi::export]
-pub fn probe_details(probe: StreamProbe, excluded: i32) -> Vec<ProbeDetail> {
-    probe.details(excluded)
+#[uniffi::export(default(choice = None))]
+pub fn probe_details(probe: StreamProbe, excluded: i32, choice: Option<SourceChoice>) -> Vec<ProbeDetail> {
+    probe.details(excluded, choice.unwrap_or_default())
 }
 
 #[uniffi::export]
@@ -629,7 +823,7 @@ pub fn probe_file(path: String) -> Option<StreamProbe> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn flac_head(rate: u32, channels: u32, depth: u32) -> Vec<u8> {
@@ -649,7 +843,7 @@ mod tests {
         assert_eq!(p.label(), "FLAC 24/96");
         let p = parse_head(&flac_head(44100, 1, 16)).unwrap();
         assert_eq!(p.label(), "FLAC 16/44.1");
-        let d = p.details(2);
+        let d = p.details(2, SourceChoice::Source2);
         assert_eq!(d[1].value, "FLAC (lossless)");
         assert_eq!(d[3].value, "44.1 kHz");
         assert_eq!(d[4].value, "Mono");
@@ -669,7 +863,7 @@ mod tests {
         let mut p = parse_head(&mp4).unwrap();
         p.bitrate_kbps = Some(320);
         assert_eq!(p.label(), "AAC 320");
-        assert_eq!(p.details(0)[1].value, "AAC (lossy)");
+        assert_eq!(p.details(0, SourceChoice::Automatic)[1].value, "AAC (lossy)");
         assert_eq!(StreamProbe::new("", false).label(), "LOSSY");
     }
 
@@ -685,8 +879,8 @@ mod tests {
     #[test]
     fn builds_play_urls() {
         let r = "https://conductor.monochrome.st";
-        assert_eq!(play_url(r, "x:a/b", "lossless", None, ""), "https://conductor.monochrome.st/v2/play/x%3Aa%2Fb?q=lossless");
-        assert_eq!(play_url(r, "123", "high", Some("r1"), "t k"), "https://conductor.monochrome.st/v2/play/123?q=high&failed=r1&s=t%20k");
+        assert_eq!(play_url(r, "x:a/b", "lossless", SourceChoice::Automatic, None, ""), "https://conductor.monochrome.st/v2/play/x%3Aa%2Fb?q=lossless");
+        assert_eq!(play_url(r, "123", "high", SourceChoice::Automatic, Some("r1"), "t k"), "https://conductor.monochrome.st/v2/play/123?q=high&failed=r1&s=t%20k");
         assert_eq!(with_session("https://h/a".into(), "s"), "https://h/a?s=s");
     }
 
@@ -738,7 +932,159 @@ mod tests {
             quality: "high".into(),
             excluded: 0,
             resolved_at: 0,
+            choice: None,
         };
         assert_eq!(i.label(), "AAC 256k");
+    }
+
+    pub(crate) fn server(reply: impl Fn(&str) -> (u16, String) + Send + 'static) -> (String, Arc<Mutex<Vec<String>>>) {
+        use std::io::{BufRead, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let root = format!("http://{}", l.local_addr().unwrap());
+        let seen = Arc::new(Mutex::new(vec![]));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for c in l.incoming().flatten() {
+                let mut r = std::io::BufReader::new(c);
+                let mut first = String::new();
+                r.read_line(&mut first).unwrap();
+                let mut line = String::new();
+                while r.read_line(&mut line).is_ok_and(|n| n > 2) {
+                    line.clear();
+                }
+                let path = first.split(' ').nth(1).unwrap().to_string();
+                let (code, body) = reply(&path);
+                log.lock().unwrap().push(path);
+                let _ = write!(r.get_mut(), "HTTP/1.1 {code} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len());
+            }
+        });
+        (root, seen)
+    }
+
+    pub(crate) fn downloads(root: &str) -> (Arc<crate::downloads::Downloads>, Arc<Streams>, Arc<crate::listener::TestListener>) {
+        struct Quiet;
+        impl crate::session::ChallengeHandler for Quiet {
+            fn on_challenge(&self, _: crate::session::ChallengeState) {}
+        }
+        let dir = std::env::temp_dir().join(format!("mono-st-{}", uuid::Uuid::new_v4()));
+        let ctx = Arc::new(Ctx::new(dir.clone(), "t", "t".into(), root.into()));
+        let session = Arc::new(Session::new(ctx.clone(), Arc::new(Quiet)));
+        session.import("s".into(), now_ms() / 1000 + 86_400);
+        let l = Arc::new(crate::listener::TestListener::default());
+        let index = Arc::new(DownloadIndex::new(&dir));
+        let streams = Arc::new(Streams::new(ctx.clone(), session.clone(), index.clone(), l.clone()));
+        let library = Arc::new(crate::library::Library::new(dir.join("library.json"), l.clone()));
+        (crate::downloads::Downloads::new(ctx, session, streams.clone(), library, index, l.clone()), streams, l)
+    }
+
+    fn streams(root: &str) -> (Arc<Streams>, Arc<crate::listener::TestListener>) {
+        let (_, s, l) = downloads(root);
+        (s, l)
+    }
+
+    fn grant(path: &str) -> (u16, String) {
+        let only = path.split("only=").nth(1).map(|s| s.split('&').next().unwrap()).unwrap_or("auto");
+        (200, serde_json::json!({ "url": format!("https://cdn/{only}"), "rid": format!("r-{only}"), "exp": now_ms() / 1000 + 86_400, "quality": "high", "format": "aac", "bitrate": 256 }).to_string())
+    }
+
+    #[test]
+    fn sources_have_separate_urls() {
+        let (root, seen) = server(grant);
+        let (s, l) = streams(&root);
+        crate::rt::rt().block_on(async {
+            let auto = s.resolve_inner("1", "high").await.unwrap();
+            assert_eq!((auto.url.as_str(), auto.choice), ("https://cdn/auto", None));
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source2);
+            assert!(s.info_for("1".into(), "high".into()).is_none());
+            let two = s.resolve_inner("1", "high").await.unwrap();
+            assert_eq!((two.url.as_str(), two.choice), ("https://cdn/fallback", Some(SourceChoice::Source2)));
+            assert_eq!(s.info_any("1").unwrap().url, two.url);
+            assert_eq!(s.info_for("1".into(), "high".into()).unwrap().url, two.url);
+            assert_eq!(s.resolve_inner("2", "high").await.unwrap().url, "https://cdn/auto");
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source3);
+            assert_eq!(s.resolve_inner("1", "high").await.unwrap().url, "https://cdn/fallback2");
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Automatic);
+            assert_eq!(s.resolve_inner("1", "high").await.unwrap().url, "https://cdn/auto");
+        });
+        assert_eq!(seen.lock().unwrap().iter().filter(|p| p.contains("/play/1?")).count(), 3);
+        assert!(l.sources.lock().unwrap().is_empty());
+        let labels: Vec<_> = s.source_options("1".into(), "high".into()).into_iter().map(|o| (o.choice, o.detail.is_some(), o.unavailable)).collect();
+        assert_eq!(
+            labels,
+            [(SourceChoice::Automatic, true, false), (SourceChoice::Source1, false, false), (SourceChoice::Source2, true, false), (SourceChoice::Source3, true, false)]
+        );
+    }
+
+    #[test]
+    fn missing_source_falls_back_and_tells_once() {
+        let (root, seen) = server(|p| if p.contains("only=") { (404, r#"{"error":"NOT_AVAILABLE"}"#.into()) } else { grant(p) });
+        let (s, l) = streams(&root);
+        crate::rt::rt().block_on(async {
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source1);
+            for q in ["high", "high", "low"] {
+                let i = s.resolve_inner("1", q).await.unwrap();
+                assert_eq!((i.url.as_str(), i.choice), ("https://cdn/auto", None));
+                assert_eq!(s.info_for("1".into(), q.into()).unwrap().url, "https://cdn/auto");
+            }
+            assert_eq!(*l.sources.lock().unwrap(), [("Song".to_string(), SourceChoice::Source1)]);
+            assert_eq!(s.source_choice("1".into()), SourceChoice::Source1);
+            assert!(s.source_options("1".into(), "high".into())[1].unavailable);
+            assert_eq!(seen.lock().unwrap().len(), 4);
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source1);
+            s.resolve_inner("1", "high").await.unwrap();
+            assert_eq!(l.sources.lock().unwrap().len(), 2);
+            assert_eq!(seen.lock().unwrap().len(), 5);
+        });
+    }
+
+    #[test]
+    fn broken_source_falls_back_on_the_second_failure() {
+        let (root, seen) = server(grant);
+        let (s, l) = streams(&root);
+        crate::rt::rt().block_on(async {
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source2);
+            for url in ["https://cdn/fallback", "https://cdn/fallback", "https://cdn/auto", "https://cdn/auto"] {
+                assert_eq!(s.resolve_inner("1", "high").await.unwrap().url, url);
+                s.report("1".into(), false);
+            }
+        });
+        assert_eq!(*l.sources.lock().unwrap(), [("Song".to_string(), SourceChoice::Source2)]);
+        assert_eq!(s.source_choice("1".into()), SourceChoice::Source2);
+        assert_eq!(seen.lock().unwrap().iter().filter(|p| p.contains("only=")).count(), 2);
+    }
+
+    #[test]
+    fn failed_playback_of_a_source_falls_back() {
+        let (root, seen) = server(|p| if p.contains("only=") && p.contains("failed=") { (404, "{}".into()) } else { grant(p) });
+        let (s, l) = streams(&root);
+        crate::rt::rt().block_on(async {
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source2);
+            assert_eq!(s.resolve_inner("1", "high").await.unwrap().url, "https://cdn/fallback");
+            s.report("1".into(), false);
+            assert_eq!(s.resolve_inner("1", "high").await.unwrap().url, "https://cdn/auto");
+        });
+        assert_eq!(l.sources.lock().unwrap().len(), 1);
+        assert!(seen.lock().unwrap().iter().any(|p| !p.contains("only=") && p.contains("failed=r-fallback")));
+    }
+
+    #[test]
+    fn unreachable_server_keeps_the_choice() {
+        let (s, l) = streams("http://127.0.0.1:1");
+        crate::rt::rt().block_on(async {
+            s.set_source_choice("1".into(), "Song".into(), SourceChoice::Source2);
+            assert!(matches!(s.resolve_inner("1", "high").await, Err(CoreError::Network(_))));
+        });
+        assert!(l.sources.lock().unwrap().is_empty());
+        assert_eq!(s.effective("1", "high"), SourceChoice::Source2);
+    }
+
+    #[test]
+    fn source_urls_and_labels() {
+        assert_eq!(play_url("https://r", "1", "high", SourceChoice::Source1, None, ""), "https://r/v2/play/1?q=high&only=newapi");
+        assert_eq!(play_url("https://r", "1", "high", SourceChoice::Source2, Some("x"), "s"), "https://r/v2/play/1?q=high&only=fallback&failed=x&s=s");
+        assert_eq!(play_url("https://r", "1", "high", SourceChoice::Source3, None, ""), "https://r/v2/play/1?q=high&only=fallback2");
+        let p = StreamProbe::new("mp3", false);
+        assert_eq!(p.details(0, SourceChoice::Source3)[0].value, "Source 3");
+        assert_eq!(p.details(0, SourceChoice::Automatic)[0].value, "Auto");
     }
 }

@@ -80,7 +80,7 @@ class ConnectSync(private val player: Player, private val container: AppContaine
         if (queue.isEmpty()) return
         val target = playback.queue.getOrNull(playback.index.toInt())?.id ?: playback.track?.id
         val start = queue.indexOfFirst { it.id == target }.coerceAtLeast(0)
-        val quality = container.library.quality
+        val quality = container.streaming.now
         applying()
         container.radio.set(null)
         player.shuffleModeEnabled = playback.shuffle

@@ -228,7 +228,7 @@ struct AlbumCard: View {
 
     var body: some View {
         Button { router.open(.album(album.id)) } label: {
-            MediaCard(artwork: album.artwork, title: album.title, subtitle: subtitle, width: width)
+            MediaCard(artwork: album.cover, title: album.title, subtitle: subtitle, width: width)
         }
         .buttonStyle(PressStyle())
     }
@@ -271,7 +271,7 @@ struct Toast: View {
     var body: some View {
         Text(text)
             .mono(.labelLarge)
-            .foregroundStyle(Mono.onText)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .modifier(ToastChrome())
@@ -284,6 +284,7 @@ private struct ToastChrome: ViewModifier {
             content.foregroundStyle(Mono.text).glassEffect(.regular, in: .capsule)
         } else {
             content
+                .foregroundStyle(Mono.onText)
                 .background(Mono.text, in: RoundedRectangle(cornerRadius: ThemeLook.radius(10), style: .continuous))
                 .themedShadow(color: .black.opacity(0.3), radius: 10, y: 4)
         }

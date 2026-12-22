@@ -187,6 +187,8 @@
     <string name="settings_group_account">帳號</string>
     <string name="settings_group_display">顯示</string>
     <string name="settings_group_streaming_quality">串流音質</string>
+    <string name="settings_group_mobile_quality">行動數據音質</string>
+    <string name="settings_mobile_quality_same">與 Wi-Fi 相同</string>
     <string name="settings_group_playback">播放</string>
     <string name="settings_group_downloads">下載</string>
     <string name="settings_group_storage">儲存空間</string>
@@ -270,6 +272,15 @@
     <string name="playback_settings_crossfade_detail">讓歌曲的結尾與下一首的開頭重疊</string>
     <string name="playback_settings_crossfade_duration_title">交叉淡入淡出長度</string>
     <string name="playback_settings_crossfade_duration_detail">歌曲重疊的時間長度</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">以 DJ 式節拍對齊過場混合歌曲。無法混音時改用交叉淡入淡出</string>
+    <string name="playback_settings_automix_style_title">AutoMix 風格</string>
+    <string name="playback_settings_automix_style_detail">過場的長度和大膽程度</string>
+    <string name="playback_settings_automix_style_auto">均衡</string>
+    <string name="playback_settings_automix_style_smooth">長混音</string>
+    <string name="playback_settings_automix_style_quick">快速混音</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix 速度匹配</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">最多調整 8% 的速度以對齊節拍；關閉時最多調整 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d 秒</item>
     </plurals>

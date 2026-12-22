@@ -208,6 +208,8 @@
     <string name="settings_group_account">Аккаунт</string>
     <string name="settings_group_display">Экран</string>
     <string name="settings_group_streaming_quality">Качество стриминга</string>
+    <string name="settings_group_mobile_quality">Качество в мобильной сети</string>
+    <string name="settings_mobile_quality_same">Как по Wi-Fi</string>
     <string name="settings_group_playback">Воспроизведение</string>
     <string name="settings_group_downloads">Загрузки</string>
     <string name="settings_group_storage">Хранилище</string>
@@ -294,6 +296,15 @@
     <string name="playback_settings_crossfade_detail">Наложение конца одного трека на начало следующего</string>
     <string name="playback_settings_crossfade_duration_title">Длительность перехода</string>
     <string name="playback_settings_crossfade_duration_detail">Как долго треки накладываются друг на друга</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Сводит треки диджейскими переходами в ритм. Если свести нельзя, используется кроссфейд</string>
+    <string name="playback_settings_automix_style_title">Стиль AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Насколько длинные и смелые переходы</string>
+    <string name="playback_settings_automix_style_auto">Сбалансированный</string>
+    <string name="playback_settings_automix_style_smooth">Длинные переходы</string>
+    <string name="playback_settings_automix_style_quick">Быстрые переходы</string>
+    <string name="playback_settings_automix_tempo_title">Подстройка темпа AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Меняет темп до 8%, чтобы совместить ритм; если выключено, не более 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d секунда</item>
         <item quantity="few">%1$d секунды</item>

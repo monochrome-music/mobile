@@ -52,14 +52,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import st.monochrome.app.R
+import st.monochrome.app.data.CoverTarget
 import st.monochrome.app.data.Radio as RadioApi
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.artistLine
 import st.monochrome.app.data.byId
+import st.monochrome.app.data.cover
 import st.monochrome.app.data.likedIds
+import st.monochrome.app.ui.CoverRows
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.mix.startRadio
 import st.monochrome.app.ui.theme.Mono
+import st.monochrome.core.CoverKind
 import st.monochrome.core.DownloadState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,7 +92,7 @@ fun TrackMenuSheet(track: Track, onDismiss: () -> Unit) {
     ) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
             Row(Modifier.clickable { act { mono.openTrack(track.id) } }.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Artwork(track.artwork, Modifier.size(52.dp), radius = 4.dp)
+                Artwork(track.cover, Modifier.size(52.dp), radius = 4.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -151,6 +155,8 @@ fun TrackMenuSheet(track: Track, onDismiss: () -> Unit) {
                     context.startActivity(android.content.Intent.createChooser(send, null))
                 }
             }
+            SourceRow(track, onDismiss)
+            CoverRows(CoverTarget(CoverKind.TRACK, track.id, track.artwork), onDismiss)
             TrackMenuExtras(track, onDismiss)
         }
     }

@@ -194,6 +194,8 @@
     <string name="settings_group_account">खाता</string>
     <string name="settings_group_display">डिस्प्ले</string>
     <string name="settings_group_streaming_quality">स्ट्रीमिंग क्वालिटी</string>
+    <string name="settings_group_mobile_quality">मोबाइल डेटा पर क्वालिटी</string>
+    <string name="settings_mobile_quality_same">Wi-Fi जैसी ही</string>
     <string name="settings_group_playback">प्लेबैक</string>
     <string name="settings_group_downloads">डाउनलोड</string>
     <string name="settings_group_storage">स्टोरेज</string>
@@ -278,6 +280,15 @@
     <string name="playback_settings_crossfade_detail">ट्रैक के अंत और शुरुआत को आपस में मिलाएँ</string>
     <string name="playback_settings_crossfade_duration_title">क्रॉसफ़ेड अवधि</string>
     <string name="playback_settings_crossfade_duration_detail">ट्रैक कितनी देर तक आपस में मिलें</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">ट्रैक को बीट से मिले DJ ट्रांज़िशन के साथ मिलाएँ। मिक्स संभव न होने पर क्रॉसफ़ेड होगा</string>
+    <string name="playback_settings_automix_style_title">AutoMix शैली</string>
+    <string name="playback_settings_automix_style_detail">ट्रांज़िशन कितने लंबे और कितने प्रयोगात्मक हों</string>
+    <string name="playback_settings_automix_style_auto">संतुलित</string>
+    <string name="playback_settings_automix_style_smooth">लंबे मिक्स</string>
+    <string name="playback_settings_automix_style_quick">तेज़ मिक्स</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix टेम्पो मिलान</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">बीट मिलाने के लिए टेम्पो 8% तक बदलें; बंद होने पर बदलाव 2% तक सीमित रहता है</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d सेकंड</item>
         <item quantity="other">%1$d सेकंड</item>

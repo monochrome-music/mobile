@@ -164,12 +164,11 @@ enum EntityTarget {
     }
 }
 
-struct EntityMenuButton: View {
-    let target: EntityTarget
-    @State private var open = false
+struct MoreButton: View {
+    let action: () -> Void
 
     var body: some View {
-        Button { open = true } label: {
+        Button(action: action) {
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
@@ -182,7 +181,16 @@ struct EntityMenuButton: View {
         .accessibilityLabel("More options")
         .padding(.horizontal, 8)
         .frame(height: 56)
-        .sheet(isPresented: $open) { EntityMenuSheet(target: target) }
+    }
+}
+
+struct EntityMenuButton: View {
+    let target: EntityTarget
+    @State private var open = false
+
+    var body: some View {
+        MoreButton { open = true }
+            .sheet(isPresented: $open) { EntityMenuSheet(target: target) }
     }
 }
 
@@ -196,7 +204,7 @@ struct EntityMenuSheet: View {
         let url = MenuStore.link(target.kind, target.id)
         let pinned = menu.isPinned(target.kind, target.id)
         VStack(spacing: 0) {
-            SheetHeader(artwork: AnyView(Artwork(url: target.cover, radius: 4, circle: target.kind == "artist", pixels: 160).frame(width: 52, height: 52)), title: target.name, subtitle: target.kind == "album" ? String(localized: "Album") : String(localized: "Artist"))
+            SheetHeader(artwork: AnyView(Artwork(url: CoverStore.shared.display(target.cover, album: target.kind == "album" ? target.id : nil), radius: 4, circle: target.kind == "artist", pixels: 160).frame(width: 52, height: 52)), title: target.name, subtitle: target.kind == "album" ? String(localized: "Album") : String(localized: "Artist"))
                 .padding(.top, 8)
             Divider().overlay(Mono.line)
             Color.clear.frame(height: 6)
@@ -221,6 +229,7 @@ struct EntityMenuSheet: View {
                 router.showToast(on ? String(localized: "Pinned to Library") : String(localized: "Unpinned from Library"))
                 dismiss()
             }
+            if case .album(let a) = target { CoverActions(target: CoverTarget(kind: .album, id: a.id, original: a.artwork)) }
             SheetAction(icon: "nosign", label: blockLabel) {
                 switch target {
                 case .album(let a): router.showToast(menu.toggleBlock(a))
@@ -256,7 +265,7 @@ struct PinnedRow: View {
                                 if let r = pin.route { router.open(r) }
                             } label: {
                                 HStack(spacing: 10) {
-                                    Artwork(url: pin.cover, radius: 4, circle: pin.kind == "artist", pixels: 96).frame(width: 36, height: 36)
+                                    Artwork(url: CoverStore.shared.display(pin.cover, album: pin.kind == "album" ? pin.itemId : nil), radius: 4, circle: pin.kind == "artist", pixels: 96).frame(width: 36, height: 36)
                                     Text(pin.name).mono(.titleSmall).foregroundStyle(Mono.text).lineLimit(1)
                                 }
                                 .padding(.leading, 6)

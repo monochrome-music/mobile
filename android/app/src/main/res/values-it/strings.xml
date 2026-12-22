@@ -201,6 +201,8 @@
     <string name="settings_group_account">Account</string>
     <string name="settings_group_display">Schermo</string>
     <string name="settings_group_streaming_quality">Qualità di streaming</string>
+    <string name="settings_group_mobile_quality">Qualità con dati mobili</string>
+    <string name="settings_mobile_quality_same">Uguale al Wi-Fi</string>
     <string name="settings_group_playback">Riproduzione</string>
     <string name="settings_group_downloads">Download</string>
     <string name="settings_group_storage">Spazio di archiviazione</string>
@@ -286,6 +288,15 @@
     <string name="playback_settings_crossfade_detail">Sovrapponi la fine di un brano all\'inizio del successivo</string>
     <string name="playback_settings_crossfade_duration_title">Durata dissolvenza</string>
     <string name="playback_settings_crossfade_duration_detail">Quanto a lungo si sovrappongono i brani</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Unisce i brani con transizioni da DJ a tempo. Usa la dissolvenza incrociata quando il mix non è possibile</string>
+    <string name="playback_settings_automix_style_title">Stile AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Quanto sono lunghe e audaci le transizioni</string>
+    <string name="playback_settings_automix_style_auto">Bilanciato</string>
+    <string name="playback_settings_automix_style_smooth">Mix lunghi</string>
+    <string name="playback_settings_automix_style_quick">Mix rapidi</string>
+    <string name="playback_settings_automix_tempo_title">Adattamento del tempo AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Modifica il tempo fino all\'8% per allineare i battiti; se disattivato, al massimo del 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d secondo</item>
         <item quantity="many">%1$d secondi</item>

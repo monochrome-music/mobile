@@ -176,6 +176,19 @@ final class CoreData: MonoData, @unchecked Sendable {
         core.streams().report(trackId: trackId, ok: ok)
     }
 
+    func canChooseSource(trackId: String) -> Bool { core.streams().canChooseSource(trackId: trackId) }
+
+    func sourceChoice(trackId: String) -> SourceChoice { SourceChoice(core.streams().sourceChoice(trackId: trackId)) }
+
+    func setSourceChoice(_ choice: SourceChoice, for track: Track) {
+        core.streams().setSourceChoice(trackId: track.id, title: track.title, choice: .init(choice))
+    }
+
+    func sourceOptions(trackId: String, quality: StreamQuality) -> [SourceOption] {
+        core.streams().sourceOptions(trackId: trackId, quality: qualityInfo(quality: .init(quality)).param)
+            .map { SourceOption(choice: SourceChoice($0.choice), detail: $0.detail, unavailable: $0.unavailable) }
+    }
+
     var challengeURL: URL { URL(string: core.session().challengeUrl()) ?? URL(string: "https://monochrome.st/challenge")! }
     func challenge() -> ChallengeStatus { ChallengeStatus(core.session().challenge()) }
     func challengeProgress(interactive: Bool) { core.session().onChallengeState(interactive: interactive) }
@@ -303,6 +316,8 @@ private final class CoreBridge: ChallengeHandler, CoreListener, @unchecked Senda
     func onSyncStatus(status: MonochromeCore.SyncStatus) { emit(.sync(SyncStatus(status))) }
     func onApiRoot(root: String) { emit(.apiRoot(root == defaultApiRoot() ? nil : root)) }
     func onHome(state: HomeState) { emit(.home(HomeContent(state))) }
+    func onCustomCovers(state: CustomCoversState) { emit(.customCovers(CustomCoverMap(state))) }
+    func onSourceUnavailable(title: String, source: MonochromeCore.SourceChoice) { emit(.sourceUnavailable(title, SourceChoice(source))) }
 }
 
 private final class KeychainStorage: SecureStorage, @unchecked Sendable {
@@ -542,13 +557,35 @@ extension ChallengeStatus {
     }
 }
 
+extension SourceChoice {
+    init(_ c: MonochromeCore.SourceChoice) {
+        self = switch c {
+        case .automatic: .automatic
+        case .source1: .source1
+        case .source2: .source2
+        case .source3: .source3
+        }
+    }
+}
+
+extension MonochromeCore.SourceChoice {
+    init(_ c: SourceChoice) {
+        self = switch c {
+        case .automatic: .automatic
+        case .source1: .source1
+        case .source2: .source2
+        case .source3: .source3
+        }
+    }
+}
+
 extension StreamInfo {
     init?(_ s: MonochromeCore.StreamInfo) {
         guard let url = URL(string: s.url) else { return nil }
         let q = qualityFromParam(param: s.quality).map(StreamQuality.init) ?? .lossless
         self.init(
             url: url, format: s.format, source: s.source, lossless: s.lossless, bitrate: s.bitrate.map(Int.init),
-            quality: q, excluded: Int(s.excluded), resolvedAt: s.resolvedAt
+            quality: q, excluded: Int(s.excluded), choice: s.choice.map(SourceChoice.init), resolvedAt: s.resolvedAt
         )
     }
 }
@@ -557,7 +594,7 @@ extension MonochromeCore.StreamInfo {
     init(_ s: StreamInfo) {
         self.init(
             url: s.url.absoluteString, format: s.format, source: s.source, lossless: s.lossless, bitrate: s.bitrate.map(Int32.init),
-            quality: qualityInfo(quality: .init(s.quality)).param, excluded: Int32(s.excluded), resolvedAt: s.resolvedAt
+            quality: qualityInfo(quality: .init(s.quality)).param, excluded: Int32(s.excluded), resolvedAt: s.resolvedAt, choice: s.choice.map(MonochromeCore.SourceChoice.init)
         )
     }
 }

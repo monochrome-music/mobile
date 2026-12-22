@@ -76,6 +76,7 @@ import st.monochrome.app.data.SavedTrack
 import st.monochrome.app.data.UserPlaylist
 import st.monochrome.app.data.artistLine
 import st.monochrome.app.data.byId
+import st.monochrome.app.data.cover
 import st.monochrome.app.data.durationMs
 import st.monochrome.app.data.images
 import st.monochrome.app.data.isSaved
@@ -431,7 +432,7 @@ private fun EditRow(item: SavedTrack, modifier: Modifier, handle: Modifier, onRe
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, stringResource(R.string.action_remove), tint = Mono.Muted) }
-        Artwork(t.artwork, Modifier.size(44.dp), radius = 4.dp)
+        Artwork(t.cover, Modifier.size(44.dp), radius = 4.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

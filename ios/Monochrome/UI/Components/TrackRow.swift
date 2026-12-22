@@ -29,7 +29,7 @@ struct TrackRow: View {
         HStack(spacing: 0) {
             switch lead {
             case .art:
-                Artwork(url: track.artwork, radius: 4, pixels: 144).frame(width: 48, height: 48).padding(.trailing, 12)
+                Artwork(url: track.cover, radius: 4, pixels: 144).frame(width: 48, height: 48).padding(.trailing, 12)
             case .number(let n):
                 ZStack {
                     if current {

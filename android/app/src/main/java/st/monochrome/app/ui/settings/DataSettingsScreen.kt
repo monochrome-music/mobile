@@ -91,6 +91,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
     val mono = LocalMono.current
     val context = LocalContext.current
     val core = mono.container.core
+    val mover = mono.container.downloadFolder
     val scope = rememberCoroutineScope()
     val downloads by mono.downloads.state.collectAsStateWithLifecycle()
     val done = remember(downloads.items) { downloads.items.filter { it.done }.map { it.track.id } }
@@ -134,6 +135,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                 mono.toast(mono.str(if (ok) R.string.data_settings_toast_library_imported else R.string.data_settings_toast_library_import_failed))
             } else {
                 settings = core.dataSettings()
+                mover.formatChanged()
                 mono.toast(mono.str(if (ok) R.string.data_settings_toast_settings_imported else R.string.data_settings_toast_settings_import_failed))
             }
         }
@@ -170,6 +172,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
             val pick = {
                 core.setDownloadFormat(f)
                 settings = core.dataSettings()
+                mover.formatChanged()
             }
             DataRow(f.label, stringResource(f.detail), onClick = pick) {
                 RadioButton(
@@ -178,6 +181,15 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                     colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
                 )
             }
+        }
+        val convert by mover.convert.collectAsStateWithLifecycle()
+        val canConvert = settings.format != DownloadFormat.ORIGINAL && settings.format in formats
+        DataRow(
+            stringResource(R.string.data_settings_convert_title),
+            stringResource(if (canConvert) R.string.data_settings_convert_detail else R.string.data_settings_convert_pick),
+            onClick = if (canConvert) ({ mover.setConvert(!convert) }) else null,
+        ) {
+            Switch(convert && canConvert, mover::setConvert, enabled = canConvert, colors = monoSwitchColors())
         }
         Text(
             stringResource(R.string.data_settings_formats_note),
@@ -243,6 +255,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                 mono.container.offline.setMode(false)
                 clearCaches(context, mono.container)
                 settings = core.dataSettings()
+                mover.formatChanged()
                 cacheBytes = cacheSize(context, mono.container)
                 busy = false
                 mono.toast(mono.str(R.string.data_settings_toast_reset))

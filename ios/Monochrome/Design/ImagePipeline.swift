@@ -38,6 +38,9 @@ actor ImagePipeline {
         if let hit = cache.object(forKey: key as NSString) { return hit }
         if let t = tasks[key] { return await t.value }
         let task = Task<UIImage?, Never> { [session] in
+            if url.hasPrefix("file:") {
+                return URL(string: url).flatMap { try? Data(contentsOf: $0) }.flatMap { Self.downsample($0, pixels: size) }
+            }
             if let path = Self.offlineCopy.withLock({ $0 })(url), let data = try? Data(contentsOf: URL(filePath: path)), let img = Self.downsample(data, pixels: size) {
                 return img
             }
@@ -129,6 +132,7 @@ struct Artwork: View {
     @State private var wake = 0
 
     init(url: String?, radius: CGFloat = 6, circle: Bool = false, pixels: Int = 320) {
+        let url = CoverStore.shared.display(url)
         self.url = url
         self.radius = radius
         self.circle = circle

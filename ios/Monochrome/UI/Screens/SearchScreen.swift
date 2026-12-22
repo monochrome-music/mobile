@@ -267,7 +267,7 @@ private struct SearchResultsList: View {
                     more(.songs, count: list.count)
                 case .albums:
                     ForEach(albums ?? results.albums) { a in
-                        ListRow(artwork: a.artwork, title: a.title, subtitle: [a.typeLabel, a.artistLine, a.year].compactMap { $0 }.joined(separator: " · "), explicit: a.explicit) {
+                        ListRow(artwork: a.cover, title: a.title, subtitle: [a.typeLabel, a.artistLine, a.year].compactMap { $0 }.joined(separator: " · "), explicit: a.explicit) {
                             commit(); router.open(.album(a.id))
                         }
                     }
@@ -410,8 +410,8 @@ private struct TopResultCard: View {
     var body: some View {
         let (art, title, sub, circle, isTrack): (String?, String, String, Bool, Bool) = switch top {
         case let .artist(a): (a.avatar, a.name, String(localized: "Artist"), true, false)
-        case let .album(a): (a.artwork, a.title, [a.typeLabel, a.artistLine].joined(separator: " · "), false, false)
-        case let .track(t): (t.artwork, t.title, [String(localized: "Song"), t.artistLine].joined(separator: " · "), false, true)
+        case let .album(a): (a.cover, a.title, [a.typeLabel, a.artistLine].joined(separator: " · "), false, false)
+        case let .track(t): (t.cover, t.title, [String(localized: "Song"), t.artistLine].joined(separator: " · "), false, true)
         }
         VStack(alignment: .leading, spacing: 0) {
             Text("Top result").mono(.titleLarge).foregroundStyle(Mono.text).padding(.leading, 4).padding(.bottom, 12)

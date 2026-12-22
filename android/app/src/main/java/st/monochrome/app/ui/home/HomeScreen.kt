@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.home
 
+import st.monochrome.app.data.CoverArt
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.headingCase
 import st.monochrome.app.ui.theme.MonoStyle
 import st.monochrome.app.i18n.savedMixTitle
@@ -138,7 +140,7 @@ fun HomeScreen(contentPadding: PaddingValues) {
             },
         )
         recentAlbums.take(if (lib.liked.isNotEmpty()) 5 else 6).forEach { t ->
-            add(Shortcut(t.albumTitle ?: t.title, t.artwork, null, null) { mono.openAlbumOf(t) })
+            add(Shortcut(t.albumTitle ?: t.title, CoverArt.of(t.artwork, album = t.albumId), null, null) { mono.openAlbumOf(t) })
         }
     }
     val res = LocalResources.current

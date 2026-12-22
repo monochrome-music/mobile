@@ -20,6 +20,7 @@ import st.monochrome.app.data.Account
 import st.monochrome.app.data.CatalogApi
 import st.monochrome.app.data.CloudSync
 import st.monochrome.app.data.CoreBridge
+import st.monochrome.app.data.Covers
 import st.monochrome.app.data.DownloadFolder
 import st.monochrome.app.data.Downloads
 import st.monochrome.app.data.Exporter
@@ -38,6 +39,7 @@ import st.monochrome.app.data.Radio
 import st.monochrome.app.data.Profiles
 import st.monochrome.app.data.Recommendations
 import st.monochrome.app.data.StreamResolver
+import st.monochrome.app.data.StreamingQuality
 import st.monochrome.app.data.Updater
 import st.monochrome.app.data.createCore
 import st.monochrome.app.playback.DeviceConnect
@@ -62,9 +64,10 @@ class AppContainer(private val context: Context) {
     val catalog = CatalogApi(core.catalog())
     val podcasts = PodcastsApi(core.podcasts())
     val session = PlaybackSession(core.session(), bridge.challenge)
-    val resolver = StreamResolver(core.streams())
+    val resolver = StreamResolver(core.streams(), bridge.sources, bridge.sourceMessages)
     val lyrics = LyricsApi(core.lyrics())
     val library = Library(core.library(), bridge.library.flow)
+    val streaming = StreamingQuality(context, library)
     val recommendations = Recommendations(core.recommendations())
     val radio = Radio(core)
     val account = Account(core.account(), bridge.user, bridge.profile, bridge.messages, bridge.authEvents)
@@ -76,6 +79,7 @@ class AppContainer(private val context: Context) {
 
     fun offlineArtwork(url: String): File? = saved.artworkPath(url)?.let(::File)
 
+    val covers = Covers(context, core.customCovers(), bridge.customCovers)
     val menu = Menu(core)
     val pages = Pages(core)
     val homePrefs = HomePrefs(context)

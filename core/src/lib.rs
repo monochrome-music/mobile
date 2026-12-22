@@ -2,6 +2,7 @@ uniffi::setup_scaffolding!();
 
 mod account;
 mod audio;
+mod automix;
 mod blocking;
 mod appearance;
 mod catalog;
@@ -9,6 +10,7 @@ mod community_themes;
 mod connect;
 mod data;
 mod covers;
+mod custom_covers;
 mod downloads;
 mod dsp;
 mod error;
@@ -43,10 +45,15 @@ mod tags;
 
 pub use account::*;
 pub use audio::{replay_gain_info, replay_gain_scale, ReplayGainInfo};
+pub use automix::{
+    automix_fits_budget, automix_plan, automix_session, automix_should_prepare, AutomixAnalyzer, AutomixCache, AutomixDeck, AutomixMoment,
+    AutomixOptions, AutomixPlan, AutomixSession, AutomixState, AutomixStyle,
+};
 pub use blocking::{BlockedArtist, BlockedContent, BlockedEntry, Blocking};
 pub use appearance::*;
 pub use catalog::*;
 pub use community_themes::{CommunitySort, CommunityTheme, CommunityThemePage};
+pub use custom_covers::{cover_key, CoverKind, CustomCovers, CustomCoversState};
 pub use downloads::{DownloadItem, DownloadProgress, DownloadSettings, DownloadState, DownloadSummary, Downloads, DownloadsState};
 pub use dsp::*;
 pub use error::*;
@@ -129,6 +136,7 @@ pub struct MonoCore {
     home: Arc<Home>,
     downloads: Arc<Downloads>,
     connect: Arc<connect::Connect>,
+    custom_covers: Arc<CustomCovers>,
 }
 
 #[uniffi::export]
@@ -146,7 +154,7 @@ impl MonoCore {
         let theme_fonts = Arc::new(ThemeFontsLoader::new(ctx.clone()));
         let session = Arc::new(Session::new(ctx.clone(), challenge));
         let index = Arc::new(DownloadIndex::new(&ctx.data_dir));
-        let streams = Arc::new(Streams::new(ctx.clone(), session.clone(), index.clone()));
+        let streams = Arc::new(Streams::new(ctx.clone(), session.clone(), index.clone(), listener.clone()));
         let lyrics = LyricsApi::new(ctx.clone(), session.clone(), index.clone());
         let library = Arc::new(Library::new(ctx.file("library.json"), listener.clone()));
         let playlists = Arc::new(Playlists::new(ctx.file("playlists.json"), listener.clone()));
@@ -156,7 +164,8 @@ impl MonoCore {
         let home = Arc::new(Home::new(recommendations.clone(), library.clone(), playlists.clone(), listener.clone()));
         let downloads = Downloads::new(ctx.clone(), session.clone(), streams.clone(), library.clone(), index, listener.clone());
         let connect = connect::Connect::new(account.clone());
-        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect })
+        let custom_covers = Arc::new(CustomCovers::new(&ctx.data_dir, listener.clone()));
+        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers })
     }
 
     pub fn catalog(&self) -> Arc<Catalog> {
@@ -213,6 +222,10 @@ impl MonoCore {
 
     pub fn connect(&self) -> Arc<connect::Connect> {
         self.connect.clone()
+    }
+
+    pub fn custom_covers(&self) -> Arc<CustomCovers> {
+        self.custom_covers.clone()
     }
 
     pub fn api_root(&self) -> String {

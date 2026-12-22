@@ -343,11 +343,16 @@ class DspAudioProcessor(private val effects: AudioEffects) : BaseAudioProcessor(
     }
 }
 
-class DspRenderersFactory(private val appContext: Context) : DefaultRenderersFactory(appContext) {
+class DspRenderersFactory(
+    private val appContext: Context,
+    private val wrap: (AudioSink) -> AudioSink = { it },
+) : DefaultRenderersFactory(appContext) {
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-        DefaultAudioSink.Builder(context)
-            .setEnableFloatOutput(enableFloatOutput)
-            .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
-            .setAudioProcessors(arrayOf(DspAudioProcessor(AudioEffects.get(appContext))))
-            .build()
+        wrap(
+            DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
+                .setAudioProcessors(arrayOf(DspAudioProcessor(AudioEffects.get(appContext))))
+                .build(),
+        )
 }

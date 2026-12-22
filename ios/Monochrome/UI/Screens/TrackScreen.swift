@@ -58,7 +58,7 @@ private struct TrackContent: View {
     init(track: Track, album: AlbumPage?) {
         self.track = track
         self.album = album
-        _accent = State(initialValue: AccentExtractor.cached(track.artwork) ?? Mono.defaultAccent)
+        _accent = State(initialValue: AccentExtractor.cached(track.cover) ?? Mono.defaultAccent)
     }
 
     var body: some View {
@@ -70,7 +70,7 @@ private struct TrackContent: View {
                 VStack(spacing: 0) {
                     GeometryReader { g in
                         let side = g.size.width * 0.68
-                        Artwork(url: track.artwork, radius: 8, pixels: 900)
+                        Artwork(url: track.cover, radius: 8, pixels: 900)
                             .frame(width: side, height: side)
                             .themedShadow(color: accent.opacity(0.45), radius: 24, y: 8)
                             .pullGrow(rest: top + 64)
@@ -106,7 +106,7 @@ private struct TrackContent: View {
                 .frame(maxWidth: .infinity)
                 .background {
                     ZStack {
-                        SoftCover(url: track.artwork).opacity(0.9)
+                        SoftCover(url: track.cover).opacity(0.9)
                         LinearGradient(colors: [accent.opacity(0.55), .black.opacity(0.7), .black], startPoint: .top, endPoint: .bottom)
                     }.stretchy()
                 }
@@ -148,7 +148,7 @@ private struct TrackContent: View {
                 Color.clear.frame(height: 24)
             }
         }
-        .modifier(ExtractedAccent(url: track.artwork, accent: $accent))
+        .modifier(ExtractedAccent(url: track.cover, accent: $accent))
         .task(id: track.id) {
             let exclude = Set([track.id] + (album?.tracks.map(\.id) ?? []))
             similar = await model.data.similar(to: [track], excluding: exclude, limit: 10).filter { !MenuStore.shared.hides($0) }

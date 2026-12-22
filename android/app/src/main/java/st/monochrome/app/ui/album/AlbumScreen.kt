@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.album
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.ui.platform.LocalConfiguration
@@ -127,7 +128,7 @@ private fun AlbumContent(page: AlbumPage, contentPadding: PaddingValues) {
     val mono = LocalMono.current
     val untitled = stringResource(R.string.album_untitled_offline)
     val album = page.album.let { if (it.title.isBlank()) it.copy(title = untitled) else it }
-    val accent by rememberAccent(album.artwork)
+    val accent by rememberAccent(album.cover)
     val lib by mono.library.state.collectAsStateWithLifecycle()
     val player by mono.player.state.collectAsStateWithLifecycle()
     val saved = album.id in lib.albumIds
@@ -147,7 +148,7 @@ private fun AlbumContent(page: AlbumPage, contentPadding: PaddingValues) {
                 item {
                     Box(Modifier.fillMaxWidth()) {
                         if (MonoStyle.blur && Build.VERSION.SDK_INT >= 31) AsyncImage(
-                            model = album.artwork,
+                            model = album.cover,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.matchParentSize().blur(60.dp),
@@ -162,7 +163,7 @@ private fun AlbumContent(page: AlbumPage, contentPadding: PaddingValues) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Artwork(
-                                album.artwork,
+                                album.cover,
                                 Modifier.fillMaxWidth(0.68f).aspectRatio(1f).monoShadow(24.dp, MonoStyle.artShape(8.dp), accent),
                                 radius = 8.dp,
                             )

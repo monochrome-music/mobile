@@ -43,7 +43,7 @@ struct LikedTracksList: View {
             AdaptiveCardGrid(minWidth: 150) { width in
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, t in
                     Button { player.play(shown, start: i, from: String(localized: "Liked Tracks")) } label: {
-                        MediaCard(artwork: t.artwork, title: t.title, subtitle: t.artistLine, width: width)
+                        MediaCard(artwork: t.cover, title: t.title, subtitle: t.artistLine, width: width)
                     }
                     .buttonStyle(PressStyle())
                     .simultaneousGesture(LongPressGesture().onEnded { _ in router.trackMenu = t })

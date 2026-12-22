@@ -119,7 +119,7 @@ struct QualityBadge: View {
     }
 
     private var rows: [(String, String)] {
-        player.probe?.details(excluded: player.stream?.excluded ?? 0) ?? [(String(localized: "Source"), String(localized: "Auto")), (String(localized: "Format"), String(localized: "Checking…"))]
+        player.probe?.details(excluded: player.stream?.excluded ?? 0, choice: player.stream?.choice) ?? [(String(localized: "Source"), player.stream?.choice?.label ?? String(localized: "Auto")), (String(localized: "Format"), String(localized: "Checking…"))]
     }
 }
 

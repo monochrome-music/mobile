@@ -1,5 +1,6 @@
 use crate::error::{CoreError, Result};
 use crate::messages::CoreMessage;
+use crate::downloads::DownloadItem;
 use crate::json::{double_of, obj_of, str_of, Obj};
 use crate::library::{saved_subtitle, ItemRef, LibraryState, SavedAlbum, SavedArtist, SavedTrack};
 use crate::models::*;
@@ -70,11 +71,20 @@ pub(crate) struct DataPrefs {
     pub format: DownloadFormat,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover_size: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub convert_since: Option<i64>,
     #[serde(default, skip_serializing_if = "Obj::is_empty")]
     pub web: Obj,
 }
 
 impl DataPrefs {
+    fn set_format(&mut self, format: DownloadFormat) {
+        if self.format == DownloadFormat::Original && format != self.format {
+            self.convert_since = self.convert_since.map(|_| now_ms());
+        }
+        self.format = format;
+    }
+
     pub(crate) fn load(dir: &Path) -> Self {
         read_json(&dir.join("data.json"))
     }
@@ -301,8 +311,28 @@ impl MonoCore {
 
     pub fn set_download_format(&self, format: DownloadFormat) {
         let mut p = DataPrefs::load(&self.ctx.data_dir);
-        p.format = format;
+        p.set_format(format);
         p.save(&self.ctx.data_dir);
+    }
+
+    pub fn convert_downloads(&self) -> bool {
+        DataPrefs::load(&self.ctx.data_dir).convert_since.is_some()
+    }
+
+    pub fn set_convert_downloads(&self, on: bool) {
+        let mut p = DataPrefs::load(&self.ctx.data_dir);
+        if p.convert_since.is_some() != on {
+            p.convert_since = on.then(now_ms);
+            p.save(&self.ctx.data_dir);
+        }
+    }
+
+    pub fn downloads_to_convert(&self) -> Vec<DownloadItem> {
+        let p = DataPrefs::load(&self.ctx.data_dir);
+        match p.convert_since {
+            Some(since) if p.format != DownloadFormat::Original => self.downloads.convertible(since),
+            _ => vec![],
+        }
     }
 
     pub fn set_cover_size(&self, size: i32) {
@@ -418,7 +448,7 @@ impl MonoCore {
                 }
                 K_FORMAT => {
                     if let Some(f) = v.as_str().and_then(DownloadFormat::from_key) {
-                        prefs.format = f;
+                        prefs.set_format(f);
                     }
                 }
                 K_COVER => {
@@ -456,6 +486,8 @@ impl MonoCore {
             self.downloads.set_quality(None);
             self.downloads.clone().set_download_liked(false);
             self.streams.clear();
+            self.streams.clear_choices();
+            self.custom_covers.clear();
             self.set_api_root(None);
             let _ = std::fs::remove_file(self.ctx.data_dir.join("data.json"));
             let _ = std::fs::remove_file(self.ctx.data_dir.join("stream_probes.json"));
@@ -535,6 +567,19 @@ mod tests {
         t.title = "New".into();
         let out = merge(&a, vec![SavedTrack { track: t, at: 9 }], |t| t.track.id.clone(), |t| t.at);
         assert_eq!(out.iter().map(|t| t.track.title.as_str()).collect::<Vec<_>>(), ["New", "T2"]);
+    }
+
+    #[test]
+    fn picking_a_format_again_skips_what_finished_before() {
+        let mut p = DataPrefs { convert_since: Some(5), format: DownloadFormat::Aac, ..Default::default() };
+        p.set_format(DownloadFormat::Opus);
+        assert_eq!(p.convert_since, Some(5));
+        p.set_format(DownloadFormat::Original);
+        p.set_format(DownloadFormat::Aac);
+        assert!(p.convert_since.unwrap() > 5);
+        let mut off = DataPrefs::default();
+        off.set_format(DownloadFormat::Aac);
+        assert_eq!(off.convert_since, None);
     }
 
     #[test]

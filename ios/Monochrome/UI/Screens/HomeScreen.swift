@@ -142,7 +142,7 @@ struct HomeScreen: View {
         var seen = Set<String>()
         let recent = s.history.map(\.value).filter { t in t.albumId.map { seen.insert($0).inserted } ?? false }
         for t in recent.prefix(s.liked.isEmpty ? 6 : 5) {
-            out.append(Shortcut(id: "a" + (t.albumId ?? t.id), title: t.albumTitle ?? t.title, artwork: t.artwork, liked: false) {
+            out.append(Shortcut(id: "a" + (t.albumId ?? t.id), title: t.albumTitle ?? t.title, artwork: CoverStore.shared.display(t.artwork, album: t.albumId), liked: false) {
                 if let id = t.albumId { router.open(.album(id)) }
             })
         }
@@ -161,7 +161,7 @@ struct HomeScreen: View {
             }
             return JumpItem(
                 id: "\(r.kind.rawValue):\(r.id)", title: own?.name ?? (r.kind == .mix ? savedMixTitle(id: r.id, title: r.title) : r.title), subtitle: subtitle,
-                artwork: own.map { $0.cover ?? $0.images.first } ?? r.artwork, circle: r.kind == .artist
+                artwork: own.map { $0.cover ?? $0.images.first } ?? CoverStore.shared.display(r.artwork, album: r.kind == .album ? r.id : nil), circle: r.kind == .artist
             ) {
                 switch r.kind {
                 case .album: router.open(.album(r.id))

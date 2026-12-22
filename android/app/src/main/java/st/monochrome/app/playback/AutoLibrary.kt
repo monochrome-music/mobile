@@ -12,7 +12,9 @@ import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.future
+import kotlinx.coroutines.withContext
 import st.monochrome.app.AppContainer
 import st.monochrome.app.R
 import st.monochrome.app.data.Track
@@ -110,7 +112,7 @@ class AutoLibrary(private val context: Context, private val packageName: String,
             return@future MediaSession.MediaItemsWithStartPosition(resolve(mediaItems), startIndex, startPositionMs)
         }
         val (parent, id) = split(single.mediaId)
-        val q = container.library.quality
+        val q = container.streaming.now
         val list = tracks(parent).filter { it.playable }
         val label = label(parent)
         MediaSession.MediaItemsWithStartPosition(
@@ -120,8 +122,29 @@ class AutoLibrary(private val context: Context, private val packageName: String,
         )
     }
 
+    override fun onPlaybackResumption(
+        mediaSession: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        isForPlayback: Boolean,
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
+        val saved = withContext(Dispatchers.IO) { ResumeQueue.load(context) } ?: throw UnsupportedOperationException()
+        val current = saved.tracks[saved.index]
+        val playable = saved.tracks.filter { it === current || container.offline.canPlay(it) }
+        if (isForPlayback) {
+            container.radio.set(null)
+            mediaSession.player.shuffleModeEnabled = saved.shuffle
+            mediaSession.player.repeatMode = saved.repeat
+        }
+        val q = container.streaming.now
+        MediaSession.MediaItemsWithStartPosition(
+            playable.map { it.toMediaItem(q) },
+            playable.indexOfFirst { it === current },
+            saved.positionMs,
+        )
+    }
+
     private suspend fun resolve(items: List<MediaItem>): MutableList<MediaItem> {
-        val q = container.library.quality
+        val q = container.streaming.now
         return items.mapNotNull { item ->
             if (SEP !in item.mediaId && item.localConfiguration != null) return@mapNotNull item
             val (parent, id) = split(item.mediaId)

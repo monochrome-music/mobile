@@ -389,6 +389,10 @@
     <string name="settings_group_display">Display</string>
     <!-- Settings section header (shown uppercased). -->
     <string name="settings_group_streaming_quality">Streaming quality</string>
+    <!-- Settings section header (shown uppercased): streaming quality used on mobile data. -->
+    <string name="settings_group_mobile_quality">Mobile data quality</string>
+    <!-- Mobile data quality option: use the same quality as on Wi-Fi. -->
+    <string name="settings_mobile_quality_same">Same as Wi-Fi</string>
     <!-- Settings section header (shown uppercased). Short. -->
     <string name="settings_group_playback">Playback</string>
     <!-- Settings section header (shown uppercased). Short. -->
@@ -557,6 +561,24 @@
     <string name="playback_settings_crossfade_duration_title">Crossfade Duration</string>
     <!-- Playback settings option subtitle. -->
     <string name="playback_settings_crossfade_duration_detail">How long tracks overlap</string>
+    <!-- Playback settings toggle title: mixes the end of one track into the next like a DJ. Feature name, keep as is. -->
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <!-- Playback settings toggle subtitle. -->
+    <string name="playback_settings_automix_detail">Blend tracks with beat-matched DJ transitions. Falls back to crossfade when a mix isn\'t possible</string>
+    <!-- Playback settings option title. -->
+    <string name="playback_settings_automix_style_title">AutoMix Style</string>
+    <!-- Playback settings option subtitle. -->
+    <string name="playback_settings_automix_style_detail">How long and how adventurous transitions are</string>
+    <!-- AutoMix style option. -->
+    <string name="playback_settings_automix_style_auto">Balanced</string>
+    <!-- AutoMix style option. -->
+    <string name="playback_settings_automix_style_smooth">Long blends</string>
+    <!-- AutoMix style option. -->
+    <string name="playback_settings_automix_style_quick">Quick mixes</string>
+    <!-- Playback settings toggle title. -->
+    <string name="playback_settings_automix_tempo_title">AutoMix Tempo Matching</string>
+    <!-- Playback settings toggle subtitle. The percent signs are literal. -->
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Nudge tempo by up to 8% to beatmatch; when off, changes are limited to 2%</string>
     <!-- Crossfade duration option. %1$d is a number of seconds. -->
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d second</item>
@@ -858,6 +880,10 @@
     <string name="data_settings_group_exported_files">Exported files</string>
     <!-- Note under the export format list. -->
     <string name="data_settings_formats_note">Lossless downloads are converted when you export them. Other downloads keep their format.</string>
+    <string name="data_settings_convert_title">Convert new downloads</string>
+    <string name="data_settings_convert_detail">Lossless songs you download from now on are swapped for the format above to save space. The lossless file is not kept. Songs you already have stay as they are.</string>
+    <string name="data_settings_convert_pick">Pick a format other than FLAC above to turn this on.</string>
+    <string name="notification_converting">Converting downloads</string>
     <!-- Row title, also content description of its picker button. -->
     <string name="data_settings_cover_size_title">Cover Art Size</string>
     <!-- Row subtitle. %1$d is the image size in pixels (e.g. 640x640). -->
@@ -2396,4 +2422,19 @@
     <string name="update_error_install">The update couldn\'t be installed.</string>
     <!-- Error when Android refused to install the update. %1$s is the system's technical reason (not translated). -->
     <string name="update_error_install_detail">The update couldn\'t be installed: %1$s</string>
+    <string name="cover_change">Change cover</string>
+    <string name="cover_reset">Reset cover</string>
+    <string name="cover_changed">Cover changed on this device</string>
+    <string name="cover_restored">Original cover restored</string>
+    <string name="cover_failed">Couldn\'t use that image</string>
+    <string name="source_title">Source</string>
+    <string name="source_menu">Source: %1$s</string>
+    <string name="source_automatic">Automatic</string>
+    <string name="source_automatic_detail">Picks the best one available</string>
+    <string name="source_1">Source 1</string>
+    <string name="source_2">Source 2</string>
+    <string name="source_3">Source 3</string>
+    <string name="source_unavailable">Not available for this song</string>
+    <string name="source_downloaded_note">This song plays from your download. To use another source for it, remove the download and download it again.</string>
+    <string name="source_fell_back">%1$s isn\'t available for “%2$s”. Using Automatic.</string>
 </resources>

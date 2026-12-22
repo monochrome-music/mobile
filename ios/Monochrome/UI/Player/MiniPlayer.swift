@@ -14,7 +14,7 @@ struct MiniPlayer: View {
             let radius: CGFloat = style == .docked ? 0 : ThemeLook.radius(minimal ? 8 : 10)
             ZStack(alignment: .bottom) {
                 HStack(spacing: 0) {
-                    Artwork(url: track.artwork, radius: 5, pixels: 160)
+                    Artwork(url: track.cover, radius: 5, pixels: 160)
                         .frame(width: minimal ? 32 : 44, height: minimal ? 32 : 44)
                         .padding(.trailing, minimal ? 10 : 12)
                     ZStack(alignment: .leading) {
@@ -133,7 +133,7 @@ struct AccessoryPlayer: View {
         if let track = devices.remoteTrack ?? player.currentTrack {
             let inline = placement == .inline
             HStack(spacing: 10) {
-                Artwork(url: track.artwork, radius: inline ? 4 : 6, pixels: 120)
+                Artwork(url: track.cover, radius: inline ? 4 : 6, pixels: 120)
                     .frame(width: inline ? 26 : 34, height: inline ? 26 : 34)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(track.title).mono(.titleSmall).foregroundStyle(Mono.text).lineLimit(1)

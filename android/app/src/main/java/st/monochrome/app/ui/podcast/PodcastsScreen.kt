@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import st.monochrome.app.R
+import st.monochrome.app.data.CoverArt
 import st.monochrome.app.data.PodcastGenre
 import st.monochrome.app.data.PodcastSearch
 import st.monochrome.app.data.PodcastShow
@@ -216,7 +217,7 @@ private fun LazyListScope.browse(
             MessageState(stringResource(R.string.podcasts_empty), icon = Icons.Rounded.Podcasts)
         } else items(top.value.chunked(2), key = { it.first().id }) { pair ->
             Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                pair.forEach { s -> MediaCard(s.title, s.author, s.image, { open(s) }, Modifier.weight(1f), width = Dp.Unspecified) }
+                pair.forEach { s -> MediaCard(s.title, s.author, CoverArt.of(s.image, album = s.id), { open(s) }, Modifier.weight(1f), width = Dp.Unspecified) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -231,7 +232,7 @@ private fun LazyListScope.searchResults(r: PodcastSearch, query: String, open: (
     if (r.shows.isNotEmpty()) {
         item(key = "showsHeader") { SectionHeader(stringResource(R.string.podcasts_shows)) }
         items(r.shows, key = { "s" + it.id }) { s ->
-            ListRow(s.image, s.title, s.author ?: stringResource(R.string.podcast_kind), explicit = s.explicit) { open(s) }
+            ListRow(CoverArt.of(s.image, album = s.id), s.title, s.author ?: stringResource(R.string.podcast_kind), explicit = s.explicit) { open(s) }
         }
     }
     if (r.episodes.isNotEmpty()) {

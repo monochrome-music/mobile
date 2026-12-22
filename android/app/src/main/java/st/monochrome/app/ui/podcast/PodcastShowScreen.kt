@@ -1,5 +1,8 @@
 package st.monochrome.app.ui.podcast
 
+import st.monochrome.app.data.CoverArt
+import st.monochrome.app.data.cover
+import st.monochrome.app.ui.components.PodcastMenuButton
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
 import android.os.Build
@@ -160,7 +163,8 @@ fun PodcastShowScreen(id: String, contentPadding: PaddingValues) {
 private fun ShowContent(page: PodcastShowPage, loadingMore: Boolean, oldest: Boolean, contentPadding: PaddingValues, toggleSort: () -> Unit, loadMore: () -> Unit) {
     val mono = LocalMono.current
     val show = page.show
-    val accent by rememberAccent(show.image)
+    val image = CoverArt.of(show.image, album = show.id)
+    val accent by rememberAccent(image)
     val player by mono.player.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val tracks = page.episodes.map { it.track }
@@ -173,8 +177,9 @@ private fun ShowContent(page: PodcastShowPage, loadingMore: Boolean, oldest: Boo
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {
                     Box(Modifier.fillMaxWidth()) {
+                        PodcastMenuButton(show)
                         if (MonoStyle.blur && Build.VERSION.SDK_INT >= 31) AsyncImage(
-                            model = show.image,
+                            model = image,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.matchParentSize().blur(60.dp),
@@ -189,7 +194,7 @@ private fun ShowContent(page: PodcastShowPage, loadingMore: Boolean, oldest: Boo
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Artwork(
-                                show.image,
+                                image,
                                 Modifier.fillMaxWidth(0.6f).aspectRatio(1f).monoShadow(24.dp, MonoStyle.artShape(8.dp), accent),
                                 radius = 8.dp,
                             )
@@ -289,7 +294,7 @@ internal fun EpisodeRow(episode: PodcastEpisode, showShow: Boolean = false, onCl
             .padding(start = 20.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Artwork(episode.track.artwork, Modifier.size(56.dp), radius = 4.dp)
+        Artwork(episode.track.cover, Modifier.size(56.dp), radius = 4.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(

@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.components
 
+import st.monochrome.app.data.CoverArt
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -32,11 +33,12 @@ fun Artwork(
 ) {
     val shape: Shape = shape ?: if (circle) CircleShape else MonoStyle.artShape(radius)
     Box(modifier.clip(shape).background(Mono.Raised), contentAlignment = Alignment.Center) {
-        if (url == null) {
+        val image = CoverArt.of(url)
+        if (image == null) {
             Placeholder(circle)
         } else {
             SubcomposeAsyncImage(
-                model = url,
+                model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

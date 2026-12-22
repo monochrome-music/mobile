@@ -24,7 +24,7 @@ struct SavedAlbumsScreen: View {
                     MessageState(icon: "square.stack", title: String(localized: "No saved albums"), message: String(localized: "Tap + on any album to save it."))
                 }
                 ForEach(albums) { a in
-                    ListRow(artwork: a.artwork, title: a.title, subtitle: "\(a.typeLabel) · \(a.artistLine)", explicit: a.explicit) {
+                    ListRow(artwork: a.cover, title: a.title, subtitle: "\(a.typeLabel) · \(a.artistLine)", explicit: a.explicit) {
                         router.open(.album(a.id))
                     }
                 }

@@ -320,6 +320,21 @@ final class PlayerEngine {
         startCurrent(at: positionMs(), play: playWhenReady)
     }
 
+    func setSource(_ track: Track, _ choice: SourceChoice) {
+        data.setSourceChoice(choice, for: track)
+        streams = streams.filter { !$0.key.hasPrefix(track.id + "|") }
+        retries[track.id] = nil
+        reported.remove(track.id)
+        guard active, data.localFile(trackId: track.id) == nil else { return }
+        if currentTrack?.id == track.id {
+            startCurrent(at: positionMs(), play: playWhenReady)
+        } else {
+            preloadNext()
+        }
+    }
+
+    private func streamKey(_ id: String) -> String { "\(id)|\(library.state.quality.rawValue)|\(data.sourceChoice(trackId: id).rawValue)" }
+
     private func queueChanged() {
         preloadNext()
         topUp()
@@ -387,7 +402,7 @@ final class PlayerEngine {
         }
         if downloads.offline { throw MonoError.offline }
         let q = library.state.quality
-        let key = "\(track.id)|\(q.rawValue)"
+        let key = streamKey(track.id)
         if let s = streams[key] { return s }
         let info = try await data.resolveStream(trackId: track.id, quality: q)
         streams[key] = info
@@ -582,12 +597,18 @@ final class PlayerEngine {
     private func statusChanged(_ status: AVPlayer.TimeControlStatus, rate: Double, seconds: Double) {
         isPlaying = status == .playing
         buffering = playWhenReady && (status == .waitingToPlayAtSpecifiedRate || player.currentItem == nil) && error == nil
-        if seconds.isFinite, player.currentItem != nil { setAnchor(seconds * 1000, rate: status == .playing ? rate : 0) }
+        if let item = player.currentItem {
+            if item.status != .readyToPlay {
+                setAnchor(positionMs(), rate: 0)
+            } else if seconds.isFinite {
+                setAnchor(seconds * 1000, rate: status == .playing ? rate : 0)
+            }
+        }
         updateNowPlaying()
     }
 
     private func syncTime() {
-        guard player.currentItem != nil else { return }
+        guard player.currentItem?.status == .readyToPlay else { return }
         let secs = player.currentTime().seconds
         guard secs.isFinite else { return }
         setAnchor(secs * 1000, rate: player.timeControlStatus == .playing ? Double(player.rate) : 0)
@@ -599,7 +620,7 @@ final class PlayerEngine {
         else { return }
         index = i
         let item = items[i]
-        stream = itemStreams[uid] ?? streams["\(item.track.id)|\(library.state.quality.rawValue)"]
+        stream = itemStreams[uid] ?? streams[streamKey(item.track.id)]
         probe = nil
         durationMs = item.track.durationMs
         bufferedMs = 0
@@ -688,6 +709,7 @@ final class PlayerEngine {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
+        let cover = t.cover
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: t.title,
             MPMediaItemPropertyArtist: t.artistLine,
@@ -698,15 +720,15 @@ final class PlayerEngine {
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if let a = t.albumTitle { info[MPMediaItemPropertyAlbumTitle] = a }
-        if t.artwork == nowPlayingArtworkURL, let art = nowPlayingArtwork { info[MPMediaItemPropertyArtwork] = art }
+        if cover == nowPlayingArtworkURL, let art = nowPlayingArtwork { info[MPMediaItemPropertyArtwork] = art }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         MPNowPlayingInfoCenter.default().playbackState = playWhenReady ? .playing : .paused
         RemoteCommands.refresh(self)
-        if let url = t.artwork, url != nowPlayingArtworkURL {
+        if let url = cover, url != nowPlayingArtworkURL {
             nowPlayingArtworkURL = url
             nowPlayingArtwork = nil
             Task {
-                guard let img = await ImagePipeline.shared.image(url, pixels: 640), self.currentTrack?.artwork == url else { return }
+                guard let img = await ImagePipeline.shared.image(url, pixels: 640), self.currentTrack?.cover == url else { return }
                 self.nowPlayingArtwork = .make(img)
                 self.updateNowPlaying()
             }

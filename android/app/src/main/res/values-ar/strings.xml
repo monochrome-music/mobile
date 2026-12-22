@@ -222,6 +222,8 @@
     <string name="settings_group_account">الحساب</string>
     <string name="settings_group_display">العرض</string>
     <string name="settings_group_streaming_quality">جودة البث</string>
+    <string name="settings_group_mobile_quality">الجودة عبر بيانات الجوال</string>
+    <string name="settings_mobile_quality_same">مثل Wi-Fi</string>
     <string name="settings_group_playback">التشغيل</string>
     <string name="settings_group_downloads">التنزيلات</string>
     <string name="settings_group_storage">التخزين</string>
@@ -310,6 +312,15 @@
     <string name="playback_settings_crossfade_detail">تداخل نهاية الأغاني مع بدايتها</string>
     <string name="playback_settings_crossfade_duration_title">مدة التلاشي المتداخل</string>
     <string name="playback_settings_crossfade_duration_detail">مدة تداخل الأغاني</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">مزج الأغاني بانتقالات متوافقة الإيقاع كما يفعل الدي جي. يعود إلى التلاشي المتداخل إذا تعذّر المزج</string>
+    <string name="playback_settings_automix_style_title">نمط AutoMix</string>
+    <string name="playback_settings_automix_style_detail">مدى طول الانتقالات وجرأتها</string>
+    <string name="playback_settings_automix_style_auto">متوازن</string>
+    <string name="playback_settings_automix_style_smooth">مزج طويل</string>
+    <string name="playback_settings_automix_style_quick">مزج سريع</string>
+    <string name="playback_settings_automix_tempo_title">مطابقة سرعة الإيقاع في AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">تعديل السرعة حتى 8% لمطابقة الإيقاع، وعند الإيقاف لا يتجاوز التغيير 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">ثانية واحدة</item>

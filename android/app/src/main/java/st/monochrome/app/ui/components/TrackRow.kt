@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.components
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -84,7 +85,7 @@ fun TrackRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (leading) {
-            Leading.Artwork -> Artwork(track.artwork, Modifier.size(48.dp), radius = 4.dp)
+            Leading.Artwork -> Artwork(track.cover, Modifier.size(48.dp), radius = 4.dp)
             Leading.Number, Leading.Index -> Box(Modifier.width(28.dp), contentAlignment = Alignment.CenterStart) {
                 if (isCurrent) EqualizerBars(playerState.isPlaying, accent)
                 else Text(

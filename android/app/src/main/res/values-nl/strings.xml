@@ -194,6 +194,8 @@
     <string name="settings_group_account">Account</string>
     <string name="settings_group_display">Weergave</string>
     <string name="settings_group_streaming_quality">Streamingkwaliteit</string>
+    <string name="settings_group_mobile_quality">Kwaliteit via mobiele data</string>
+    <string name="settings_mobile_quality_same">Zelfde als wifi</string>
     <string name="settings_group_playback">Afspelen</string>
     <string name="settings_group_downloads">Downloads</string>
     <string name="settings_group_storage">Opslag</string>
@@ -278,6 +280,15 @@
     <string name="playback_settings_crossfade_detail">Laat het einde en begin van nummers overlappen</string>
     <string name="playback_settings_crossfade_duration_title">Duur van crossfade</string>
     <string name="playback_settings_crossfade_duration_detail">Hoe lang nummers overlappen</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Meng nummers met DJ-overgangen op de beat. Valt terug op crossfade als mixen niet kan</string>
+    <string name="playback_settings_automix_style_title">AutoMix-stijl</string>
+    <string name="playback_settings_automix_style_detail">Hoe lang en gewaagd overgangen zijn</string>
+    <string name="playback_settings_automix_style_auto">Gebalanceerd</string>
+    <string name="playback_settings_automix_style_smooth">Lange overgangen</string>
+    <string name="playback_settings_automix_style_quick">Snelle mixen</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix-tempo afstemmen</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Pas het tempo tot 8% aan om de beats gelijk te zetten; indien uit, hoogstens 2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d seconde</item>
         <item quantity="other">%1$d seconden</item>

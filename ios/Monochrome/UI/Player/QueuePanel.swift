@@ -143,7 +143,7 @@ private struct QueueRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Artwork(url: track.artwork, radius: 4, pixels: 160)
+            Artwork(url: track.cover, radius: 4, pixels: 160)
                 .frame(width: 46, height: 46)
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).mono(.titleSmall).foregroundStyle(.white).lineLimit(1)

@@ -230,7 +230,7 @@ struct ThemeStudioScreen: View {
     }
 
     private func refreshAccent() {
-        let art = player.currentTrack?.artwork
+        let art = player.currentTrack?.cover
         Task { await model.updateAccent(for: art) }
     }
 

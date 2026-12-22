@@ -201,6 +201,8 @@
     <string name="settings_group_account">Compte</string>
     <string name="settings_group_display">Affichage</string>
     <string name="settings_group_streaming_quality">Qualité de streaming</string>
+    <string name="settings_group_mobile_quality">Qualité en données mobiles</string>
+    <string name="settings_mobile_quality_same">Identique au Wi-Fi</string>
     <string name="settings_group_playback">Lecture</string>
     <string name="settings_group_downloads">Téléchargements</string>
     <string name="settings_group_storage">Stockage</string>
@@ -286,6 +288,15 @@
     <string name="playback_settings_crossfade_detail">Superposer la fin d\'un titre et le début du suivant</string>
     <string name="playback_settings_crossfade_duration_title">Durée du fondu enchaîné</string>
     <string name="playback_settings_crossfade_duration_detail">Durée de superposition des titres</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Enchaîne les titres avec des transitions de DJ calées sur le rythme. Utilise le fondu enchaîné si le mix est impossible</string>
+    <string name="playback_settings_automix_style_title">Style AutoMix</string>
+    <string name="playback_settings_automix_style_detail">Durée et audace des transitions</string>
+    <string name="playback_settings_automix_style_auto">Équilibré</string>
+    <string name="playback_settings_automix_style_smooth">Longs mix</string>
+    <string name="playback_settings_automix_style_quick">Mix rapides</string>
+    <string name="playback_settings_automix_tempo_title">Ajustement du tempo AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Ajuste le tempo jusqu\'à 8% pour caler les rythmes ; si désactivé, 2% maximum</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d seconde</item>
         <item quantity="many">%1$d de secondes</item>

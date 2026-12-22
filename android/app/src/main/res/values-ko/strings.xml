@@ -187,6 +187,8 @@
     <string name="settings_group_account">계정</string>
     <string name="settings_group_display">화면</string>
     <string name="settings_group_streaming_quality">스트리밍 음질</string>
+    <string name="settings_group_mobile_quality">모바일 데이터 음질</string>
+    <string name="settings_mobile_quality_same">Wi-Fi와 동일</string>
     <string name="settings_group_playback">재생</string>
     <string name="settings_group_downloads">다운로드</string>
     <string name="settings_group_storage">저장 공간</string>
@@ -270,6 +272,15 @@
     <string name="playback_settings_crossfade_detail">곡의 끝과 다음 곡의 시작을 겹쳐 재생</string>
     <string name="playback_settings_crossfade_duration_title">크로스페이드 길이</string>
     <string name="playback_settings_crossfade_duration_detail">곡이 겹치는 시간</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">비트를 맞춘 DJ 전환으로 곡을 이어 줍니다. 믹스할 수 없으면 크로스페이드를 사용합니다</string>
+    <string name="playback_settings_automix_style_title">AutoMix 스타일</string>
+    <string name="playback_settings_automix_style_detail">전환의 길이와 과감한 정도</string>
+    <string name="playback_settings_automix_style_auto">균형</string>
+    <string name="playback_settings_automix_style_smooth">긴 믹스</string>
+    <string name="playback_settings_automix_style_quick">빠른 믹스</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix 템포 맞추기</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">비트를 맞추기 위해 템포를 최대 8% 조정합니다. 끄면 최대 2%로 제한됩니다</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d초</item>
     </plurals>

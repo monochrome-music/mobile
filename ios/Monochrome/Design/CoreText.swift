@@ -140,6 +140,17 @@ func formatSpeed(_ speed: Double) -> String {
     return String(localized: "\(n)x", comment: "Playback speed, e.g. \"1.25x\". %@ is a localized number. Short.")
 }
 
+extension SourceChoice {
+    var label: String {
+        switch self {
+        case .automatic: String(localized: "Automatic")
+        case .source1: String(localized: "Source 1")
+        case .source2: String(localized: "Source 2")
+        case .source3: String(localized: "Source 3")
+        }
+    }
+}
+
 extension AudioProbe {
     private var isFlac: Bool { codec == "flac" || lossless }
 
@@ -164,8 +175,8 @@ extension AudioProbe {
         return bitrate.map { "\(codecName) \($0)" } ?? codecName
     }
 
-    func details(excluded: Int) -> [(String, String)] {
-        var out: [(String, String)] = [(String(localized: "Source"), String(localized: "Auto"))]
+    func details(excluded: Int, choice: SourceChoice?) -> [(String, String)] {
+        var out: [(String, String)] = [(String(localized: "Source"), choice?.label ?? String(localized: "Auto"))]
         if isFlac {
             out.append((String(localized: "Format"), String(localized: "FLAC (lossless)", comment: "Value in the audio quality popup for lossless FLAC audio. FLAC is a format name; do not translate.")))
             if let d = bitDepth { out.append((String(localized: "Bit depth", comment: "Row label in the audio quality popup. Short."), String(localized: "\(d)-bit", comment: "Bit depth value, e.g. \"24-bit\". %lld is the number of bits. Short."))) }

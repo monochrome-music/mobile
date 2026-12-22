@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.components
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -72,7 +73,7 @@ fun AlbumCard(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier, 
         if (showArtist) album.artistLine.ifBlank { null } else album.year,
         if (showArtist) null else album.typeName().takeIf { album.type?.uppercase() in setOf("SINGLE", "EP", "COMPILATION") },
     ).joinToString(" · ")
-    MediaCard(album.title, sub, album.artwork, onClick, modifier, width)
+    MediaCard(album.title, sub, album.cover, onClick, modifier, width)
 }
 
 @Composable

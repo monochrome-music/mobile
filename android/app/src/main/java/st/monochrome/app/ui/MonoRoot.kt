@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import st.monochrome.app.AppContainer
 import st.monochrome.app.R
 import st.monochrome.app.data.Track
+import st.monochrome.app.data.cover
 import st.monochrome.app.data.isPodcastShowId
 import st.monochrome.app.playback.PlayerConnection
 import st.monochrome.app.ui.account.AccountScreen
@@ -132,7 +133,7 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
     var menuTrack by remember { mutableStateOf<Track?>(null) }
     var addTracks by remember { mutableStateOf<List<Track>?>(null) }
     var toast by remember { mutableStateOf<Pair<String, Long>?>(null) }
-    val accent by rememberAccent(playerState.current?.artwork)
+    val accent by rememberAccent(playerState.current?.cover)
     val requestedOpen by openPlayer.collectAsStateWithLifecycle()
 
     LaunchedEffect(requestedOpen) {
@@ -245,6 +246,9 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
     LaunchedEffect(container.account) {
         container.account.messages.collect { actions.toast(actions.core(it)) }
     }
+    LaunchedEffect(container.resolver) {
+        container.resolver.messages.collect { actions.toast(actions.text(it)) }
+    }
     LaunchedEffect(container.connect) {
         container.connect.messages.collect { actions.toast(actions.text(it)) }
     }
@@ -307,6 +311,7 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
 
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 SelectionBar()
+                CoverHost()
                 UpdateHost(Modifier.padding(bottom = 10.dp))
                 ExportHost(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))
                 OfflineBanner(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))

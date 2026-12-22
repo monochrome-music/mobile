@@ -124,24 +124,37 @@ impl MonoCore {
     }
 
     pub async fn tag_export(self: Arc<Self>, path: String, track_id: String) -> Result<bool> {
-        run(async move {
-            let Some(item) = self.downloads.item(track_id) else { return Ok(false) };
-            let size = DataPrefs::load(&self.ctx.data_dir).cover();
-            let mut cover = None;
-            if let Some(url) = item.track.artwork.as_deref().map(|a| sized_cover(a, size)) {
-                if let Ok(res) = self.ctx.http.get(&url).send().await {
-                    if res.status().is_success() {
-                        cover = res.bytes().await.ok().map(|b| b.to_vec()).filter(|b| !b.is_empty());
-                    }
+        run(async move { self.tag_file(path, track_id, false).await }).await
+    }
+
+    pub async fn tag_converted(self: Arc<Self>, path: String, track_id: String) -> Result<bool> {
+        run(async move { self.tag_file(path, track_id, true).await }).await
+    }
+}
+
+impl MonoCore {
+    async fn tag_file(&self, path: String, track_id: String, need_cover: bool) -> Result<bool> {
+        let Some(item) = self.downloads.item(track_id) else { return Ok(false) };
+        let size = DataPrefs::load(&self.ctx.data_dir).cover();
+        let mut cover = None;
+        if let Some(url) = item.track.artwork.as_deref().map(|a| sized_cover(a, size)) {
+            if let Ok(res) = self.ctx.http.get(&url).send().await {
+                if res.status().is_success() {
+                    cover = res.bytes().await.ok().map(|b| b.to_vec()).filter(|b| !b.is_empty());
                 }
             }
-            let tags = tag_set(&item.track, cover);
-            tokio::task::spawn_blocking(move || write_tags(Path::new(&path), &tags))
-                .await
-                .map_err(|e| CoreError::Internal(e.to_string()))?
-                .map_err(|e| CoreError::Internal(e.to_string()))
-        })
-        .await
+        }
+        if cover.is_none() {
+            cover = item.track.artwork.clone().and_then(|u| self.downloads.artwork_path(u)).and_then(|p| std::fs::read(p).ok());
+        }
+        if need_cover && cover.is_none() && item.track.artwork.is_some() {
+            return Ok(false);
+        }
+        let tags = tag_set(&item.track, cover);
+        tokio::task::spawn_blocking(move || write_tags(Path::new(&path), &tags))
+            .await
+            .map_err(|e| CoreError::Internal(e.to_string()))?
+            .map_err(|e| CoreError::Internal(e.to_string()))
     }
 }
 

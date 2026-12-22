@@ -194,6 +194,8 @@
     <string name="settings_group_account">Hesap</string>
     <string name="settings_group_display">Ekran</string>
     <string name="settings_group_streaming_quality">Akış kalitesi</string>
+    <string name="settings_group_mobile_quality">Mobil veri kalitesi</string>
+    <string name="settings_mobile_quality_same">Wi-Fi ile aynı</string>
     <string name="settings_group_playback">Çalma</string>
     <string name="settings_group_downloads">İndirmeler</string>
     <string name="settings_group_storage">Depolama</string>
@@ -278,6 +280,15 @@
     <string name="playback_settings_crossfade_detail">Parçaların sonunu ve başını üst üste bindir</string>
     <string name="playback_settings_crossfade_duration_title">Çapraz geçiş süresi</string>
     <string name="playback_settings_crossfade_duration_detail">Parçaların ne kadar süre üst üste bineceği</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">Parçaları ritme uyumlu DJ geçişleriyle birleştirir. Miks mümkün değilse çapraz geçiş kullanır</string>
+    <string name="playback_settings_automix_style_title">AutoMix Tarzı</string>
+    <string name="playback_settings_automix_style_detail">Geçişlerin ne kadar uzun ve cesur olacağı</string>
+    <string name="playback_settings_automix_style_auto">Dengeli</string>
+    <string name="playback_settings_automix_style_smooth">Uzun geçişler</string>
+    <string name="playback_settings_automix_style_quick">Hızlı miksler</string>
+    <string name="playback_settings_automix_tempo_title">AutoMix Tempo Eşleme</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">Ritmi eşlemek için tempoyu en fazla %8 değiştirir; kapalıyken değişim en fazla %2 olur</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d saniye</item>
         <item quantity="other">%1$d saniye</item>

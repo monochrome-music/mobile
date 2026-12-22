@@ -201,6 +201,8 @@
     <string name="settings_group_account">חשבון</string>
     <string name="settings_group_display">תצוגה</string>
     <string name="settings_group_streaming_quality">איכות סטרימינג</string>
+    <string name="settings_group_mobile_quality">איכות בנתונים סלולריים</string>
+    <string name="settings_mobile_quality_same">כמו ב-Wi-Fi</string>
     <string name="settings_group_playback">ניגון</string>
     <string name="settings_group_downloads">הורדות</string>
     <string name="settings_group_storage">אחסון</string>
@@ -286,6 +288,15 @@
     <string name="playback_settings_crossfade_detail">חפיפה בין סוף שיר לתחילת השיר הבא</string>
     <string name="playback_settings_crossfade_duration_title">משך המעבר ההדרגתי</string>
     <string name="playback_settings_crossfade_duration_detail">כמה זמן השירים חופפים</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">מיזוג שירים במעברי DJ מותאמי קצב. חוזר למעבר הדרגתי כשאי אפשר למזג</string>
+    <string name="playback_settings_automix_style_title">סגנון AutoMix</string>
+    <string name="playback_settings_automix_style_detail">כמה ארוכים ונועזים המעברים</string>
+    <string name="playback_settings_automix_style_auto">מאוזן</string>
+    <string name="playback_settings_automix_style_smooth">מיזוגים ארוכים</string>
+    <string name="playback_settings_automix_style_quick">מיזוגים מהירים</string>
+    <string name="playback_settings_automix_tempo_title">התאמת קצב ב-AutoMix</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">שינוי הקצב בעד 8% כדי להתאים את הפעימות; כשכבוי, השינוי מוגבל ל-2%</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">שנייה אחת</item>
         <item quantity="two">שתי שניות</item>

@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.data.cover
+import st.monochrome.app.data.labelRes
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
 import android.os.Build
@@ -136,6 +138,7 @@ import android.content.res.Resources
 import androidx.compose.ui.platform.LocalResources
 import java.text.NumberFormat
 import st.monochrome.app.R
+import st.monochrome.core.SourceChoice
 import st.monochrome.core.StreamProbe
 import st.monochrome.app.ui.mix.RadioLoadingLabel
 import st.monochrome.app.ui.components.Artwork
@@ -203,7 +206,7 @@ fun FullPlayer(onCollapse: () -> Unit) {
             )
             .background(Color.Black),
     ) {
-        AnimatedBackdrop(track.artwork, accent, state.isPlaying)
+        AnimatedBackdrop(track.cover, accent, state.isPlaying)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TopBar(track, state, onCollapse)
             SharedTransitionLayout(Modifier.weight(1f).fillMaxWidth()) {
@@ -384,7 +387,7 @@ private fun ArtPanel(track: Track, state: PlayerState, s: Shared, modifier: Modi
                     },
                     label = "art",
                 ) { t ->
-                    Artwork(t.artwork, Modifier.fillMaxSize(), shape = artShape)
+                    Artwork(t.cover, Modifier.fillMaxSize(), shape = artShape)
                 }
             }
         }
@@ -412,14 +415,14 @@ private fun Neighbor(track: Track, scale: State<Float>, visible: () -> Boolean, 
             .scaledSquare(scale)
             .monoShadow(20.dp, artShape),
     ) {
-        Artwork(track.artwork, Modifier.fillMaxSize(), shape = artShape)
+        Artwork(track.cover, Modifier.fillMaxSize(), shape = artShape)
     }
 }
 
 @Composable
 private fun CompactHeader(track: Track, s: Shared) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Artwork(track.artwork, Modifier.size(52.dp).shared(s, "art", 6.dp), radius = 6.dp)
+        Artwork(track.cover, Modifier.size(52.dp).shared(s, "art", 6.dp), radius = 6.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.sharedText(s, "title"))
@@ -510,17 +513,22 @@ private fun Progress() {
 private fun QualityBadge(trackId: String, playing: Boolean) {
     val mono = LocalMono.current
     val resolver = mono.container.resolver
-    val q = mono.library.state.collectAsStateWithLifecycle().value.quality.param
-    val info by produceState(resolver.info(trackId, q), trackId, playing, q) {
+    val q = mono.player.state.collectAsStateWithLifecycle().value.quality ?: mono.container.streaming.current.collectAsStateWithLifecycle().value.param
+    val sources by resolver.sources.collectAsStateWithLifecycle()
+    val info by produceState(resolver.info(trackId, q), trackId, playing, q, sources) {
+        value = null
         repeat(20) {
             value = resolver.info(trackId, q)
             if (value != null) return@produceState
             delay(500)
         }
     }
-    val saved = remember(trackId, q) { resolver.saved(trackId, q) }
-    val probe by produceState(info?.let(resolver::probed) ?: saved, info) {
-        val i = info ?: return@produceState
+    val saved = remember(trackId, q, sources) { resolver.saved(trackId, q) }
+    val probe by produceState(info?.let(resolver::probed) ?: saved, info, sources) {
+        val i = info ?: run {
+            value = saved
+            return@produceState
+        }
         val p = resolver.probed(i) ?: withContext(Dispatchers.IO) { resolver.probe(i) }
         if (p != null) {
             value = p
@@ -556,7 +564,7 @@ private fun QualityBadge(trackId: String, playing: Boolean) {
             properties = PopupProperties(focusable = true),
         ) {
             val res = LocalResources.current
-            val rows = probe?.let { probeRows(it, current?.excluded ?: 0, res) } ?: listOf(
+            val rows = probe?.let { probeRows(it, current?.excluded ?: 0, current?.choice, res) } ?: listOf(
                 stringResource(R.string.player_quality_source) to stringResource(R.string.player_quality_auto),
                 stringResource(R.string.player_quality_format) to stringResource(R.string.player_quality_checking),
             )
@@ -599,10 +607,10 @@ private fun badgeLabel(p: StreamProbe, res: Resources): String {
     return p.bitrateKbps?.let { "$name $it" } ?: name
 }
 
-private fun probeRows(p: StreamProbe, excluded: Int, res: Resources): List<Pair<String, String>> {
+private fun probeRows(p: StreamProbe, excluded: Int, choice: SourceChoice?, res: Resources): List<Pair<String, String>> {
     val out = ArrayList<Pair<String, String>>()
     val number = NumberFormat.getNumberInstance(res.configuration.locales[0]).apply { maximumFractionDigits = 1 }
-    out += res.getString(R.string.player_quality_source) to res.getString(R.string.player_quality_auto)
+    out += res.getString(R.string.player_quality_source) to res.getString(choice?.labelRes ?: R.string.player_quality_auto)
     if (p.codec == "flac" || p.lossless) {
         out += res.getString(R.string.player_quality_format) to res.getString(R.string.player_quality_flac_lossless)
         p.bitDepth?.let { out += res.getString(R.string.player_quality_bit_depth) to res.getString(R.string.player_quality_bit_depth_value, it) }

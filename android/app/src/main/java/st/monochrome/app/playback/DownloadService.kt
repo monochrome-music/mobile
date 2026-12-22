@@ -37,7 +37,9 @@ class DownloadService : Service() {
 
     @OptIn(FlowPreview::class)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val downloads = (application as MonoApp).container.downloads
+        val container = (application as MonoApp).container
+        val downloads = container.downloads
+        val folder = container.downloadFolder
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, localized().getString(R.string.notification_channel_downloads), NotificationManager.IMPORTANCE_LOW))
         val first = build(downloads.state.value, emptyMap())
@@ -50,8 +52,8 @@ class DownloadService : Service() {
         if (!started) {
             started = true
             scope.launch {
-                combine(downloads.state, downloads.progress, ::Pair).debounce(400).collect { (state, progress) ->
-                    if (state.pending == 0) {
+                combine(downloads.state, downloads.progress, folder.converting, ::Triple).debounce(400).collect { (state, progress, converting) ->
+                    if (state.pending == 0 && !converting) {
                         ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     } else {
@@ -74,8 +76,8 @@ class DownloadService : Service() {
         val res = localized().resources
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(res.getQuantityString(R.plurals.notification_downloading_songs, state.pending, state.pending))
-            .setContentText(running?.track?.title ?: res.getString(R.string.notification_download_waiting))
+            .setContentTitle(if (state.pending == 0) res.getString(R.string.notification_converting) else res.getQuantityString(R.plurals.notification_downloading_songs, state.pending, state.pending))
+            .setContentText(if (state.pending == 0) null else running?.track?.title ?: res.getString(R.string.notification_download_waiting))
             .setProgress(
                 if (p != null && p.total > 0) 1000 else total.coerceAtLeast(1),
                 if (p != null && p.total > 0) (p.bytes * 1000 / p.total).toInt() else state.completed,

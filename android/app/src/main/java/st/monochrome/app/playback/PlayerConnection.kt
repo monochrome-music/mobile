@@ -28,6 +28,7 @@ import st.monochrome.app.data.RadioSession
 import st.monochrome.app.data.StreamQuality
 import st.monochrome.app.data.Track
 import st.monochrome.core.ConnectPlayback
+import st.monochrome.core.SourceChoice
 
 data class QueueEntry(val index: Int, val uid: String, val track: Track, val source: QueueSource, val from: String?)
 
@@ -48,6 +49,7 @@ data class PlayerState(
     val currentSource: QueueSource = QueueSource.Context,
     val previous: Track? = null,
     val next: Track? = null,
+    val quality: String? = null,
 ) {
     val active: Boolean get() = current != null
 }
@@ -57,7 +59,10 @@ class PlayerConnection(context: Context, private val library: Library) {
     private var controller: MediaController? = null
     private val pending = ArrayList<(MediaController) -> Unit>()
     private val radio = (context.applicationContext as MonoApp).container.radio
+    private val streaming = (context.applicationContext as MonoApp).container.streaming
     private val offline by lazy { (context.applicationContext as MonoApp).container.offline }
+    private val resolver = (context.applicationContext as MonoApp).container.resolver
+    private val downloads = (context.applicationContext as MonoApp).container.downloads
     val connect = (context.applicationContext as MonoApp).container.connect
 
     private val _state = MutableStateFlow(PlayerState())
@@ -139,6 +144,7 @@ class PlayerConnection(context: Context, private val library: Library) {
             currentSource = c.currentMediaItem?.source ?: QueueSource.Context,
             previous = c.previousMediaItemIndex.takeIf { it != C.INDEX_UNSET }?.let { c.getMediaItemAt(it).track },
             next = c.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }?.let { c.getMediaItemAt(it).track },
+            quality = c.currentMediaItem?.quality,
         )
     }
 
@@ -168,8 +174,11 @@ class PlayerConnection(context: Context, private val library: Library) {
 
     fun bufferedNow(): Long = controller?.bufferedPosition ?: 0
 
-    fun setQuality(q: StreamQuality) {
-        library.setQuality(q)
+    fun setQuality(q: StreamQuality) = requeue(streaming.setDefault(q))
+
+    fun setMobileQuality(q: StreamQuality?) = requeue(streaming.setMobile(q))
+
+    private fun requeue(q: StreamQuality) {
         withController { c ->
             val cur = c.currentMediaItemIndex
             for (i in 0 until c.mediaItemCount) {
@@ -190,8 +199,25 @@ class PlayerConnection(context: Context, private val library: Library) {
         }
     }
 
+    fun setSource(track: Track, choice: SourceChoice) {
+        resolver.choose(track, choice)
+        if (downloads.localPath(track.id) != null) return
+        withController { c ->
+            for (i in 0 until c.mediaItemCount) {
+                val item = c.getMediaItemAt(i)
+                if (item.mediaId != track.id) continue
+                val pos = c.currentPosition
+                c.replaceMediaItem(i, item.reopened())
+                if (i == c.currentMediaItemIndex) {
+                    c.seekTo(i, pos)
+                    if (c.playerError != null) c.prepare()
+                }
+            }
+        }
+    }
+
     private fun items(tracks: List<Track>, source: QueueSource = QueueSource.Context, from: String? = null): List<MediaItem> {
-        val q = library.quality
+        val q = streaming.now
         return tracks.filter { offline.canPlay(it) }.map { it.toMediaItem(q, source, from) }
     }
 

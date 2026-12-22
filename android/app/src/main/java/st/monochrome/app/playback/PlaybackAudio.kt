@@ -21,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import st.monochrome.app.R
+import st.monochrome.app.data.Track
 import st.monochrome.core.replayGainInfo
 import st.monochrome.core.replayGainScale
 import kotlin.math.PI
@@ -38,6 +39,9 @@ data class PlaybackConfig(
     val preservePitch: Boolean = true,
     val crossfade: Boolean = false,
     val crossfadeSeconds: Int = 5,
+    val automix: Boolean = false,
+    val automixMode: AutomixMode = AutomixMode.Auto,
+    val automixTempo: Boolean = true,
     val gapless: Boolean = true,
     val replayGain: ReplayGainMode = ReplayGainMode.Track,
     val preamp: Float = 3f,
@@ -53,6 +57,9 @@ class PlaybackSettings private constructor(context: Context) {
         preservePitch = prefs.getBoolean("preservePitch", true),
         crossfade = prefs.getBoolean("crossfade", false),
         crossfadeSeconds = prefs.getInt("crossfadeSeconds", 5),
+        automix = prefs.getBoolean("automix", false),
+        automixMode = AutomixMode.entries.firstOrNull { it.key == prefs.getString("automixStyle", null) } ?: AutomixMode.Auto,
+        automixTempo = prefs.getBoolean("automixTempoMatch", true),
         gapless = prefs.getBoolean("gapless", true),
         replayGain = ReplayGainMode.entries.firstOrNull { it.key == prefs.getString("replayGain", null) } ?: ReplayGainMode.Track,
         preamp = prefs.getFloat("preamp", 3f),
@@ -66,6 +73,9 @@ class PlaybackSettings private constructor(context: Context) {
             .putBoolean("preservePitch", c.preservePitch)
             .putBoolean("crossfade", c.crossfade)
             .putInt("crossfadeSeconds", c.crossfadeSeconds)
+            .putBoolean("automix", c.automix)
+            .putString("automixStyle", c.automixMode.key)
+            .putBoolean("automixTempoMatch", c.automixTempo)
             .putBoolean("gapless", c.gapless)
             .putString("replayGain", c.replayGain.key)
             .putFloat("preamp", c.preamp)
@@ -129,6 +139,8 @@ class PlaybackAudio(
     private val player: ExoPlayer,
     private val sources: MediaSource.Factory,
     private val scope: CoroutineScope,
+    mixSink: MixSink,
+    hidden: (Track) -> Boolean,
 ) {
     private val settings = PlaybackSettings.get(context)
     private var config = settings.state.value
@@ -143,12 +155,14 @@ class PlaybackAudio(
     private var fadeJob: Job? = null
     private var gapJob: Job? = null
     private val jobs = ArrayList<Job>()
+    private val automix = Automix(context, player, mixSink, sources, scope, { gainFor(it).coerceIn(0f, 1f) }, hidden)
 
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             if (!selfSeek) finishFade()
             selfSeek = false
             dropFader()
+            automix.onTransition(mediaItem)
             refreshGain()
         }
 
@@ -157,9 +171,20 @@ class PlaybackAudio(
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (automix.selfSeek) return
             if (reason == Player.DISCONTINUITY_REASON_SEEK && !selfSeek) {
                 finishFade()
                 dropFader()
+            }
+            if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_REMOVE) {
+                automix.interrupt()
+                applyVolume()
+            }
+        }
+
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(Player.EVENT_PLAY_WHEN_READY_CHANGED, Player.EVENT_PLAYBACK_SUPPRESSION_REASON_CHANGED)) {
+                automix.setPlaying(player.playWhenReady && player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE)
             }
         }
 
@@ -190,7 +215,7 @@ class PlaybackAudio(
         jobs += scope.launch {
             while (isActive) {
                 tick()
-                delay(if (faderUid != null) 20 else 250)
+                delay(if (faderUid != null) 20 else if (automix.busy) 40 else 250)
             }
         }
     }
@@ -205,6 +230,7 @@ class PlaybackAudio(
             finishFade()
             dropFader()
         }
+        automix.configure(c)
         refreshGain()
     }
 
@@ -234,19 +260,24 @@ class PlaybackAudio(
     }
 
     private fun refreshGain() {
-        val id = player.currentMediaItem?.mediaId
-        gain = if (id == null || config.replayGain == ReplayGainMode.Off) 1f else runCatching {
-            replayGainScale(replayGainInfo(id), config.replayGain.key, config.preamp.toDouble()).toFloat()
-        }.getOrDefault(1f)
+        gain = player.currentMediaItem?.let(::gainFor) ?: 1f
         applyVolume()
     }
 
+    private fun gainFor(item: MediaItem): Float = if (config.replayGain == ReplayGainMode.Off) 1f else runCatching {
+        replayGainScale(replayGainInfo(item.mediaId), config.replayGain.key, config.preamp.toDouble()).toFloat()
+    }.getOrDefault(1f)
+
     private fun applyVolume() {
-        player.volume = (gain * sleepFade * fadeIn).coerceIn(0f, 1f)
+        player.volume = ((automix.level ?: gain) * sleepFade * fadeIn).coerceIn(0f, 1f)
     }
 
     private fun tick() {
+        val level = automix.level
+        automix.tick(fading, SleepTimer.state.value.atTrackEnd)
+        if (automix.level != level) applyVolume()
         if (fading) return
+        if (automix.holding) return dropFader()
         val c = config
         val item = player.currentMediaItem
         val dur = player.duration
@@ -332,6 +363,7 @@ class PlaybackAudio(
         fadeJob?.cancel()
         releaseFader()
         player.removeListener(listener)
+        automix.release()
     }
 
     private companion object {

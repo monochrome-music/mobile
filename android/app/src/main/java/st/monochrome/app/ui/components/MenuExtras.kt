@@ -70,13 +70,19 @@ import st.monochrome.app.data.Album
 import st.monochrome.app.data.AlbumPage
 import st.monochrome.app.data.Artist
 import st.monochrome.app.data.ArtistRef
+import st.monochrome.app.data.CoverArt
+import st.monochrome.app.data.CoverTarget
 import st.monochrome.app.data.Menu
+import st.monochrome.app.data.PodcastShow
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.artistLine
+import st.monochrome.app.data.cover
 import st.monochrome.app.data.label
 import st.monochrome.app.data.labelRes
+import st.monochrome.app.ui.CoverRows
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.theme.Mono
+import st.monochrome.core.CoverKind
 import st.monochrome.core.PinnedItem
 
 @Composable
@@ -167,7 +173,7 @@ fun TrackInfoSheet(track: Track, onDismiss: () -> Unit) {
     }
     val album = page?.album
     val full = page?.tracks?.firstOrNull { it.id == track.id } ?: track
-    val quality = mono.container.resolver.info(track.id)?.label ?: stringResource(mono.library.quality.labelRes)
+    val quality = mono.container.resolver.info(track.id)?.label ?: stringResource(mono.container.streaming.now.labelRes)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -229,14 +235,46 @@ sealed interface EntityTarget {
 @Composable
 fun BoxScope.EntityMenuButton(target: EntityTarget) {
     var open by remember { mutableStateOf(false) }
+    MoreButton { open = true }
+    if (open) EntityMenuSheet(target) { open = false }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BoxScope.PodcastMenuButton(show: PodcastShow) {
+    var open by remember { mutableStateOf(false) }
+    MoreButton { open = true }
+    if (open) ModalBottomSheet(
+        onDismissRequest = { open = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Mono.Raised,
+        dragHandle = null,
+    ) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
+            Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Artwork(CoverArt.of(show.image, album = show.id), Modifier.size(52.dp), radius = 4.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(show.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.podcast_kind), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            HorizontalDivider(color = Mono.Divider)
+            Spacer(Modifier.height(6.dp))
+            CoverRows(CoverTarget(CoverKind.ALBUM, show.id, show.image)) { open = false }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.MoreButton(onClick: () -> Unit) {
     Box(Modifier.align(Alignment.TopEnd).zIndex(1f).statusBarsPadding().height(56.dp).padding(end = 4.dp), contentAlignment = Alignment.Center) {
-        IconButton(onClick = { open = true }) {
+        IconButton(onClick = onClick) {
             Box(Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.menu_more_options), tint = Color.White)
             }
         }
     }
-    if (open) EntityMenuSheet(target) { open = false }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -265,7 +303,7 @@ fun EntityMenuSheet(target: EntityTarget, onDismiss: () -> Unit) {
     ) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Artwork(target.cover, Modifier.size(52.dp), radius = 4.dp, circle = target.kind == "artist")
+                Artwork((target as? EntityTarget.OfAlbum)?.album?.cover ?: target.cover, Modifier.size(52.dp), radius = 4.dp, circle = target.kind == "artist")
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(target.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -287,6 +325,7 @@ fun EntityMenuSheet(target: EntityTarget, onDismiss: () -> Unit) {
                     mono.toast(mono.str(if (on) R.string.menu_pinned_to_library else R.string.menu_unpinned_from_library))
                 }
             }
+            if (target is EntityTarget.OfAlbum) CoverRows(CoverTarget(CoverKind.ALBUM, target.id, target.cover), onDismiss)
             MenuRow(
                 Icons.Rounded.Block,
                 stringResource(
@@ -346,7 +385,7 @@ private fun PinChip(pin: PinnedItem) {
             .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Artwork(pin.cover, Modifier.size(36.dp), radius = 4.dp, circle = pin.kind == "artist")
+        Artwork(CoverArt.of(pin.cover, album = pin.id.takeIf { pin.kind == "album" }), Modifier.size(36.dp), radius = 4.dp, circle = pin.kind == "artist")
         Spacer(Modifier.width(10.dp))
         Text(pin.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

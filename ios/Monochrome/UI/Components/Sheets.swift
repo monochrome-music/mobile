@@ -176,7 +176,7 @@ struct TrackMenuSheet: View {
         let liked = library.isLiked(track.id)
         let download = downloads.entry(track.id)
         VStack(spacing: 0) {
-            SheetHeader(artwork: AnyView(Artwork(url: track.artwork, radius: 4, pixels: 160).frame(width: 52, height: 52)), title: track.title, subtitle: track.artistLine)
+            SheetHeader(artwork: AnyView(Artwork(url: track.cover, radius: 4, pixels: 160).frame(width: 52, height: 52)), title: track.title, subtitle: track.artistLine)
                 .padding(.top, 8)
             Divider().overlay(Mono.line)
             Color.clear.frame(height: 6)
@@ -245,6 +245,8 @@ struct TrackMenuSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(RowPressStyle())
+            SourceAction(track: track)
+            CoverActions(target: CoverTarget(kind: .track, id: track.id, original: track.artwork))
             TrackMenuExtras(track: track)
             Color.clear.frame(height: 8)
         }

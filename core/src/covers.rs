@@ -30,7 +30,7 @@ fn name_of(url: &str) -> String {
     format!("{:016x}{:016x}", fnv(0xcbf2_9ce4_8422_2325), fnv(0x9e37_79b9_7f4a_7c15))
 }
 
-fn is_image(b: &[u8]) -> bool {
+pub(crate) fn is_image(b: &[u8]) -> bool {
     b.starts_with(&[0xff, 0xd8, 0xff]) || b.starts_with(b"\x89PNG") || b.starts_with(b"GIF8") || (b.len() > 12 && &b[..4] == b"RIFF" && &b[8..12] == b"WEBP") || (b.len() > 12 && &b[4..8] == b"ftyp")
 }
 

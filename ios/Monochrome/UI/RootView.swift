@@ -25,7 +25,7 @@ struct RootView: View {
         }
         .exportHost()
         .onChange(of: shown) { _, active in if !active { router.playerExpanded = false } }
-        .task(id: (devices.remoteTrack ?? player.currentTrack)?.artwork) { await model.updateAccent(for: (devices.remoteTrack ?? player.currentTrack)?.artwork) }
+        .task(id: (devices.remoteTrack ?? player.currentTrack)?.cover) { await model.updateAccent(for: (devices.remoteTrack ?? player.currentTrack)?.cover) }
 
     }
 
@@ -78,6 +78,8 @@ struct RootView: View {
                         .zIndex(2)
                 }
 
+                if shown { PlayerToast().zIndex(3) }
+
                 ChallengeHost()
                     .padding(.bottom, router.playerExpanded && shown ? 140 : 64 + (shown ? 76 : 24) + 8)
                     .zIndex(3)
@@ -116,12 +118,32 @@ private struct GlassRoot: View {
                     .zIndex(2)
             }
 
+            if shown { PlayerToast().zIndex(3) }
+
             ChallengeHost()
                 .padding(.bottom, router.playerExpanded && shown ? 140 : (shown ? 120 : 64))
                 .zIndex(3)
         }
         .background(Mono.black)
         .animation(.spring(ratio: 0.86, stiffness: 340), value: shown)
+    }
+}
+
+private struct PlayerToast: View {
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        ZStack {
+            if router.playerExpanded, let toast = router.toast {
+                Toast(text: toast)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 60)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .allowsHitTesting(false)
+        .animation(.spring(ratio: 0.86, stiffness: 340), value: router.toast)
     }
 }
 

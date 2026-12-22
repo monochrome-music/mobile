@@ -187,6 +187,8 @@
     <string name="settings_group_account">アカウント</string>
     <string name="settings_group_display">表示</string>
     <string name="settings_group_streaming_quality">ストリーミング音質</string>
+    <string name="settings_group_mobile_quality">モバイルデータ時の音質</string>
+    <string name="settings_mobile_quality_same">Wi-Fiと同じ</string>
     <string name="settings_group_playback">再生</string>
     <string name="settings_group_downloads">ダウンロード</string>
     <string name="settings_group_storage">ストレージ</string>
@@ -270,6 +272,15 @@
     <string name="playback_settings_crossfade_detail">曲の終わりと次の曲の始まりを重ねます</string>
     <string name="playback_settings_crossfade_duration_title">クロスフェードの長さ</string>
     <string name="playback_settings_crossfade_duration_detail">曲を重ねる時間</string>
+    <string name="playback_settings_automix_title">AutoMix</string>
+    <string name="playback_settings_automix_detail">ビートを合わせたDJ風のつなぎで曲をミックスします。ミックスできない場合はクロスフェードします</string>
+    <string name="playback_settings_automix_style_title">AutoMixのスタイル</string>
+    <string name="playback_settings_automix_style_detail">つなぎの長さと大胆さ</string>
+    <string name="playback_settings_automix_style_auto">バランス</string>
+    <string name="playback_settings_automix_style_smooth">長めのミックス</string>
+    <string name="playback_settings_automix_style_quick">短めのミックス</string>
+    <string name="playback_settings_automix_tempo_title">AutoMixのテンポ合わせ</string>
+    <string name="playback_settings_automix_tempo_detail" formatted="false">ビートを合わせるためテンポを最大8%調整します。オフの場合は最大2%です</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d秒</item>
     </plurals>

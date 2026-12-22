@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.search
 
+import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.headingCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -404,7 +405,7 @@ private fun Results(
                 TrackRow(t, onClick = { commit(); mono.player.play(r.tracks, i, from = source) })
             }
             Filter.Albums -> items(r.albums, key = { it.id }) { a ->
-                ListRow(a.artwork, a.title, listOfNotNull(stringResource(a.typeLabelRes), a.artistLine, a.year).joinToString(" · "), explicit = a.explicit) {
+                ListRow(a.cover, a.title, listOfNotNull(stringResource(a.typeLabelRes), a.artistLine, a.year).joinToString(" · "), explicit = a.explicit) {
                     commit(); mono.open(a)
                 }
             }
@@ -467,8 +468,8 @@ private fun TopResultCard(top: TopResult, commit: () -> Unit) {
     val source = stringResource(R.string.search_play_source)
     val (art, title, sub, circle) = when (top) {
         is TopResult.OfArtist -> Quad(top.artist.avatar, top.artist.name, stringResource(R.string.home_kind_artist), true)
-        is TopResult.OfAlbum -> Quad(top.album.artwork, top.album.title, stringResource(R.string.search_top_album_subtitle, stringResource(top.album.typeLabelRes), top.album.artistLine), false)
-        is TopResult.OfTrack -> Quad(top.track.artwork, top.track.title, stringResource(R.string.profile_editor_song_by, top.track.artistLine), false)
+        is TopResult.OfAlbum -> Quad(top.album.cover, top.album.title, stringResource(R.string.search_top_album_subtitle, stringResource(top.album.typeLabelRes), top.album.artistLine), false)
+        is TopResult.OfTrack -> Quad(top.track.cover, top.track.title, stringResource(R.string.profile_editor_song_by, top.track.artistLine), false)
     }
     val onClick = {
         commit()
