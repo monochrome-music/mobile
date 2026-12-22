@@ -515,6 +515,10 @@ impl Streams {
         self.cache.lock().unwrap().retain(|k, _| !k.starts_with(&prefix));
     }
 
+    pub fn forget_quality(&self, track_id: &str, quality: &str) {
+        self.cache.lock().unwrap().remove(&format!("{track_id}|{quality}"));
+    }
+
     async fn probe_inner(&self, info: &StreamInfo) -> Option<StreamProbe> {
         if let Some(p) = self.probes.lock().unwrap().get(&info.url) {
             return Some(p.clone());

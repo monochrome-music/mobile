@@ -49,6 +49,8 @@ struct LyricsPanel: View {
     @State private var loaded: (id: String, lyrics: Lyrics)?
     @State private var offset: Int64 = 0
     @State private var shared: SharedLyrics?
+    @State private var options = false
+    @State private var pendingShare: LyricsFile?
     @AppStorage("lyrics-romanize") private var romanize = false
     @AppStorage("lyrics-translate") private var translate = false
     @AppStorage("lyricsRomajiMode") private var romaji = false
@@ -111,6 +113,21 @@ struct LyricsPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $options, onDismiss: closedOptions) {
+            LyricsOptionsSheet(
+                synced: lyrics?.synced?.isEmpty == false,
+                japanese: hasJapanese,
+                offset: offset,
+                romaji: $romaji,
+                setOffset: setOffset,
+                share: { kind in
+                    pendingShare = kind
+                    options = false
+                }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
         .task(id: track.id) {
             let id = track.id
             offset = model.data.lyricsOffset(trackId: id)
@@ -134,24 +151,7 @@ struct LyricsPanel: View {
             Spacer()
             LyricsChip(title: "Romanization", on: romanize) { romanize.toggle() }
             LyricsChip(title: "Translate to English", on: translate) { translate.toggle() }
-            Menu {
-                if lyrics.synced?.isEmpty == false {
-                    Section("Sync offset \(String(format: "%+.1fs", Double(offset) / 1000))") {
-                        Button("Lyrics earlier (−0.5s)", systemImage: "minus") { setOffset(offset - 500) }
-                        Button("Lyrics later (+0.5s)", systemImage: "plus") { setOffset(offset + 500) }
-                        Button("Reset offset", systemImage: "arrow.counterclockwise") { setOffset(0) }
-                            .disabled(offset == 0)
-                    }
-                }
-                if hasJapanese {
-                    Toggle("Romaji lyrics", systemImage: "character.ja", isOn: $romaji)
-                }
-                Section("Download") {
-                    Button("Share LRC", systemImage: "square.and.arrow.up") { share(lrc: true) }
-                        .disabled(lyrics.synced?.isEmpty != false)
-                    Button("Share text", systemImage: "doc.plaintext") { share(lrc: false) }
-                }
-            } label: {
+            Button { options = true } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white.opacity(0.85))
@@ -159,6 +159,7 @@ struct LyricsPanel: View {
                     .background(.white.opacity(0.12), in: Circle())
                     .contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Lyrics options")
         }
         .padding(.horizontal, 20)
@@ -205,13 +206,31 @@ struct LyricsPanel: View {
         s.unicodeScalars.allSatisfy { $0.value <= 0x024F }
     }
 
+    private func closedOptions() {
+        let kind = pendingShare
+        pendingShare = nil
+        guard LyricsCache.store[track.id] == nil, lyrics != nil else {
+            if let kind { share(kind) }
+            return
+        }
+        let id = track.id
+        Task {
+            let l = await model.data.lyrics(for: track)
+            guard id == track.id else { return }
+            if l.synced != nil || l.plain != nil || l.instrumental { LyricsCache.store[id] = l }
+            loaded = (id, l)
+            if let kind { share(kind) }
+            await augment()
+        }
+    }
+
     private func setOffset(_ ms: Int64) {
         offset = ms
         model.data.setLyricsOffset(ms, trackId: track.id)
     }
 
-    private func share(lrc: Bool) {
-        guard let file = model.data.exportLyrics(for: track, lrc: lrc) else { return }
+    private func share(_ kind: LyricsFile) {
+        guard let file = model.data.exportLyrics(for: track, as: kind) else { return }
         let url = FileManager.default.temporaryDirectory.appending(path: file.filename)
         guard (try? file.content.write(to: url, atomically: true, encoding: .utf8)) != nil else { return }
         shared = SharedLyrics(url: url)
@@ -274,6 +293,7 @@ private struct SyncedLyrics: View {
     @Environment(PlayerEngine.self) private var player
     @State private var entries: [Entry] = []
     @State private var active = -1
+    @State private var linger = -1
     @State private var lastDrag: Date = .distantPast
     @State private var dragging = false
     @State private var settled = false
@@ -289,7 +309,7 @@ private struct SyncedLyrics: View {
                         let distance = active < 0 ? i + 1 : abs(i - active)
                         switch entry {
                         case let .line(_, line, start, _):
-                            LineItem(line: line, isActive: i == active, distance: userScrolling ? 0 : distance, wordSynced: wordSynced, offset: offset, romanize: romanize, translate: translate) {
+                            LineItem(line: line, isActive: i == active, bgLive: i == linger, distance: userScrolling ? 0 : distance, wordSynced: wordSynced, offset: offset, romanize: romanize, translate: translate) {
                                 lastDrag = .distantPast
                                 player.seek(to: Double(max(start + offset, 0)))
                             }
@@ -314,9 +334,12 @@ private struct SyncedLyrics: View {
             .modifier(ScrollDragTracker(dragging: $dragging, lastDrag: $lastDrag))
             .background {
                 TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !player.isPlaying)) { _ in
-                    Color.clear.onChange(of: activeIndex(player.positionMs()), initial: true) { _, a in
-                        withAnimation(.spring(ratio: 0.85, stiffness: 200)) { active = a }
-                    }
+                    let pos = player.positionMs()
+                    Color.clear
+                        .onChange(of: activeIndex(pos), initial: true) { _, a in
+                            withAnimation(.spring(ratio: 0.85, stiffness: 200)) { active = a }
+                        }
+                        .onChange(of: lingerIndex(pos), initial: true) { _, l in linger = l }
                 }
             }
             .onChange(of: active) { _, a in scroll(proxy, to: a) }
@@ -343,6 +366,15 @@ private struct SyncedLyrics: View {
                 proxy.scrollTo(id, anchor: UnitPoint(x: 0, y: 0.24))
             }
         }
+    }
+
+    private func lingerIndex(_ pos: Double) -> Int {
+        let p = Int64(pos) - offset + 120
+        guard active > 0, active < entries.count else { return -1 }
+        for i in stride(from: active - 1, through: max(0, active - 3), by: -1) {
+            if case let .line(_, line, start, _) = entries[i], start <= p, let end = line.background.map(\.endMs).max(), end > p { return i }
+        }
+        return -1
     }
 
     private func activeIndex(_ pos: Double) -> Int {
@@ -387,6 +419,7 @@ private struct ScrollDragTracker: ViewModifier {
 private struct LineItem: View {
     let line: LyricLine
     let isActive: Bool
+    var bgLive = false
     let distance: Int
     let wordSynced: Bool
     let offset: Int64
@@ -397,7 +430,7 @@ private struct LineItem: View {
 
     var body: some View {
         let fade = isActive || distance == 0 ? 1 : 0.75 - Double(min(distance, 4)) * 0.1
-        TimelineView(.animation(paused: !(isActive && player.isPlaying))) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !((isActive || bgLive) && player.isPlaying))) { _ in
             let pos = player.positionMs() - Double(offset)
             VStack(alignment: line.alignEnd ? .trailing : .leading, spacing: 6) {
                 if !line.words.isEmpty {
@@ -412,7 +445,7 @@ private struct LineItem: View {
                         .multilineTextAlignment(line.alignEnd ? .trailing : .leading)
                 }
                 if !line.background.isEmpty {
-                    WordFlow(words: line.background, size: 20, weight: .semibold, tracking: 0, lineHeight: 26, alignEnd: line.alignEnd, lit: isActive, pos: pos, litScale: 0.85)
+                    WordFlow(words: line.background, size: 20, weight: .semibold, tracking: 0, lineHeight: 26, alignEnd: line.alignEnd, lit: isActive || bgLive, pos: pos, litScale: 0.85)
                 }
                 Sublines(line: line, romanize: romanize, translate: translate, alignEnd: line.alignEnd)
             }
@@ -580,5 +613,105 @@ private struct GapDots: View {
             }
             .transition(.opacity.animation(.easeInOut(duration: 0.3)).combined(with: .scale(scale: 0.5, anchor: .leading)))
         }
+    }
+}
+
+private struct LyricsOptionsSheet: View {
+    let synced: Bool
+    let japanese: Bool
+    let offset: Int64
+    @Binding var romaji: Bool
+    let setOffset: (Int64) -> Void
+    let share: (LyricsFile) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if synced {
+                        title("Sync offset")
+                        HStack(spacing: 10) {
+                            pill("minus") { setOffset(offset - 500) }
+                            Text(String(format: "%+.1fs", Double(offset) / 1000))
+                                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Mono.text)
+                                .frame(minWidth: 70)
+                            pill("plus") { setOffset(offset + 500) }
+                            Spacer()
+                            Button("Reset") { setOffset(0) }
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Mono.text)
+                                .disabled(offset == 0)
+                                .opacity(offset == 0 ? 0.4 : 1)
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 8)
+                    }
+                    if japanese {
+                        HStack {
+                            Text("Romaji lyrics").mono(.titleMedium).foregroundStyle(Mono.text)
+                            Spacer()
+                            Toggle("", isOn: $romaji).labelsHidden().toggleStyle(MonoToggleStyle())
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                    }
+                    title("Download")
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 10) {
+                            if synced {
+                                action("Share TTML", "text.word.spacing") { share(.ttml) }
+                                action("Share LRC", "square.and.arrow.up") { share(.lrc) }
+                            }
+                            action("Share text", "doc.plaintext") { share(.plain) }
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    .scrollIndicators(.hidden)
+                    title("Providers")
+                    LyricsProvidersList()
+                }
+                .padding(.bottom, 20)
+            }
+            .background(Mono.raised)
+            .navigationTitle("Lyrics options")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private func title(_ t: LocalizedStringKey) -> some View {
+        Text(t)
+            .textCase(.uppercase)
+            .mono(.labelSmall)
+            .tracking(0.8)
+            .foregroundStyle(Mono.muted)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 8)
+    }
+
+    private func pill(_ icon: String, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Mono.text)
+                .frame(width: 40, height: 34)
+                .background(Mono.elevated, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func action(_ t: LocalizedStringKey, _ icon: String, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
+            Label(t, systemImage: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Mono.text)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(Mono.elevated, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }

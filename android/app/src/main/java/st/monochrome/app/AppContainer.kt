@@ -58,6 +58,7 @@ class AppContainer(private val context: Context) {
     val core = createCore(context, USER_AGENT, bridge)
 
     val apiRoot: StateFlow<String> = bridge.apiRoot
+    private val saved = core.downloads()
     val catalog = CatalogApi(core.catalog())
     val podcasts = PodcastsApi(core.podcasts())
     val session = PlaybackSession(core.session(), bridge.challenge)
@@ -72,6 +73,9 @@ class AppContainer(private val context: Context) {
     val sync = CloudSync(core.sync(), bridge.sync)
     val home = HomeFeed(core.home(), bridge)
     val downloads = Downloads(context, core.downloads(), bridge.downloads.flow, bridge.progress)
+
+    fun offlineArtwork(url: String): File? = saved.artworkPath(url)?.let(::File)
+
     val menu = Menu(core)
     val pages = Pages(core)
     val homePrefs = HomePrefs(context)

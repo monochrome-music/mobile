@@ -164,7 +164,7 @@ private struct PlaylistImportSheet: View {
         Text("Unfortunately, some songs weren't able to be added. This could be an issue with our import system - try searching for the song and adding it. It could also be due to Monochrome not having the song :(")
             .mono(.bodyMedium).foregroundStyle(Mono.muted)
         Text("Missing Tracks:").mono(.titleMedium).foregroundStyle(Mono.text).padding(.top, 4)
-        VStack(alignment: .leading, spacing: 6) {
+        LazyVStack(alignment: .leading, spacing: 6) {
             ForEach(Array(r.entries.enumerated()), id: \.offset) { _, e in
                 Text(e.artist.isEmpty ? e.title : "\(e.artist) - \(e.title)").mono(.bodyMedium).foregroundStyle(Mono.text)
             }
@@ -284,7 +284,9 @@ private struct PlaylistImportSheet: View {
                     }
                 }
                 guard !Task.isCancelled else { return }
-                let created = library.createPlaylist(name: trimmed, tracks: r.tracks, description: description, cover: parsed.cover, isPublic: isPublic)
+                let lists = r.playlists.map { ImportedList(name: $0.name.isEmpty ? trimmed : $0.name, tracks: $0.tracks) }
+                let created = library.createPlaylists(lists, description: description, isPublic: isPublic).first
+                    ?? library.createPlaylist(name: trimmed, tracks: r.tracks, description: description, cover: parsed.cover, isPublic: isPublic)
                 task = nil
                 if r.missing.isEmpty {
                     router.showToast(String(localized: "Imported \(r.tracks.count) songs"))

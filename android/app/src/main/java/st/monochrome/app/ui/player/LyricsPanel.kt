@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -95,8 +96,11 @@ import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.MessageState
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.core.LyricsExport
+import st.monochrome.core.LyricsFormat
 import st.monochrome.app.R
 import kotlin.math.abs
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 
 private val Dim = Color.White.copy(alpha = 0.34f)
 private const val GAP_MS = 5500L
@@ -120,7 +124,8 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
     var offset by remember(track.id) { mutableLongStateOf(mono.container.lyrics.offset(track.id)) }
     var lyrics by remember(track.id) { mutableStateOf(mono.container.lyrics.peek(track)) }
     var pending by remember { mutableStateOf<LyricsExport?>(null) }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+    val scope = rememberCoroutineScope()
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val file = pending
         pending = null
         if (uri != null && file != null) runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(file.content.toByteArray()) } }
@@ -140,8 +145,8 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
         offset = ms
         mono.container.lyrics.setOffset(track.id, ms)
     }
-    fun export(lrc: Boolean, file: Boolean) {
-        val e = mono.container.lyrics.export(track, lrc) ?: return
+    fun export(format: LyricsFormat, file: Boolean) {
+        val e = mono.container.lyrics.export(track, format) ?: return
         if (file) {
             pending = e
             save.launch(e.filename)
@@ -198,6 +203,11 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                         Chip(stringResource(R.string.lyrics_translate_english), translate) { translate = !translate; setPref("lyrics-translate", translate) }
                         Box {
                             var menu by remember { mutableStateOf(false) }
+                            var providersOpen by remember { mutableStateOf(false) }
+                            if (providersOpen) LyricsProvidersSheet {
+                                providersOpen = false
+                                scope.launch { lyrics = mono.container.lyrics.get(track) }
+                            }
                             Box(
                                 Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable { menu = true },
                                 contentAlignment = Alignment.Center,
@@ -225,11 +235,15 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                     HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
                                 }
                                 if (synced != null) {
-                                    MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_lrc)) { menu = false; export(lrc = true, file = false) }
-                                    MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_lrc)) { menu = false; export(lrc = true, file = true) }
+                                    MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_ttml)) { menu = false; export(LyricsFormat.TTML, file = false) }
+                                    MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_ttml)) { menu = false; export(LyricsFormat.TTML, file = true) }
+                                    MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_lrc)) { menu = false; export(LyricsFormat.LRC, file = false) }
+                                    MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_lrc)) { menu = false; export(LyricsFormat.LRC, file = true) }
                                 }
-                                MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_text)) { menu = false; export(lrc = false, file = false) }
-                                MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_text)) { menu = false; export(lrc = false, file = true) }
+                                MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_text)) { menu = false; export(LyricsFormat.PLAIN, file = false) }
+                                MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_text)) { menu = false; export(LyricsFormat.PLAIN, file = true) }
+                                HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                                MenuRow(Icons.Rounded.Tune, stringResource(R.string.lyrics_providers)) { menu = false; providersOpen = true }
                             }
                         }
                     }
@@ -332,6 +346,20 @@ private fun SyncedLyrics(key: String, lines: List<LyricLine>, source: String, of
             a
         }
     }
+    val linger by remember(entries) {
+        derivedStateOf {
+            val p = smooth.longValue + 120
+            val a = active
+            var l = -1
+            if (a in 1 until entries.size) {
+                for (i in (a - 1) downTo maxOf(0, a - 3)) {
+                    val e = entries[i]
+                    if (e is Entry.Line && e.start <= p && (e.line.background.maxOfOrNull { it.endMs } ?: 0L) > p) { l = i; break }
+                }
+            }
+            l
+        }
+    }
     val listState = rememberLazyListState()
     val dragged by listState.interactionSource.collectIsDraggedAsState()
     var lastDrag by remember { mutableLongStateOf(0L) }
@@ -370,6 +398,7 @@ private fun SyncedLyrics(key: String, lines: List<LyricLine>, source: String, of
                 is Entry.Line -> LineItem(
                     entry,
                     isActive = i == active,
+                    bgLive = i == linger,
                     distance = if (userScrolling) 0 else distance,
                     wordSynced = wordSynced,
                     smooth = smooth,
@@ -397,6 +426,7 @@ private val BgStyle = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight
 private fun LineItem(
     entry: Entry.Line,
     isActive: Boolean,
+    bgLive: Boolean,
     distance: Int,
     wordSynced: Boolean,
     smooth: MutableLongState,
@@ -408,6 +438,8 @@ private fun LineItem(
     val scale = animateFloatAsState(if (isActive) 1f else 0.95f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow), label = "s")
     val fade = animateFloatAsState(if (isActive || distance == 0) 1f else (0.75f - distance.coerceAtMost(4) * 0.1f), tween(450), label = "f")
     val lit = animateFloatAsState(if (isActive) 1f else 0f, tween(if (isActive) 120 else 600), label = "l")
+    val bgLit = animateFloatAsState(if (isActive || bgLive) 1f else 0f, tween(if (isActive || bgLive) 120 else 600), label = "b")
+    val showBg = isActive || bgLive || bgLit.value > 0f
     val align = if (line.alignEnd) Alignment.End else Alignment.Start
     val showLit = isActive || lit.value > 0f
     Column(
@@ -431,7 +463,7 @@ private fun LineItem(
             Text(line.text, style = LineStyle, color = color)
         }
         if (line.background.isNotEmpty()) {
-            Box(Modifier.padding(top = 6.dp)) { Words(line.background, BgStyle, line.alignEnd, showLit, { lit.value * 0.85f }, smooth) }
+            Box(Modifier.padding(top = 6.dp)) { Words(line.background, BgStyle, line.alignEnd, showBg, { bgLit.value * 0.85f }, smooth) }
         }
         Sublines(line, romanize, translate, line.alignEnd)
     }

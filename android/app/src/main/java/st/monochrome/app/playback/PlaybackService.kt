@@ -8,12 +8,14 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import kotlinx.coroutines.CoroutineScope
@@ -156,7 +158,8 @@ class PlaybackService : MediaLibraryService() {
                 topUp()
             }
         }
-        session = MediaLibrarySession.Builder(this, player, AutoLibrary(this, packageName, container, scope)).setSessionActivity(intent).build()
+        session = MediaLibrarySession.Builder(this, player, AutoLibrary(this, packageName, container, scope)).setSessionActivity(intent)
+            .setBitmapLoader(CacheBitmapLoader(OfflineArtwork(DataSourceBitmapLoader(this), container::offlineArtwork))).build()
         sync = ConnectSync(player, container, scope).also { it.attach() }
     }
 

@@ -153,6 +153,13 @@ enum HomeCommand: Sendable {
     case ensureExplore(String, force: Bool)
 }
 
+struct ImportedList: Sendable {
+    let name: String
+    let tracks: [Track]
+}
+
+enum LyricsFile: Sendable { case ttml, lrc, plain }
+
 protocol MonoData: AnyObject, Sendable {
     func connect(_ sink: @escaping @MainActor @Sendable (CoreEvent) -> Void)
 
@@ -160,6 +167,7 @@ protocol MonoData: AnyObject, Sendable {
     func playlists() -> (PlaylistsContent, UInt64)
     func perform(_ command: LibraryCommand)
     func createPlaylist(name: String, tracks: [Track], description: String, cover: String?, isPublic: Bool) -> UserPlaylist
+    func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist]
     func createFolder(name: String, cover: String?) -> UserFolder
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int
 
@@ -171,7 +179,9 @@ protocol MonoData: AnyObject, Sendable {
     func romanizedLyrics(for track: Track) async -> Lyrics
     func lyricsOffset(trackId: String) -> Int64
     func setLyricsOffset(_ ms: Int64, trackId: String)
-    func exportLyrics(for track: Track, lrc: Bool) -> (filename: String, content: String)?
+    func exportLyrics(for track: Track, as file: LyricsFile) -> (filename: String, content: String)?
+    func lyricsProviders() -> [LyricsSourcePref]
+    func setLyricsProviders(_ providers: [LyricsSourcePref])
     func similar(to seeds: [Track], excluding: Set<String>, limit: Int) async -> [Track]
     func radioBatch(seeds: [Track], queue: [String], limit: Int) async -> [Track]
     func radioSeeds(kind: ItemKind, id: String) async throws -> [Track]

@@ -8,6 +8,7 @@ mod catalog;
 mod community_themes;
 mod connect;
 mod data;
+mod covers;
 mod downloads;
 mod dsp;
 mod error;

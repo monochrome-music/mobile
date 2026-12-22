@@ -188,6 +188,17 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                 Text(stringResource(R.string.settings_playback_more_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
             }
         }
+        var lyricsProviders by remember { mutableStateOf(false) }
+        if (lyricsProviders) st.monochrome.app.ui.player.LyricsProvidersSheet { lyricsProviders = false }
+        Row(
+            Modifier.fillMaxWidth().clickable { lyricsProviders = true }.padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.lyrics_providers), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.lyrics_providers_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            }
+        }
         Row(
             Modifier.fillMaxWidth().clickable { mono.navigate(HomeSettingsRoute) }.padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

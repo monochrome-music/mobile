@@ -30,10 +30,10 @@ struct PlaylistIO: @unchecked Sendable {
     static func missingFileName(_ name: String) -> String { missingTracksFileName(name: name) }
     static func fileName(_ name: String, ext: String) -> String { exportFileName(name: name, ext: ext) }
 
-    func importTracks(_ playlist: ParsedPlaylist, strictAlbum: Bool, progress: @escaping @Sendable (Int, Int, String, String) -> Void) async throws -> (tracks: [Track], missing: [ImportEntry]) {
+    func importTracks(_ playlist: ParsedPlaylist, strictAlbum: Bool, progress: @escaping @Sendable (Int, Int, String, String) -> Void) async throws -> (tracks: [Track], playlists: [ImportedList], missing: [ImportEntry]) {
         do {
             let r = try await core.importPlaylist(playlist: playlist, strictAlbum: strictAlbum, listener: ProgressBridge(progress))
-            return (r.tracks.map(Track.init), r.missing)
+            return (r.tracks.map(Track.init), r.playlists.map { ImportedList(name: $0.name, tracks: $0.tracks.map(Track.init)) }, r.missing)
         } catch let e as CoreError { throw MonoError(e) }
     }
 

@@ -1,9 +1,11 @@
 import ImageIO
+import os
 import SwiftUI
 import UIKit
 
 actor ImagePipeline {
     static let shared = ImagePipeline()
+    static let offlineCopy = OSAllocatedUnfairLock<@Sendable (String) -> String?>(initialState: { _ in nil })
 
     private let cache = NSCache<NSString, UIImage>()
     private var tasks: [String: Task<UIImage?, Never>] = [:]
@@ -36,6 +38,9 @@ actor ImagePipeline {
         if let hit = cache.object(forKey: key as NSString) { return hit }
         if let t = tasks[key] { return await t.value }
         let task = Task<UIImage?, Never> { [session] in
+            if let path = Self.offlineCopy.withLock({ $0 })(url), let data = try? Data(contentsOf: URL(filePath: path)), let img = Self.downsample(data, pixels: size) {
+                return img
+            }
             guard let u = URL(string: url), let data = await Self.load(u, session: session) else { return nil }
             return Self.downsample(data, pixels: size)
         }

@@ -1,9 +1,11 @@
+use crate::covers::Covers;
 use crate::error::{CoreError, Result};
 use crate::messages::CoreMessage;
 use crate::http::Ctx;
 use crate::library::Library;
 use crate::listener::CoreListener;
 use crate::models::{StreamQuality, Track};
+use crate::podcasts::is_episode_id;
 use crate::rt::{now_ms, spawn};
 use crate::session::Session;
 use crate::store::Store;
@@ -21,6 +23,8 @@ use tokio::task::AbortHandle;
 const MAX_ACTIVE: usize = 2;
 const ATTEMPTS: u32 = 4;
 const PROGRESS_INTERVAL_MS: i64 = 250;
+const COVER_TIMEOUT: Duration = Duration::from_secs(15);
+const LOSSLESS_RETRY: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 #[serde(rename_all = "lowercase")]
@@ -228,6 +232,7 @@ pub struct Downloads {
     library: Arc<Library>,
     listener: Arc<dyn CoreListener>,
     index: Arc<DownloadIndex>,
+    covers: Covers,
     slots: Arc<Semaphore>,
     tasks: Mutex<HashMap<String, (u64, AbortHandle)>>,
     progress: Mutex<HashMap<String, (i64, i64, i64)>>,
@@ -243,6 +248,7 @@ impl Downloads {
         index: Arc<DownloadIndex>,
         listener: Arc<dyn CoreListener>,
     ) -> Arc<Self> {
+        let covers = Covers::new(&index.dir);
         let d = Arc::new(Downloads {
             ctx,
             session,
@@ -250,6 +256,7 @@ impl Downloads {
             library: library.clone(),
             listener,
             index,
+            covers,
             slots: Arc::new(Semaphore::new(MAX_ACTIVE)),
             tasks: Mutex::default(),
             progress: Mutex::default(),
@@ -290,6 +297,7 @@ impl Downloads {
             for (_, id) in ids {
                 me.start(id);
             }
+            me.covers.backfill(&me.ctx, &me.index).await;
         });
         d
     }
@@ -363,6 +371,7 @@ impl Downloads {
                 match idx.items.iter_mut().find(|i| i.track.id == t.id) {
                     Some(i) if i.state == DownloadState::Failed => {
                         i.state = DownloadState::Queued;
+                        i.quality = quality;
                         i.error = None;
                         start.push(t.id.clone());
                     }
@@ -441,6 +450,9 @@ impl Downloads {
             }
             match self.fetch(&item).await {
                 Ok(done) => {
+                    if let Some(url) = item.track.artwork.as_deref().filter(|u| u.starts_with("http")) {
+                        let _ = tokio::time::timeout(COVER_TIMEOUT, self.covers.save(&self.ctx, url)).await;
+                    }
                     self.progress.lock().unwrap().remove(id);
                     self.update_item(id, |i| {
                         i.state = DownloadState::Completed;
@@ -483,11 +495,22 @@ impl Downloads {
         self.listener.on_download_progress(DownloadProgress { track_id: id.to_string(), bytes, total });
     }
 
+    async fn resolve(&self, id: &str, quality: StreamQuality) -> Result<StreamInfo> {
+        let info = self.streams.resolve_remote(id, quality.param()).await?;
+        if quality != StreamQuality::Lossless || info.lossless || is_episode_id(id) {
+            return Ok(info);
+        }
+        tokio::time::sleep(LOSSLESS_RETRY).await;
+        self.streams.forget_quality(id, quality.param());
+        Ok(self.streams.resolve_remote(id, quality.param()).await.unwrap_or(info))
+    }
+
     async fn fetch(&self, item: &DownloadItem) -> Result<Done> {
         let id = item.track.id.as_str();
-        let info = self.streams.resolve_remote(id, item.quality.param()).await?;
+        let info = self.resolve(id, item.quality).await?;
         let part = self.index.part(id);
         let mut have = tokio::fs::metadata(&part).await.map(|m| m.len() as i64).unwrap_or(0);
+        let expected = self.index.get(id).map(|i| i.total).unwrap_or(0);
         let mut req = self.ctx.http.get(&info.url);
         if have > 0 {
             req = req.header("Range", format!("bytes={have}-"));
@@ -506,11 +529,18 @@ impl Downloads {
             return Err(CoreError::api(code, CoreMessage::DownloadFailed { code }));
         }
         let append = code == 206 && have > 0;
+        if append && !continues(have, expected, res.content_length(), res.headers().get("content-range").and_then(|h| h.to_str().ok())) {
+            let _ = tokio::fs::remove_file(&part).await;
+            return Err(CoreError::msg(CoreMessage::DownloadRestarted));
+        }
         if !append {
             have = 0;
         }
         let total = res.content_length().map(|l| l as i64 + have).unwrap_or(0);
         let mut f = tokio::fs::OpenOptions::new().create(true).write(true).append(append).truncate(!append).open(&part).await.map_err(io)?;
+        if total != expected {
+            self.update_item(id, |i| i.total = total);
+        }
         self.report_progress(id, have, total, true);
         while let Some(chunk) = res.chunk().await? {
             f.write_all(&chunk).await.map_err(io)?;
@@ -545,6 +575,11 @@ impl Downloads {
     }
 }
 
+fn continues(have: i64, expected: i64, length: Option<u64>, range: Option<&str>) -> bool {
+    let full = range.and_then(|r| r.rsplit('/').next()).and_then(|t| t.trim().parse::<i64>().ok()).or_else(|| length.map(|l| l as i64 + have));
+    expected > 0 && full == Some(expected)
+}
+
 fn io(e: std::io::Error) -> CoreError {
     CoreError::Internal(e.to_string())
 }
@@ -565,6 +600,10 @@ impl Downloads {
 
     pub fn local_path(&self, track_id: String) -> Option<String> {
         self.index.local(&track_id).map(|(p, _)| p)
+    }
+
+    pub fn artwork_path(&self, url: String) -> Option<String> {
+        self.covers.path(&url)
     }
 
     pub fn is_downloaded(&self, track_id: String) -> bool {
@@ -634,6 +673,7 @@ impl Downloads {
         for i in gone {
             self.index.remove_files(&i);
         }
+        self.covers.prune(&self.index);
     }
 
     pub fn remove_all(&self) {
@@ -653,6 +693,7 @@ impl Downloads {
                 }
             }
         }
+        self.covers.prune(&self.index);
     }
 
     pub fn set_folder(&self, folder: Option<String>) {
@@ -750,6 +791,15 @@ mod tests {
         assert!(!is_manifest(b"fLaC"));
         let s = summarize([item("1", DownloadState::Completed), item("2", DownloadState::Queued), item("3", DownloadState::Failed)].iter());
         assert_eq!(s, DownloadSummary { total: 3, completed: 1, pending: 1, failed: 1 });
+    }
+
+    #[test]
+    fn resume_only_same_file() {
+        assert!(continues(10, 100, Some(90), Some("bytes 10-99/100")));
+        assert!(continues(10, 100, Some(90), None));
+        assert!(!continues(10, 100, Some(40), Some("bytes 10-49/50")));
+        assert!(!continues(10, 0, Some(90), Some("bytes 10-99/100")));
+        assert!(!continues(10, 100, None, Some("bytes 10-99/*")));
     }
 
     #[test]

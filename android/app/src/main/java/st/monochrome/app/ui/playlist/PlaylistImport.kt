@@ -79,6 +79,8 @@ fun ImportPlaylistButton() {
     if (open) PlaylistImportDialog { open = false }
 }
 
+private const val MISSING_SHOWN = 200
+
 private class MissingReport(val playlistId: String, val name: String, val entries: List<ImportEntry>)
 
 private val Formats = listOf(ImportFormat.CSV, ImportFormat.JSPF, ImportFormat.XSPF, ImportFormat.XML, ImportFormat.M3U)
@@ -193,7 +195,11 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                val created = mono.playlists.create(trimmed, r.tracks, description, p.cover, isPublic)
+                val lists = r.playlists.map { if (it.name.isEmpty()) it.copy(name = trimmed) else it }
+                val created = withContext(Dispatchers.IO) {
+                    mono.playlists.createMany(lists, description, isPublic).firstOrNull()
+                        ?: mono.playlists.create(trimmed, r.tracks, description, p.cover, isPublic)
+                }
                 job = null
                 if (r.missing.isEmpty()) {
                     mono.toast(mono.plural(R.plurals.playlist_import_done, r.tracks.size, r.tracks.size))
@@ -239,9 +245,10 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Mono.Elevated).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            r.entries.forEach { e ->
+                            r.entries.take(MISSING_SHOWN).forEach { e ->
                                 Text(if (e.artist.isEmpty()) e.title else "${e.artist} - ${e.title}", style = MaterialTheme.typography.bodyMedium, color = Mono.Text)
                             }
+                            if (r.entries.size > MISSING_SHOWN) Text("+${r.entries.size - MISSING_SHOWN}", style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
                         }
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PillButton(if (copied) stringResource(R.string.playlist_import_copied) else stringResource(R.string.playlist_import_copy), icon = Icons.Rounded.ContentCopy) {

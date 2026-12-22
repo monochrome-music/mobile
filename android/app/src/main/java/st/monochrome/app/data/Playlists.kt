@@ -7,6 +7,9 @@ class Playlists internal constructor(private val core: CorePlaylists, val state:
     fun create(name: String, tracks: List<Track> = emptyList(), description: String = "", cover: String? = null, isPublic: Boolean = false): UserPlaylist =
         core.create(name, tracks, description, cover, isPublic)
 
+    fun createMany(playlists: List<ImportedPlaylist>, description: String, isPublic: Boolean): List<UserPlaylist> =
+        core.createMany(playlists, description, isPublic)
+
     fun update(id: String, name: String, description: String, cover: String?, isPublic: Boolean) =
         core.updatePlaylist(id, name, description, cover, isPublic)
 

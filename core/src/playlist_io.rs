@@ -44,6 +44,8 @@ pub struct ImportEntry {
     pub artist: String,
     pub album: String,
     pub isrc: String,
+    pub explicit: Option<bool>,
+    pub playlist: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, uniffi::Record)]
@@ -56,8 +58,15 @@ pub struct ParsedPlaylist {
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
+pub struct ImportedPlaylist {
+    pub name: String,
+    pub tracks: Vec<Track>,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct ImportResult {
     pub tracks: Vec<Track>,
+    pub playlists: Vec<ImportedPlaylist>,
     pub missing: Vec<ImportEntry>,
 }
 
@@ -189,6 +198,9 @@ pub fn filter_tracks(tracks: Vec<Track>, query: String) -> Vec<u32> {
         .collect()
 }
 
+const PARALLEL_LOOKUPS: usize = 8;
+const SEARCH_ATTEMPTS: u64 = 5;
+
 static SORT_LOCK: Mutex<()> = Mutex::new(());
 
 #[uniffi::export]
@@ -218,14 +230,31 @@ impl MonoCore {
         let catalog = self.catalog.clone();
         run(async move {
             let total = playlist.entries.len() as u32;
+            let groups = group_entries(&playlist.entries);
+            let mut found: Vec<Option<Track>> = vec![None; playlist.entries.len()];
+            let mut done = 0u32;
+            let mut lookups = futures::stream::iter(groups)
+                .map(|rows: Vec<usize>| {
+                    let (ctx, catalog, entry) = (ctx.clone(), catalog.clone(), playlist.entries[rows[0]].clone());
+                    async move { (rows, match_entry(&ctx, &catalog, &entry, strict_album).await) }
+                })
+                .buffer_unordered(PARALLEL_LOOKUPS);
+            while let Some((rows, hit)) = lookups.next().await {
+                done += rows.len() as u32;
+                if let Some(l) = &listener {
+                    let e = &playlist.entries[rows[0]];
+                    l.on_progress(done, total, e.title.clone(), e.artist.clone());
+                }
+                for i in rows {
+                    found[i] = hit.clone();
+                }
+            }
+            drop(lookups);
+            let playlists = split_playlists(&playlist, &found);
             let mut tracks = vec![];
             let mut missing = vec![];
-            for (i, entry) in playlist.entries.into_iter().enumerate() {
-                if let Some(l) = &listener {
-                    l.on_progress(i as u32, total, entry.title.clone(), entry.artist.clone());
-                }
-                tokio::time::sleep(Duration::from_millis(300)).await;
-                match match_entry(&ctx, &catalog, &entry, strict_album).await {
+            for (entry, hit) in playlist.entries.into_iter().zip(found) {
+                match hit {
                     Some(t) => tracks.push(t),
                     None => missing.push(entry),
                 }
@@ -236,7 +265,7 @@ impl MonoCore {
             if tracks.is_empty() {
                 return Err(no_tracks(playlist.format.unwrap_or(ImportFormat::Csv)));
             }
-            Ok(ImportResult { tracks, missing })
+            Ok(ImportResult { tracks, playlists, missing })
         })
         .await
     }
@@ -440,8 +469,43 @@ fn score(t: &Track, entry: &ImportEntry, album_title: Option<&str>) -> Score {
     Score { total: title * 0.5 + artist * 0.4 + album * 0.1, title, artist, album }
 }
 
+fn group_entries(entries: &[ImportEntry]) -> Vec<Vec<usize>> {
+    let mut groups: indexmap::IndexMap<_, Vec<usize>> = indexmap::IndexMap::new();
+    for (i, e) in entries.iter().enumerate() {
+        let lower = |s: &str| s.trim().to_lowercase();
+        groups.entry((normalize_isrc(&e.isrc), lower(&e.title), lower(&e.artist), lower(&e.album), e.explicit)).or_default().push(i);
+    }
+    groups.into_values().collect()
+}
+
+fn split_playlists(playlist: &ParsedPlaylist, found: &[Option<Track>]) -> Vec<ImportedPlaylist> {
+    let mut by_name: indexmap::IndexMap<&str, Vec<Track>> = indexmap::IndexMap::new();
+    for (e, hit) in playlist.entries.iter().zip(found) {
+        by_name.entry(e.playlist.as_str()).or_default().extend(hit.clone());
+    }
+    if by_name.len() < 2 {
+        return vec![];
+    }
+    by_name.into_iter().filter(|(_, t)| !t.is_empty()).map(|(name, tracks)| ImportedPlaylist { name: name.to_string(), tracks }).collect()
+}
+
+fn explicit_bias(t: &Track, entry: &ImportEntry) -> f64 {
+    match entry.explicit {
+        Some(want) if want != t.explicit => -0.08,
+        None if t.explicit => 0.001,
+        _ => 0.0,
+    }
+}
+
 fn best_match(items: &[Track], entry: &ImportEntry, strict_album: bool, albums: &HashMap<String, String>) -> Option<Track> {
-    if let Some(hit) = items.iter().find(|t| isrc_match(t, &entry.isrc)) {
+    let mut same: Option<(&Track, f64)> = None;
+    for t in items.iter().filter(|t| isrc_match(t, &entry.isrc)) {
+        let rank = similarity(t.album_title.as_deref().unwrap_or(""), &entry.album) * 0.05 + explicit_bias(t, entry);
+        if same.is_none_or(|(_, b)| rank > b) {
+            same = Some((t, rank));
+        }
+    }
+    if let Some((hit, _)) = same {
         return Some(hit.clone());
     }
     if entry.title.is_empty() {
@@ -451,19 +515,21 @@ fn best_match(items: &[Track], entry: &ImportEntry, strict_album: bool, albums: 
     for t in items {
         let album_title = t.album_title.as_deref().or_else(|| t.album_id.as_ref().and_then(|id| albums.get(id)).map(String::as_str));
         let s = score(t, entry, album_title);
-        if s.title < 0.5 || (!entry.artist.is_empty() && s.artist < 0.5) || (strict_album && !entry.album.is_empty() && s.album < 0.5) {
+        if s.title < 0.5 || (!entry.artist.is_empty() && s.artist < 0.5) || (strict_album && !entry.album.is_empty() && s.album < 0.5) || s.total < 0.55 {
             continue;
         }
-        if best.is_none_or(|(_, b)| s.total > b) {
-            best = Some((t, s.total));
+        let rank = s.total + explicit_bias(t, entry);
+        if best.is_none_or(|(_, b)| rank > b) {
+            best = Some((t, rank));
         }
     }
-    best.filter(|(_, s)| *s >= 0.55).map(|(t, _)| t.clone())
+    best.map(|(t, _)| t.clone())
 }
 
 async fn search_tracks(ctx: &Ctx, catalog: &Catalog, q: &str) -> Result<Vec<Track>> {
     let url = format!("{}/catalog/search/tracks?q={}&limit=20", ctx.root(), enc(q));
-    for attempt in 0..3u64 {
+    for attempt in 0..SEARCH_ATTEMPTS {
+        let mut wait = Duration::from_millis(500 << attempt);
         if let Ok(res) = ctx.http.get(&url).header("Accept", "application/json").send().await {
             let code = res.status().as_u16();
             if res.status().is_success() {
@@ -477,8 +543,11 @@ async fn search_tracks(ctx: &Ctx, catalog: &Catalog, q: &str) -> Result<Vec<Trac
             if !(code == 429 || (502..=504).contains(&code)) {
                 break;
             }
+            if let Some(s) = res.headers().get("retry-after").and_then(|h| h.to_str().ok()).and_then(|h| h.trim().parse::<u64>().ok()) {
+                wait = wait.max(Duration::from_secs(s.min(30)));
+            }
         }
-        tokio::time::sleep(Duration::from_millis(500 * (attempt + 1))).await;
+        tokio::time::sleep(wait).await;
     }
     Ok(catalog.search_inner(q).await?.tracks)
 }
@@ -550,12 +619,13 @@ fn parse_csv(text: &str) -> ParsedPlaylist {
     let mut rows = csv_records(text).into_iter();
     let mut p = ParsedPlaylist::default();
     let Some(headers) = rows.next() else { return p };
-    let aliases: [(&str, &[&str]); 6] = [
+    let aliases: [(&str, &[&str]); 7] = [
         ("track", &["track name", "title", "song", "name", "track", "track title"]),
         ("artist", &["artist name(s)", "artist name", "artist", "artists", "creator", "artist names"]),
         ("album", &["album", "album name"]),
         ("type", &["type", "category", "kind"]),
         ("isrc", &["isrc", "isrc code"]),
+        ("explicit", &["explicit", "is explicit", "explicit lyrics"]),
         ("playlist", &["playlist name", "playlist", "playlist title"]),
     ];
     let mut cols: HashMap<&str, usize> = HashMap::new();
@@ -571,9 +641,14 @@ fn parse_csv(text: &str) -> ParsedPlaylist {
         if ["album", "favorite album", "artist", "favorite artist"].contains(&kind.as_str()) {
             continue;
         }
-        let e = ImportEntry { title: get(&r, "track"), artist: get(&r, "artist"), album: get(&r, "album"), isrc: get(&r, "isrc") };
+        let explicit = match get(&r, "explicit").to_lowercase().as_str() {
+            "true" | "yes" | "1" | "explicit" => Some(true),
+            "false" | "no" | "0" | "clean" => Some(false),
+            _ => None,
+        };
+        let e = ImportEntry { title: get(&r, "track"), artist: get(&r, "artist"), album: get(&r, "album"), isrc: get(&r, "isrc"), explicit, playlist: get(&r, "playlist") };
         if p.name.is_empty() {
-            p.name = get(&r, "playlist");
+            p.name = e.playlist.clone();
         }
         if !e.title.is_empty() && (!e.artist.is_empty() || !normalize_isrc(&e.isrc).is_empty()) {
             p.entries.push(e);
@@ -597,7 +672,7 @@ fn parse_jspf(text: &str) -> std::result::Result<ParsedPlaylist, String> {
             title: str_of(t, "title").unwrap_or_default(),
             artist: str_of(t, "creator").unwrap_or_default(),
             album: str_of(t, "album").unwrap_or_default(),
-            isrc: String::new(),
+            ..Default::default()
         };
         if !e.title.is_empty() && !e.artist.is_empty() {
             p.entries.push(e);
@@ -711,7 +786,7 @@ fn parse_xspf(text: &str) -> std::result::Result<ParsedPlaylist, String> {
         ..Default::default()
     };
     for t in doc.all("track") {
-        let e = ImportEntry { title: t.find("title"), artist: t.find("creator"), album: t.find("album"), isrc: String::new() };
+        let e = ImportEntry { title: t.find("title"), artist: t.find("creator"), album: t.find("album"), ..Default::default() };
         if !e.title.is_empty() && !e.artist.is_empty() {
             p.entries.push(e);
         }
@@ -737,7 +812,7 @@ fn parse_xml_playlist(text: &str) -> std::result::Result<ParsedPlaylist, String>
     }
     let first = |n: &Node, keys: &[&str]| keys.iter().map(|k| n.find(k)).find(|v| !v.is_empty()).unwrap_or_default();
     for t in items {
-        let e = ImportEntry { title: first(t, &["title", "name"]), artist: first(t, &["artist", "creator", "performer"]), album: t.find("album"), isrc: t.find("isrc") };
+        let e = ImportEntry { title: first(t, &["title", "name"]), artist: first(t, &["artist", "creator", "performer"]), album: t.find("album"), isrc: t.find("isrc"), ..Default::default() };
         if !e.title.is_empty() && !e.artist.is_empty() {
             p.entries.push(e);
         }
@@ -766,7 +841,7 @@ fn parse_plist(root: &Node) -> ParsedPlaylist {
             .unwrap_or_default();
     }
     for t in ordered {
-        let e = ImportEntry { title: t.dict_str("Name"), artist: t.dict_str("Artist"), album: t.dict_str("Album"), isrc: String::new() };
+        let e = ImportEntry { title: t.dict_str("Name"), artist: t.dict_str("Artist"), album: t.dict_str("Album"), ..Default::default() };
         if !e.title.is_empty() && !e.artist.is_empty() {
             p.entries.push(e);
         }
@@ -820,7 +895,7 @@ fn parse_m3u(text: &str) -> ParsedPlaylist {
                 split_display(&percent_decode(stem))
             });
             if !title.is_empty() {
-                p.entries.push(ImportEntry { title, artist, album: std::mem::take(&mut album), isrc: String::new() });
+                p.entries.push(ImportEntry { title, artist, album: std::mem::take(&mut album), ..Default::default() });
             }
         }
     }
@@ -832,7 +907,7 @@ mod tests {
     use super::*;
 
     fn entry(title: &str, artist: &str, album: &str) -> ImportEntry {
-        ImportEntry { title: title.into(), artist: artist.into(), album: album.into(), isrc: String::new() }
+        ImportEntry { title: title.into(), artist: artist.into(), album: album.into(), ..Default::default() }
     }
 
     fn track(id: &str, title: &str, artist: &str, album: Option<&str>, isrc: Option<&str>) -> Track {
@@ -979,6 +1054,40 @@ mod tests {
         let missing = entry("Blinding Lights", "The Weeknd", "Unknown Record");
         assert!(best_match(&items, &missing, true, &none).is_none());
         assert!(best_match(&items, &entry("Nothing Alike", "Nobody", ""), false, &none).is_none());
+    }
+
+    #[test]
+    fn best_match_keeps_the_requested_edition() {
+        let mut clean = track("1", "HUMBLE.", "Kendrick Lamar", Some("DAMN."), Some("USUM71703150"));
+        let mut dirty = track("2", "HUMBLE.", "Kendrick Lamar", Some("DAMN."), Some("USUM71703085"));
+        clean.explicit = false;
+        dirty.explicit = true;
+        let items = vec![clean, dirty];
+        let none = HashMap::new();
+        let mut e = entry("HUMBLE.", "Kendrick Lamar", "DAMN.");
+        assert_eq!(best_match(&items, &e, false, &none).unwrap().id, "2");
+        e.explicit = Some(true);
+        assert_eq!(best_match(&items, &e, false, &none).unwrap().id, "2");
+        e.explicit = Some(false);
+        assert_eq!(best_match(&items, &e, false, &none).unwrap().id, "1");
+        e.explicit = None;
+        e.isrc = "USUM71703150".into();
+        assert_eq!(best_match(&items, &e, false, &none).unwrap().id, "1");
+    }
+
+    #[test]
+    fn groups_repeats_and_splits_playlists() {
+        let csv = "Track name,Artist name,Playlist name,Explicit\nA,X,One,true\nB,X,One,false\na,x,Two,TRUE\nC,X,Three,\n";
+        let p = parse_playlist(ImportFormat::Csv, csv.into()).unwrap();
+        assert_eq!(p.entries.iter().map(|e| e.explicit).collect::<Vec<_>>(), vec![Some(true), Some(false), Some(true), None]);
+        assert_eq!(group_entries(&p.entries), vec![vec![0, 2], vec![1], vec![3]]);
+        let a = track("a", "A", "X", None, None);
+        let b = track("b", "B", "X", None, None);
+        let out = split_playlists(&p, &[Some(a.clone()), Some(b), Some(a), None]);
+        let names: Vec<_> = out.iter().map(|l| (l.name.as_str(), l.tracks.iter().map(|t| t.id.as_str()).collect::<Vec<_>>())).collect();
+        assert_eq!(names, vec![("One", vec!["a", "b"]), ("Two", vec!["a"])]);
+        let single = parse_playlist(ImportFormat::Csv, "Title,Artist\nA,X\n".into()).unwrap();
+        assert!(split_playlists(&single, &[None]).is_empty());
     }
 
     #[test]

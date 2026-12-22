@@ -123,6 +123,12 @@ final class LibraryStore {
         return p
     }
 
+    func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist] {
+        let made = data.createPlaylists(lists, description: description.trimmingCharacters(in: .whitespaces), isPublic: isPublic)
+        refreshPlaylists()
+        return made
+    }
+
     func updatePlaylist(_ id: String, name: String, description: String, cover: String?, isPublic: Bool) {
         run(.updatePlaylist(
             id: id, name: name.trimmingCharacters(in: .whitespaces), description: description.trimmingCharacters(in: .whitespaces),

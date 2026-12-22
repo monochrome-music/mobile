@@ -143,6 +143,12 @@ struct SettingsScreen: View {
                 SettingRow(title: String(localized: "Home page"), subtitle: String(localized: "Choose what shows on Home"), action: { router.open(.homeSettings) }) {
                     Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Mono.faint)
                 }
+                NavigationLink { LyricsProvidersScreen().bottomBarInset() } label: {
+                    SettingRow(title: String(localized: "Lyrics providers"), subtitle: String(localized: "Choose and order where lyrics come from")) {
+                        Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Mono.faint)
+                    }
+                }
+                .buttonStyle(RowPressStyle())
                 NavigationLink { AudioEffectsScreen().bottomBarInset() } label: { SettingRow(title: String(localized: "Audio effects"), subtitle: String(localized: "Equalizer, AutoEQ, mono and spatial audio")) }.buttonStyle(RowPressStyle())
                 SettingRow(title: String(localized: "Scrobbling"), subtitle: String(localized: "Last.fm, ListenBrainz, Libre.fm and more")) { scrobbling = true }
                 GroupDivider()

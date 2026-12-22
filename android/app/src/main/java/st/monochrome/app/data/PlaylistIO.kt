@@ -15,6 +15,7 @@ import st.monochrome.core.playlistTrackOrder
 typealias ImportFormat = st.monochrome.core.ImportFormat
 typealias ImportEntry = st.monochrome.core.ImportEntry
 typealias ParsedPlaylist = st.monochrome.core.ParsedPlaylist
+typealias ImportedPlaylist = st.monochrome.core.ImportedPlaylist
 typealias ImportResult = st.monochrome.core.ImportResult
 typealias PlaylistSort = st.monochrome.core.PlaylistSort
 

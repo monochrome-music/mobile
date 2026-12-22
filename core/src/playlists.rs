@@ -1,6 +1,7 @@
 use crate::library::{remove_first, SavedTrack};
 use crate::listener::CoreListener;
 use crate::models::*;
+use crate::playlist_io::ImportedPlaylist;
 use crate::rt::now_ms;
 use crate::store::Store;
 use serde::{Deserialize, Serialize};
@@ -94,6 +95,20 @@ fn clean_cover(c: Option<String>) -> Option<String> {
     c.map(|c| c.trim().to_string()).filter(|c| !c.is_empty())
 }
 
+fn new_playlist(name: String, tracks: Vec<Track>, description: String, cover: Option<String>, is_public: bool) -> UserPlaylist {
+    let t = now_ms();
+    UserPlaylist {
+        id: uuid::Uuid::new_v4().to_string(),
+        name: name.trim().to_string(),
+        tracks: distinct_tracks(tracks).into_iter().map(|track| SavedTrack { track, at: t }).collect(),
+        cover: clean_cover(cover),
+        description: description.trim().to_string(),
+        created_at: t,
+        updated_at: t,
+        is_public,
+    }
+}
+
 fn distinct_tracks(tracks: Vec<Track>) -> Vec<Track> {
     let mut seen = HashSet::new();
     tracks.into_iter().filter(|t| seen.insert(t.id.clone())).collect()
@@ -166,17 +181,7 @@ impl Playlists {
     }
 
     pub fn create(&self, name: String, tracks: Vec<Track>, description: String, cover: Option<String>, is_public: bool) -> UserPlaylist {
-        let t = now_ms();
-        let p = UserPlaylist {
-            id: uuid::Uuid::new_v4().to_string(),
-            name: name.trim().to_string(),
-            tracks: distinct_tracks(tracks).into_iter().map(|track| SavedTrack { track, at: t }).collect(),
-            cover: clean_cover(cover),
-            description: description.trim().to_string(),
-            created_at: t,
-            updated_at: t,
-            is_public,
-        };
+        let p = new_playlist(name, tracks, description, cover, is_public);
         let created = p.clone();
         self.update(move |s| {
             let mut n = s.clone();
@@ -184,6 +189,20 @@ impl Playlists {
             Some(n)
         });
         created
+    }
+
+    pub fn create_many(&self, playlists: Vec<ImportedPlaylist>, description: String, is_public: bool) -> Vec<UserPlaylist> {
+        let made: Vec<UserPlaylist> = playlists.into_iter().map(|p| new_playlist(p.name, p.tracks, description.clone(), None, is_public)).collect();
+        if made.is_empty() {
+            return made;
+        }
+        let added = made.clone();
+        self.update(move |s| {
+            let mut n = s.clone();
+            n.playlists.splice(0..0, added);
+            Some(n)
+        });
+        made
     }
 
     pub fn update_playlist(&self, id: String, name: String, description: String, cover: Option<String>, is_public: bool) {

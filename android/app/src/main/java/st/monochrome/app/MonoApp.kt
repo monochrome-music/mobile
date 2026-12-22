@@ -7,9 +7,11 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
+import coil3.map.Mapper
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import java.io.File
 import st.monochrome.app.ui.theme.Appearance
 import st.monochrome.app.data.ScrobbleHook
 
@@ -29,7 +31,10 @@ class MonoApp : Application(), SingletonImageLoader.Factory {
     private val imageHttp by lazy { container.http.newBuilder().addInterceptor(RetryImages()).build() }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttp })) }
+        .components {
+            add(Mapper<String, File> { url, _ -> container.offlineArtwork(url) })
+            add(OkHttpNetworkFetcherFactory(callFactory = { imageHttp }))
+        }
         .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("images")).maxSizeBytes(256L * 1024 * 1024).build() }
         .crossfade(220)

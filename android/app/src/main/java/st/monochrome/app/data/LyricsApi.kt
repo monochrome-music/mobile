@@ -2,6 +2,7 @@ package st.monochrome.app.data
 
 import st.monochrome.core.LyricsExport
 import st.monochrome.core.LyricsFormat
+import st.monochrome.core.LyricsProvider
 import st.monochrome.core.LyricsApi as CoreLyrics
 
 class LyricsApi internal constructor(private val core: CoreLyrics) {
@@ -17,5 +18,9 @@ class LyricsApi internal constructor(private val core: CoreLyrics) {
 
     fun setOffset(trackId: String, ms: Long) = core.setOffset(trackId, ms)
 
-    fun export(track: Track, lrc: Boolean): LyricsExport? = core.export(track, if (lrc) LyricsFormat.LRC else LyricsFormat.PLAIN)
+    fun export(track: Track, format: LyricsFormat): LyricsExport? = core.export(track, format)
+
+    fun providers(): List<LyricsProvider> = core.providers()
+
+    fun setProviders(providers: List<LyricsProvider>) = core.setProviders(providers)
 }

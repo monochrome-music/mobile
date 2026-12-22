@@ -1392,6 +1392,12 @@
     <string name="lyrics_translate_english">Translate to English</string>
     <!-- Content description for the lyrics options menu button. -->
     <string name="lyrics_options">Lyrics options</string>
+    <string name="lyrics_providers">Lyrics providers</string>
+    <string name="lyrics_providers_detail">Choose and order where lyrics come from</string>
+    <string name="lyrics_providers_hint">Lyrics come from the first enabled provider that has them.</string>
+    <string name="lyrics_providers_reset">Reset</string>
+    <string name="lyrics_move_up">Move up</string>
+    <string name="lyrics_move_down">Move down</string>
     <!-- Header in the lyrics menu. %1$s is a signed number of seconds such as "+0.5"; the trailing "s" means seconds. -->
     <string name="lyrics_sync_offset">Sync offset %1$ss</string>
     <!-- Menu item: shows the lyrics half a second earlier. -->
@@ -1402,6 +1408,8 @@
     <string name="lyrics_reset_offset">Reset offset</string>
     <!-- Menu toggle: shows Japanese lyrics in Latin letters (romaji). -->
     <string name="lyrics_romaji">Romaji lyrics</string>
+    <string name="lyrics_share_ttml">Share TTML</string>
+    <string name="lyrics_save_ttml">Save TTML file</string>
     <!-- Menu item: shares the synced lyrics in LRC format. LRC is a file format; do not translate. -->
     <string name="lyrics_share_lrc">Share LRC</string>
     <!-- Menu item: saves the synced lyrics as an .lrc file. LRC is a file format; do not translate. -->

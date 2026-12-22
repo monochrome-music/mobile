@@ -20,6 +20,8 @@ final class CoreData: MonoData, @unchecked Sendable {
             let r = try await c.fetch(url: url.absoluteString, range: range)
             return NetResponse(status: Int(r.status), contentType: r.contentType, contentRange: r.contentRange, contentLength: r.contentLength.map(Int64.init), body: r.body)
         }
+        let saved = core.downloads()
+        ImagePipeline.offlineCopy.withLock { $0 = { saved.artworkPath(url: $0) } }
         if let probe = URL(string: core.apiRoot() + "/") {
             Task.detached(priority: .utility) { await Net.probe(probe) }
         }
@@ -104,6 +106,13 @@ final class CoreData: MonoData, @unchecked Sendable {
 
     func createPlaylist(name: String, tracks: [Track], description: String, cover: String?, isPublic: Bool) -> UserPlaylist {
         UserPlaylist(core.playlists().create(name: name, tracks: tracks.map(MonochromeCore.Track.init), description: description, cover: cover, isPublic: isPublic))
+    }
+
+    func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist] {
+        core.playlists().createMany(
+            playlists: lists.map { ImportedPlaylist(name: $0.name, tracks: $0.tracks.map(MonochromeCore.Track.init)) },
+            description: description, isPublic: isPublic
+        ).map(UserPlaylist.init)
     }
 
     func createFolder(name: String, cover: String?) -> UserFolder {
