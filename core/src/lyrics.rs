@@ -25,6 +25,7 @@ const SRC_RIPPER: &str = "ripper";
 const TTM: &[u8] = b"http://www.w3.org/ns/ttml#metadata";
 const WS: &str = r"[ \t\n\x0B\x0C\r]";
 const RECHECK_MS: i64 = 7 * 24 * 3600 * 1000;
+const SPACING_FIXED_MS: i64 = 1_798_027_200_000;
 const BATCH_CHARS: usize = 1500;
 
 static PARENS: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!(r"{WS}*[(\[].*?[)\]]")).unwrap());
@@ -559,6 +560,16 @@ impl Saved {
         Some(l)
     }
 
+    /// LRCLIB word-synced copies saved before the server kept every space between words.
+    fn glued(&self) -> bool {
+        if self.source != SRC_RIPPER || self.checked >= SPACING_FIXED_MS {
+            return false;
+        }
+        let Ok(v) = serde_json::from_str::<Value>(&self.raw) else { return false };
+        let body = v["body"].as_str().unwrap_or("");
+        provider_of(v["source"].as_str().unwrap_or("")) == "lrclib" && body.contains("</span><span") && !body.contains("</span> <span")
+    }
+
     fn lrclib(o: &Obj) -> Saved {
         let keep: Obj = ["id", "trackName", "artistName", "syncedLyrics", "plainLyrics", "instrumental"]
             .iter()
@@ -761,7 +772,7 @@ impl LyricsApi {
     fn needs_offline(&self, id: &str) -> bool {
         match self.read_saved(id) {
             None => true,
-            Some(s) => s.raw.is_empty() && now_ms() - s.checked > RECHECK_MS,
+            Some(s) => s.glued() || (s.raw.is_empty() && now_ms() - s.checked > RECHECK_MS),
         }
     }
 
@@ -789,7 +800,10 @@ impl LyricsApi {
                     self.remember(&track.id, l, saved);
                 }
             }
-            Ok(None) => self.write_saved(&track.id, &Saved { checked: now_ms(), ..Default::default() }),
+            Ok(None) => {
+                let old = self.read_saved(&track.id).unwrap_or_default();
+                self.write_saved(&track.id, &Saved { checked: now_ms(), ..old });
+            }
             Err(()) => {}
         }
     }
@@ -1004,6 +1018,11 @@ impl LyricsApi {
             return l;
         }
         if let Some(saved) = self.read_saved(&track.id).filter(|s| !s.raw.is_empty()) {
+            let fresh = if saved.glued() { self.fetch_remote(&track).await.ok().flatten().filter(|s| s.decode().is_some()) } else { None };
+            if let Some(s) = &fresh {
+                self.write_saved(&track.id, s);
+            }
+            let saved = fresh.unwrap_or(saved);
             if let Some(l) = saved.decode() {
                 self.remember(&track.id, l.clone(), saved);
                 return l;
@@ -1374,6 +1393,20 @@ mod tests {
         assert!(from_ttml(r#"<tt><body><p begin="1">♪</p><p begin="9">[Instrumental]</p></body></tt>"#).unwrap().instrumental);
         assert!(from_ttml(r#"<tt><body><p>Instrumental</p></body></tt>"#).unwrap().instrumental);
         assert!(!from_ttml(r#"<tt><body><p begin="1">♪ la la</p></body></tt>"#).unwrap().instrumental);
+    }
+
+    #[test]
+    fn finds_saved_copies_without_spaces() {
+        let saved = |source: &str, gap: &str, checked: i64| Saved {
+            source: SRC_RIPPER.into(),
+            raw: serde_json::json!({ "source": source, "kind": "ttml", "body": format!("<p><span>a</span>{gap}<span>b</span></p>") }).to_string(),
+            checked,
+            ..Default::default()
+        };
+        assert!(saved("LRCLIB", "", 0).glued());
+        assert!(!saved("LRCLIB", " ", 0).glued());
+        assert!(!saved("LRCLIB", "", SPACING_FIXED_MS).glued());
+        assert!(!saved("Spicy Lyrics", "", 0).glued());
     }
 
     #[test]
