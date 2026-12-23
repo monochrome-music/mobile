@@ -1418,6 +1418,11 @@
     <string name="lyrics_translate_english">Translate to English</string>
     <!-- Content description for the lyrics options menu button. -->
     <string name="lyrics_options">Lyrics options</string>
+    <string name="lyrics_switch">Switch provider</string>
+    <string name="lyrics_switch_empty">No other lyrics found for this song.</string>
+    <string name="lyrics_sync_word">Word-synced</string>
+    <string name="lyrics_sync_line">Line-synced</string>
+    <string name="lyrics_sync_plain">Plain text</string>
     <string name="lyrics_providers">Lyrics providers</string>
     <string name="lyrics_providers_detail">Choose and order where lyrics come from</string>
     <string name="lyrics_providers_hint">Word-synced lyrics are used first, then line-synced, then plain. Your order decides between equals.</string>

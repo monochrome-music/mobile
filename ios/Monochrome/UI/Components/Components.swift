@@ -27,10 +27,10 @@ struct IconButton: View {
                     .font(.system(size: size * 0.9, weight: .semibold))
                     .foregroundStyle(color)
                     .frame(width: frame - 4, height: frame - 4)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .glassEffect(.regular, in: .circle)
                     .frame(width: frame, height: frame)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressStyle(scale: 0.88))
         } else {
             Button(action: action) {
                 Image(systemName: icon)

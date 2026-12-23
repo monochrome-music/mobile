@@ -151,6 +151,8 @@ struct LyricsPanel: View {
         .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $options, onDismiss: closedOptions) {
             LyricsOptionsSheet(
+                track: track,
+                onPick: use,
                 synced: lyrics?.synced?.isEmpty == false,
                 japanese: hasJapanese,
                 offset: offset,
@@ -193,9 +195,11 @@ struct LyricsPanel: View {
                     .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 34, height: 34)
                     .background(.white.opacity(0.12), in: Circle())
-                    .contentShape(Circle())
+                    .padding(8)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(-8)
             .accessibilityLabel("Lyrics options")
         }
         .padding(.horizontal, 20)
@@ -240,6 +244,12 @@ struct LyricsPanel: View {
 
     private func isLatin(_ s: String) -> Bool {
         s.unicodeScalars.allSatisfy { $0.value <= 0x024F }
+    }
+
+    private func use(_ l: Lyrics) {
+        LyricsCache.store[track.id] = l
+        loaded = (track.id, l)
+        Task { await augment() }
     }
 
     private func closedOptions() {
@@ -632,6 +642,8 @@ private struct GapDots: View {
 }
 
 private struct LyricsOptionsSheet: View {
+    let track: Track
+    let onPick: (Lyrics) -> Void
     let synced: Bool
     let japanese: Bool
     let offset: Int64
@@ -643,6 +655,8 @@ private struct LyricsOptionsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    title("Switch provider")
+                    LyricsSourcesList(track: track, onPick: onPick)
                     if synced {
                         title("Sync offset")
                         HStack(spacing: 10) {
@@ -683,7 +697,7 @@ private struct LyricsOptionsSheet: View {
                         .padding(.horizontal, 20)
                     }
                     .scrollIndicators(.hidden)
-                    title("Providers")
+                    title("Provider order")
                     LyricsProvidersList()
                 }
                 .padding(.bottom, 20)

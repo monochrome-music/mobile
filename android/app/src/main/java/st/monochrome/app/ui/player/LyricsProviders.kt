@@ -1,12 +1,18 @@
 package st.monochrome.app.ui.player
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,10 +35,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import st.monochrome.app.R
+import st.monochrome.app.data.Lyrics
+import st.monochrome.app.data.Track
 import st.monochrome.app.ui.LocalMono
+import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.monoSwitchColors
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.core.LyricsProvider
+import st.monochrome.core.LyricsSource
+import st.monochrome.core.LyricsSync
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +53,52 @@ fun LyricsProvidersSheet(onDismiss: () -> Unit) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.lyrics_providers), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             LyricsProvidersList()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LyricsSourcesSheet(track: Track, onPick: (Lyrics) -> Unit, onDismiss: () -> Unit) {
+    val api = LocalMono.current.container.lyrics
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var sources by remember(track.id) { mutableStateOf<List<LyricsSource>?>(null) }
+    LaunchedEffect(track.id) { sources = api.sources(track) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.lyrics_switch), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            val found = sources
+            when {
+                found == null -> Box(Modifier.fillMaxWidth().height(160.dp)) { LoadingState() }
+                found.isEmpty() -> Text(stringResource(R.string.lyrics_switch_empty), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted, modifier = Modifier.padding(20.dp))
+                else -> found.forEach { s ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            api.useSource(track.id, s.index)?.let {
+                                onPick(it)
+                                sources = found.map { o -> o.copy(current = o.index == s.index) }
+                            }
+                        }.padding(horizontal = 20.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(s.name, style = MaterialTheme.typography.titleMedium, color = Mono.Text)
+                            Text(
+                                stringResource(
+                                    when (s.sync) {
+                                        LyricsSync.WORD -> R.string.lyrics_sync_word
+                                        LyricsSync.LINE -> R.string.lyrics_sync_line
+                                        LyricsSync.PLAIN -> R.string.lyrics_sync_plain
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Mono.Muted,
+                            )
+                        }
+                        if (s.current) Icon(Icons.Rounded.Check, null, tint = Mono.Text)
+                    }
+                }
+            }
         }
     }
 }

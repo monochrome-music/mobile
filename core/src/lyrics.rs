@@ -395,12 +395,14 @@ pub fn parse_kpoe(body: &Value) -> Vec<LyricLine> {
         if text.is_empty() && bg.is_empty() {
             continue;
         }
-        let mut ln = line(start, end, text);
+        let first = words.iter().chain(&bg).map(|w| w.start_ms).filter(|t| *t > 0).min();
+        let mut ln = line(first.map_or(start, |f| f.min(start)), end, text);
         ln.words = words;
         ln.background = bg;
         ln.align_end = l["element"]["singer"].as_str() == Some("v2");
         out.push(ln);
     }
+    out.sort_by_key(|l| l.time_ms);
     close_ends(&mut out);
     out
 }
@@ -638,9 +640,20 @@ pub fn normalize_providers(saved: &[LyricsProvider]) -> Vec<LyricsProvider> {
     out
 }
 
-pub fn pick_source<'a>(sources: &'a [Value], prefs: &[LyricsProvider]) -> Option<&'a Value> {
+fn ranked<'a>(sources: &'a [Value], prefs: &[LyricsProvider]) -> Vec<(u8, &'a Value)> {
     let rank = |s: &Value| prefs.iter().position(|p| p.enabled && p.id == provider_of(s["source"].as_str().unwrap_or("")));
-    sources.iter().filter_map(|s| Some((sync_tier(&from_src(s)?), rank(s)?, s))).min_by_key(|(t, r, _)| (*t, *r)).map(|(_, _, s)| s)
+    let mut out: Vec<_> = sources.iter().filter_map(|s| Some((sync_tier(&from_src(s)?), rank(s)?, s))).collect();
+    out.sort_by_key(|(t, r, _)| (*t, *r));
+    out.into_iter().map(|(t, _, s)| (t, s)).collect()
+}
+
+pub fn pick_source<'a>(sources: &'a [Value], prefs: &[LyricsProvider]) -> Option<&'a Value> {
+    ranked(sources, prefs).first().map(|(_, s)| *s)
+}
+
+fn saved_source(src: &Value) -> Saved {
+    let keep = serde_json::json!({ "source": src["source"], "kind": src["kind"], "timing": src["timing"], "body": src["body"] });
+    Saved { source: SRC_RIPPER.into(), raw: keep.to_string(), checked: now_ms(), ..Default::default() }
 }
 
 fn sync_tier(l: &Lyrics) -> u8 {
@@ -649,6 +662,21 @@ fn sync_tier(l: &Lyrics) -> u8 {
         Some(_) => 1,
         None => 2,
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum LyricsSync {
+    Word,
+    Line,
+    Plain,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct LyricsSource {
+    pub index: u32,
+    pub name: String,
+    pub sync: LyricsSync,
+    pub current: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -667,6 +695,7 @@ pub struct LyricsApi {
     offsets: JsonFile<HashMap<String, i64>>,
     providers: JsonFile<Vec<LyricsProvider>>,
     cache: Mutex<HashMap<String, Cached>>,
+    found: Mutex<Option<(String, Vec<Saved>)>>,
 }
 
 impl LyricsApi {
@@ -679,6 +708,7 @@ impl LyricsApi {
             session,
             index: index.clone(),
             cache: Mutex::default(),
+            found: Mutex::default(),
         });
         let weak = Arc::downgrade(&api);
         index.observe_items(move |before, after| {
@@ -843,6 +873,12 @@ impl LyricsApi {
     }
 
     async fn ripper(&self, track: &Track) -> Option<Saved> {
+        let prefs = self.prefs();
+        let sources = self.ripper_sources(track, prefs != default_providers()).await?;
+        pick_source(&sources, &prefs).map(saved_source)
+    }
+
+    async fn ripper_sources(&self, track: &Track, all: bool) -> Option<Vec<Value>> {
         let session = self.session.current();
         if session.is_empty() || !self.session.is_fresh() {
             return None;
@@ -857,12 +893,10 @@ impl LyricsApi {
         if let Some(i) = track.isrc.as_deref().map(str::trim).filter(|i| !i.is_empty()) {
             q.push(("isrc", i.to_string()));
         }
-        let prefs = self.prefs();
-        let custom = prefs != default_providers();
-        if !prefs.iter().any(|p| p.enabled) {
+        if !self.prefs().iter().any(|p| p.enabled) {
             return None;
         }
-        if custom {
+        if all {
             q.push(("all", "1".to_string()));
         }
         let qs = q.iter().map(|(k, v)| format!("{k}={}", enc_component(v))).collect::<Vec<_>>().join("&");
@@ -870,10 +904,58 @@ impl LyricsApi {
         if !res.status().is_success() {
             return None;
         }
-        let v: Value = serde_json::from_str(&res.text().await.ok()?).ok()?;
-        let src = pick_source(v["sources"].as_array()?, &prefs)?;
-        let keep = serde_json::json!({ "source": src["source"], "kind": src["kind"], "timing": src["timing"], "body": src["body"] });
-        Some(Saved { source: SRC_RIPPER.into(), raw: keep.to_string(), checked: now_ms(), ..Default::default() })
+        let mut v: Value = serde_json::from_str(&res.text().await.ok()?).ok()?;
+        match v["sources"].take() {
+            Value::Array(a) => Some(a),
+            _ => None,
+        }
+    }
+
+    async fn list_sources(&self, track: &Track) -> Vec<LyricsSource> {
+        let prefs = self.prefs();
+        let mut saved: Vec<Saved> = match self.ripper_sources(track, true).await {
+            Some(sources) => ranked(&sources, &prefs).into_iter().map(|(_, s)| saved_source(s)).collect(),
+            None => vec![],
+        };
+        if saved.is_empty() {
+            for p in prefs.iter().filter(|p| p.enabled) {
+                match p.id.as_str() {
+                    "lrcred" => saved.extend(self.lrcred(track).await),
+                    "lrclib" => saved.extend(self.lrclib(track).await.ok().flatten()),
+                    _ => {}
+                }
+            }
+        }
+        let found: Vec<(Saved, Lyrics)> = saved.into_iter().filter_map(|s| s.decode().map(|l| (s, l))).filter(|(_, l)| l.synced.is_some() || l.plain.is_some()).collect();
+        let now = self.cache.lock().unwrap().get(&track.id).map(|c| (c.saved.raw.clone(), c.lyrics.source.clone(), sync_tier(&c.lyrics)));
+        let current = now.and_then(|(raw, label, tier)| {
+            found.iter().position(|(s, _)| s.raw == raw).or_else(|| found.iter().position(|(_, l)| sync_tier(l) == tier && l.source == label))
+        });
+        let out = found
+            .iter()
+            .enumerate()
+            .map(|(i, (_, l))| LyricsSource {
+                index: i as u32,
+                name: l.source.clone().unwrap_or_default(),
+                sync: match sync_tier(l) {
+                    0 => LyricsSync::Word,
+                    1 => LyricsSync::Line,
+                    _ => LyricsSync::Plain,
+                },
+                current: current == Some(i),
+            })
+            .collect();
+        *self.found.lock().unwrap() = Some((track.id.clone(), found.into_iter().map(|(s, _)| s).collect()));
+        out
+    }
+
+    async fn lrcred(&self, track: &Track) -> Option<Saved> {
+        let isrc = match track.isrc.clone().filter(|i| !i.trim().is_empty()) {
+            Some(i) => i,
+            None => self.find_isrc(track).await?,
+        };
+        let raw = self.call(&format!("{BASE}/s/{}.ttml", isrc.trim())).await?;
+        Some(Saved { source: SRC_LRCRED.into(), raw, checked: now_ms(), ..Default::default() })
     }
 
     fn prefs(&self) -> Vec<LyricsProvider> {
@@ -889,22 +971,13 @@ impl LyricsApi {
         for p in self.prefs().into_iter().filter(|p| p.enabled) {
             match p.id.as_str() {
                 "lrcred" => {
-                    let isrc = match track.isrc.clone().filter(|i| !i.trim().is_empty()) {
-                        Some(i) => Some(i),
-                        None => self.find_isrc(track).await,
-                    };
-                    if let Some(i) = isrc {
-                        if let Some(ttml) = self.call(&format!("{BASE}/s/{}.ttml", i.trim())).await {
-                            if let Some(l) = from_ttml(&ttml) {
-                                let tier = sync_tier(&l);
-                                let saved = Saved { source: SRC_LRCRED.into(), raw: ttml, checked: now_ms(), ..Default::default() };
-                                if tier == 0 {
-                                    return Ok(Some(saved));
-                                }
-                                if best.as_ref().is_none_or(|(t, _)| tier < *t) {
-                                    best = Some((tier, saved));
-                                }
-                            }
+                    if let Some((saved, l)) = self.lrcred(track).await.and_then(|s| s.decode().map(|l| (s, l))) {
+                        let tier = sync_tier(&l);
+                        if tier == 0 {
+                            return Ok(Some(saved));
+                        }
+                        if best.as_ref().is_none_or(|(t, _)| tier < *t) {
+                            best = Some((tier, saved));
                         }
                     }
                 }
@@ -1083,6 +1156,20 @@ impl LyricsApi {
         run_ok(async move { self.augment(track, false).await }).await
     }
 
+    pub async fn sources(self: Arc<Self>, track: Track) -> Vec<LyricsSource> {
+        run_ok(async move { self.list_sources(&track).await }).await
+    }
+
+    pub fn use_source(&self, track_id: String, index: u32) -> Option<Lyrics> {
+        let saved = self.found.lock().unwrap().as_ref().filter(|(id, _)| *id == track_id)?.1.get(index as usize)?.clone();
+        let lyrics = saved.decode()?;
+        if self.downloaded(&track_id) {
+            self.write_saved(&track_id, &saved);
+        }
+        self.remember(&track_id, lyrics.clone(), saved);
+        Some(lyrics)
+    }
+
     pub fn offset(&self, track_id: String) -> i64 {
         self.offsets.read(|m| m.get(&track_id).copied().unwrap_or(0))
     }
@@ -1155,6 +1242,18 @@ pub fn export(track: &Track, l: &Lyrics, format: LyricsFormat) -> Option<LyricsE
 mod tests {
     use super::*;
     use crate::models::ArtistRef;
+
+    #[test]
+    fn kpoe_lines_follow_the_clock() {
+        let body = serde_json::json!({"type": "Word", "lyrics": [
+            {"time": 1000, "duration": 6000, "text": "one", "syllabus": [{"time": 1000, "duration": 6000, "text": "one"}]},
+            {"time": 9000, "duration": 1000, "text": "three", "syllabus": [{"time": 9000, "duration": 1000, "text": "three"}]},
+            {"time": 4500, "duration": 2000, "text": "two", "element": {"singer": "v2"}, "syllabus": [{"time": 4000, "duration": 2000, "text": "two"}]}
+        ]});
+        let l = parse_kpoe(&body);
+        assert_eq!(l.iter().map(|x| (x.time_ms, x.text.as_str())).collect::<Vec<_>>(), [(1000, "one"), (4000, "two"), (9000, "three")]);
+        assert!(l[1].align_end);
+    }
 
     #[test]
     fn normalizes_titles() {

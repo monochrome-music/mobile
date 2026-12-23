@@ -1,5 +1,68 @@
 import SwiftUI
 
+struct LyricsSourcesList: View {
+    let track: Track
+    let onPick: (Lyrics) -> Void
+    @Environment(AppModel.self) private var model
+    @State private var sources: [LyricsChoice]?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let sources {
+                if sources.isEmpty {
+                    Text("No other lyrics found for this song.")
+                        .mono(.bodySmall).foregroundStyle(Mono.faint)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                }
+                ForEach(sources) { s in
+                    Button { pick(s) } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(s.name).mono(.titleMedium).foregroundStyle(Mono.text)
+                                Text(s.detail).mono(.bodySmall).foregroundStyle(Mono.muted)
+                            }
+                            Spacer()
+                            if s.current {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(Mono.text)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 9)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .accessibilityAddTraits(s.current ? .isSelected : [])
+                }
+            } else {
+                ProgressView()
+                    .tint(Mono.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            }
+        }
+        .task(id: track.id) {
+            sources = nil
+            let found = await model.data.lyricsSources(for: track)
+            guard !Task.isCancelled else { return }
+            sources = found
+        }
+    }
+
+    private func pick(_ s: LyricsChoice) {
+        guard let lyrics = model.data.useLyricsSource(s.id, trackId: track.id) else { return }
+        sources = sources?.map { c in
+            var c = c
+            c.current = c.id == s.id
+            return c
+        }
+        onPick(lyrics)
+    }
+}
+
 struct LyricsProvidersList: View {
     @Environment(AppModel.self) private var model
     @State private var providers: [LyricsSourcePref] = []

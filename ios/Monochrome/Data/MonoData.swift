@@ -183,6 +183,8 @@ protocol MonoData: AnyObject, Sendable {
     func lyricsOffset(trackId: String) -> Int64
     func setLyricsOffset(_ ms: Int64, trackId: String)
     func exportLyrics(for track: Track, as file: LyricsFile) -> (filename: String, content: String)?
+    func lyricsSources(for track: Track) async -> [LyricsChoice]
+    func useLyricsSource(_ index: UInt32, trackId: String) -> Lyrics?
     func lyricsProviders() -> [LyricsSourcePref]
     func setLyricsProviders(_ providers: [LyricsSourcePref])
     func similar(to seeds: [Track], excluding: Set<String>, limit: Int) async -> [Track]

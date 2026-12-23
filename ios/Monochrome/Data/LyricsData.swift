@@ -39,12 +39,37 @@ extension Lyrics {
 }
 
 extension CoreData {
+    func lyricsSources(for track: Track) async -> [LyricsChoice] {
+        await core.lyrics().sources(track: .init(track)).map { s in
+            LyricsChoice(id: s.index, name: s.name, sync: s.sync, current: s.current)
+        }
+    }
+
+    func useLyricsSource(_ index: UInt32, trackId: String) -> Lyrics? {
+        core.lyrics().useSource(trackId: trackId, index: index).map(Lyrics.init)
+    }
+
     func lyricsProviders() -> [LyricsSourcePref] {
         core.lyrics().providers().map { LyricsSourcePref(id: $0.id, name: $0.name, enabled: $0.enabled) }
     }
 
     func setLyricsProviders(_ providers: [LyricsSourcePref]) {
         core.lyrics().setProviders(providers: providers.map { LyricsProvider(id: $0.id, name: $0.name, enabled: $0.enabled) })
+    }
+}
+
+struct LyricsChoice: Identifiable, Hashable, Sendable {
+    let id: UInt32
+    let name: String
+    let sync: LyricsSync
+    var current: Bool
+
+    var detail: String {
+        switch sync {
+        case .word: String(localized: "Word-synced")
+        case .line: String(localized: "Line-synced")
+        case .plain: String(localized: "Plain text")
+        }
     }
 }
 

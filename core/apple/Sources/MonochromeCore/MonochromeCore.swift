@@ -5110,7 +5110,11 @@ public protocol LyricsApiProtocol: AnyObject, Sendable {
     
     func setProviders(providers: [LyricsProvider]) 
     
+    func sources(track: Track) async  -> [LyricsSource]
+    
     func translate(track: Track) async  -> Lyrics
+    
+    func useSource(trackId: String, index: UInt32)  -> Lyrics?
     
 }
 open class LyricsApi: LyricsApiProtocol, @unchecked Sendable {
@@ -5259,6 +5263,23 @@ open func setProviders(providers: [LyricsProvider])  {try! rustCall() {
 }
 }
     
+open func sources(track: Track)async  -> [LyricsSource]  {
+    return
+        try!  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_lyricsapi_sources(
+                        self.uniffiCloneHandle(),FfiConverterTypeTrack_lower(track)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeLyricsSource.lift,
+            errorHandler: nil
+            
+        )
+}
+    
 open func translate(track: Track)async  -> Lyrics  {
     return
         try!  await uniffiRustCallAsync(
@@ -5274,6 +5295,17 @@ open func translate(track: Track)async  -> Lyrics  {
             errorHandler: nil
             
         )
+}
+    
+open func useSource(trackId: String, index: UInt32) -> Lyrics?  {
+    return try!  FfiConverterOptionTypeLyrics.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_lyricsapi_use_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(trackId),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
 }
     
 
@@ -13044,6 +13076,68 @@ public func FfiConverterTypeLyricsProvider_lift(_ buf: RustBuffer) throws -> Lyr
 }
 
 
+public struct LyricsSource: Equatable, Hashable {
+    public var index: UInt32
+    public var name: String
+    public var sync: LyricsSync
+    public var current: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(index: UInt32, name: String, sync: LyricsSync, current: Bool) {
+        self.index = index
+        self.name = name
+        self.sync = sync
+        self.current = current
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LyricsSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLyricsSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LyricsSource {
+        return
+            try LyricsSource(
+                index: FfiConverterUInt32.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                sync: FfiConverterTypeLyricsSync.read(from: &buf), 
+                current: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LyricsSource, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.index, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeLyricsSync.write(value.sync, into: &buf)
+        FfiConverterBool.write(value.current, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLyricsSource_lift(_ buf: RustBuffer) throws -> LyricsSource {
+    return try FfiConverterTypeLyricsSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLyricsSource_lower(_ value: LyricsSource) -> RustBuffer {
+    return FfiConverterTypeLyricsSource.lower(value)
+}
+
+
 public struct Mix: Equatable, Hashable {
     public var id: String
     public var title: String
@@ -17837,6 +17931,79 @@ public func FfiConverterTypeLyricsFormat_lift(_ buf: RustBuffer) throws -> Lyric
 
 
 
+public enum LyricsSync: Equatable, Hashable {
+    
+    case word
+    case line
+    case plain
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LyricsSync: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLyricsSync: FfiConverterRustBuffer {
+    typealias SwiftType = LyricsSync
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LyricsSync {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .word
+        
+        case 2: return .line
+        
+        case 3: return .plain
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LyricsSync, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .word:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .line:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .plain:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLyricsSync_lift(_ buf: RustBuffer) throws -> LyricsSync {
+    return try FfiConverterTypeLyricsSync.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLyricsSync_lower(_ value: LyricsSync) -> RustBuffer {
+    return FfiConverterTypeLyricsSync.lower(value)
+}
+
+
+
+
 public enum PlaylistSort: Equatable, Hashable {
     
     case custom
@@ -19892,6 +20059,31 @@ fileprivate struct FfiConverterSequenceTypeLyricsProvider: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeLyricsSource: FfiConverterRustBuffer {
+    typealias SwiftType = [LyricsSource]
+
+    public static func write(_ value: [LyricsSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLyricsSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LyricsSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LyricsSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLyricsSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePinnedItem: FfiConverterRustBuffer {
     typealias SwiftType = [PinnedItem]
 
@@ -21818,7 +22010,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_method_lyricsapi_set_providers() != 54326) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mono_core_checksum_method_lyricsapi_sources() != 1841) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mono_core_checksum_method_lyricsapi_translate() != 6355) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_lyricsapi_use_source() != 8249) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_pins_is_pinned() != 46831) {

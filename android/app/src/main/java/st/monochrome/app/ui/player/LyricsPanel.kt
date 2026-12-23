@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Checkbox
@@ -155,6 +156,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
     var offset by remember(track.id) { mutableLongStateOf(mono.container.lyrics.offset(track.id)) }
     var lyrics by remember(track.id) { mutableStateOf(mono.container.lyrics.peek(track)) }
     var pending by remember { mutableStateOf<LyricsExport?>(null) }
+    var switched by remember(track.id) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val file = pending
@@ -163,11 +165,11 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
     }
     LaunchedEffect(track.id) { if (lyrics == null) lyrics = mono.container.lyrics.get(track) }
     val loaded = lyrics != null
-    LaunchedEffect(track.id, loaded, romanize) {
+    LaunchedEffect(track.id, loaded, romanize, switched) {
         val l = lyrics ?: return@LaunchedEffect
         if (romanize && l.allLines().any { it.romanized == null && !isLatin(it.text) }) lyrics = mono.container.lyrics.romanize(track)
     }
-    LaunchedEffect(track.id, loaded, translate) {
+    LaunchedEffect(track.id, loaded, translate, switched) {
         val l = lyrics ?: return@LaunchedEffect
         if (translate && l.allLines().any { it.translation == null }) lyrics = mono.container.lyrics.translate(track)
     }
@@ -235,6 +237,8 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                         Box {
                             var menu by remember { mutableStateOf(false) }
                             var providersOpen by remember { mutableStateOf(false) }
+                            var sourcesOpen by remember { mutableStateOf(false) }
+                            if (sourcesOpen) LyricsSourcesSheet(track, onPick = { lyrics = it; switched++ }, onDismiss = { sourcesOpen = false })
                             if (providersOpen) LyricsProvidersSheet {
                                 providersOpen = false
                                 scope.launch { lyrics = mono.container.lyrics.get(track) }
@@ -274,6 +278,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                 MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_text)) { menu = false; export(LyricsFormat.PLAIN, file = false) }
                                 MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_text)) { menu = false; export(LyricsFormat.PLAIN, file = true) }
                                 HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                                MenuRow(Icons.Rounded.SwapHoriz, stringResource(R.string.lyrics_switch)) { menu = false; sourcesOpen = true }
                                 MenuRow(Icons.Rounded.Tune, stringResource(R.string.lyrics_providers)) { menu = false; providersOpen = true }
                             }
                         }
