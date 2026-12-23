@@ -1,3 +1,4 @@
+import func MonochromeCore.smartSupported
 import SwiftUI
 
 enum Loadable<T: Sendable>: Sendable {
@@ -465,7 +466,7 @@ struct PlaylistScreen: View {
 }
 
 private enum Ask: Identifiable {
-    case edit, delete, share, login
+    case edit, rules, delete, share, login
     var id: Self { self }
 }
 
@@ -486,6 +487,7 @@ private struct PlaylistContent: View {
     @State private var moved = 0
     @State private var sharing = false
     private let rowHeight: CGFloat = 56
+    private var manual: Bool { editable && playlist.smart == nil }
 
     init(playlist: UserPlaylist, editable: Bool) {
         self.playlist = playlist
@@ -499,9 +501,9 @@ private struct PlaylistContent: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 header(tracks)
                 if tracks.isEmpty {
-                    MessageState(icon: "music.note.list", title: String(localized: "This playlist is empty"), message: editable ? String(localized: "Long-press any song and choose Add to playlist.") : nil)
+                    MessageState(icon: "music.note.list", title: editable && !manual ? String(localized: "No songs match yet") : String(localized: "This playlist is empty"), message: manual ? String(localized: "Long-press any song and choose Add to playlist.") : editable ? String(localized: "Songs from your library show up here once they fit the rules.") : nil)
                 }
-                if reorder && editable {
+                if reorder && manual {
                     ForEach(order) { r in
                         EditRow(item: r.item, onRemove: {
                             withAnimation(.spring(ratio: 0.9, stiffness: 500)) { order.removeAll { $0.id == r.id } }
@@ -513,7 +515,7 @@ private struct PlaylistContent: View {
                         .zIndex(dragging == r.id ? 1 : 0)
                     }
                 } else {
-                    PlaylistTracks(playlist: playlist, editable: editable)
+                    PlaylistTracks(playlist: playlist, editable: manual, exportable: editable)
                 }
                 Color.clear.frame(height: 16)
             }
@@ -524,6 +526,7 @@ private struct PlaylistContent: View {
             order = keyed(playlist.tracks)
             library.recordRecent(.playlist, id: playlist.id, title: playlist.name, subtitle: nil, artwork: playlist.cover ?? playlist.images.first)
         }
+        .task(id: playlist.smart != nil) { if editable, playlist.smart != nil { await library.refreshSmart(playlist.id) } }
         .onChange(of: playlist.tracks) { _, t in if dragging == nil { order = keyed(t) } }
         .sheet(isPresented: Binding(get: { ask == .edit }, set: { if !$0 { ask = nil } })) {
             PlaylistEditor(initial: playlist) { name, description, cover, isPublic in
@@ -531,7 +534,13 @@ private struct PlaylistContent: View {
                 ask = nil
             }
         }
-        .alert(alertTitle, isPresented: Binding(get: { ask != nil && ask != .edit }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
+        .sheet(isPresented: Binding(get: { ask == .rules }, set: { if !$0 { ask = nil } })) {
+            SmartPlaylistEditor(initial: playlist) { name, rules in
+                ask = nil
+                Task { await library.editSmart(playlist.id, name: name, rules: rules) }
+            }
+        }
+        .alert(alertTitle, isPresented: Binding(get: { ask != nil && ask != .edit && ask != .rules }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
             Button("Cancel", role: .cancel) {}
             switch a {
             case .delete:
@@ -547,14 +556,14 @@ private struct PlaylistContent: View {
                 }
             case .login:
                 Button("Sign in") { router.open(.login) }
-            case .edit: EmptyView()
+            case .edit, .rules: EmptyView()
             }
         } message: { a in
             switch a {
             case .delete: Text("\"\(playlist.name)\" will be removed from all your devices.")
             case .share: Text("Only public playlists can be opened from a link. Anyone with the link will be able to view it.")
             case .login: Text("Playlists are shared from your Monochrome account. Sign in so the link works for others.")
-            case .edit: EmptyView()
+            case .edit, .rules: EmptyView()
             }
         }
         .sheet(isPresented: $sharing) {
@@ -596,7 +605,11 @@ private struct PlaylistContent: View {
                 if editable {
                     IconButton(icon: pinned ? "pin.fill" : "pin", size: 19, color: pinned ? Mono.text : Mono.muted) { library.togglePin(playlist.id) }
                     IconButton(icon: "pencil", size: 19, color: Mono.muted) { ask = .edit }
-                    if tracks.count > 1 {
+                    if let smart = playlist.smart, smartSupported(rules: smart) {
+                        IconButton(icon: "slider.horizontal.3", size: 19, color: Mono.muted) { ask = .rules }
+                            .accessibilityLabel("Edit rules")
+                    }
+                    if manual, tracks.count > 1 {
                         IconButton(icon: "arrow.up.arrow.down", size: 19, color: reorder ? Mono.text : Mono.muted) {
                             order = keyed(playlist.tracks)
                             withAnimation(.spring(ratio: 0.9, stiffness: 400)) { reorder.toggle() }

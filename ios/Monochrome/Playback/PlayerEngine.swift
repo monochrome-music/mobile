@@ -38,6 +38,7 @@ final class PlayerEngine {
     private var anchorRate: Double = 0
 
     @ObservationIgnored private let data: MonoData
+    @ObservationIgnored private var heard: (UUID, Bool)?
     @ObservationIgnored private let library: LibraryStore
     @ObservationIgnored private let downloads: DownloadStore
     @ObservationIgnored private var player = AVQueuePlayer()
@@ -461,6 +462,7 @@ final class PlayerEngine {
         isPlaying = false
         buffering = false
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        countPlay()
     }
 
     private func resolve(_ track: Track) async throws -> StreamInfo {
@@ -685,6 +687,7 @@ final class PlayerEngine {
         guard let id, let uid = loaded.first(where: { ObjectIdentifier($0.value) == id })?.key,
               uid != current?.id, let i = items.firstIndex(where: { $0.id == uid })
         else { return }
+        data.playbackEnded()
         index = i
         let item = items[i]
         stream = itemStreams[uid] ?? streams[streamKey(item.track.id)]
@@ -710,8 +713,11 @@ final class PlayerEngine {
 
     private func itemEnded(_ id: ObjectIdentifier?) {
         guard let id, let cur = current, let av = loaded[cur.id], ObjectIdentifier(av) == id else { return }
+        data.playbackEnded()
         if consumeSleepAtEnd() { return }
         if repeatMode == .one {
+            heard = nil
+            countPlay()
             if offset(of: av) > 0 { return seek(to: 0) }
             av.seek(to: .zero, completionHandler: nil)
             player.play()
@@ -771,7 +777,19 @@ final class PlayerEngine {
         }
     }
 
+    private func countPlay() {
+        guard let cur = current else {
+            if heard != nil { data.playback(nil, session: "", playing: false) }
+            heard = nil
+            return
+        }
+        if let heard, heard.0 == cur.id, heard.1 == isPlaying { return }
+        heard = (cur.id, isPlaying)
+        data.playback(cur.track, session: cur.id.uuidString, playing: isPlaying)
+    }
+
     func updateNowPlaying() {
+        countPlay()
         ScrobbleHook.shared.update(current, playing: isPlaying)
         guard let t = currentTrack else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil

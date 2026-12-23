@@ -341,6 +341,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: Some("GBAAA9700001".into()),
+            release_date: None,
         }
     }
 

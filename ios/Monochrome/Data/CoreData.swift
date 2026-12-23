@@ -124,6 +124,32 @@ final class CoreData: MonoData, @unchecked Sendable {
         Int(core.playlists().addTracks(id: playlistId, tracks: tracks.map(MonochromeCore.Track.init)))
     }
 
+    func smartCount(_ rules: SmartRules) async -> Int? {
+        let smart = core.smart()
+        return await Task.detached { smart.count(rules: rules).map(Int.init) }.value
+    }
+
+    func createSmart(name: String, rules: SmartRules) async -> UserPlaylist {
+        let smart = core.smart()
+        return await Task.detached { UserPlaylist(smart.create(name: name, rules: rules)) }.value
+    }
+
+    func editSmart(_ id: String, name: String, rules: SmartRules) async {
+        let smart = core.smart()
+        await Task.detached { smart.edit(id: id, name: name, rules: rules) }.value
+    }
+
+    func refreshSmart(_ id: String) async {
+        let smart = core.smart()
+        await Task.detached { smart.refresh(id: id) }.value
+    }
+
+    func playback(_ track: Track?, session: String, playing: Bool) {
+        core.smart().playback(track: track.map(MonochromeCore.Track.init), session: session, playing: playing)
+    }
+
+    func playbackEnded() { core.smart().ended() }
+
     func search(_ query: String) async throws -> SearchResults {
         let r = try await mapped { try await self.core.catalog().search(query: query) }
         return SearchResults(top: r.top.map(TopResult.init), tracks: r.tracks.map(Track.init), albums: r.albums.map(Album.init), artists: r.artists.map(Artist.init))
@@ -342,7 +368,7 @@ extension Track {
         self.init(
             id: t.id, title: t.title, artists: t.artists.map(ArtistRef.init), albumId: t.albumId, albumTitle: t.albumTitle,
             artwork: t.artwork, durationMs: t.durationMs, explicit: t.explicit, trackNumber: t.trackNumber.map(Int.init),
-            discNumber: t.discNumber.map(Int.init), playable: t.playable, isrc: t.isrc
+            discNumber: t.discNumber.map(Int.init), playable: t.playable, isrc: t.isrc, releaseDate: t.releaseDate
         )
     }
 }
@@ -352,7 +378,7 @@ extension MonochromeCore.Track {
         self.init(
             id: t.id, title: t.title, artists: t.artists.map(MonochromeCore.ArtistRef.init), albumId: t.albumId, albumTitle: t.albumTitle,
             artwork: t.artwork, durationMs: t.durationMs, explicit: t.explicit, trackNumber: t.trackNumber.map(Int32.init),
-            discNumber: t.discNumber.map(Int32.init), playable: t.playable, isrc: t.isrc
+            discNumber: t.discNumber.map(Int32.init), playable: t.playable, isrc: t.isrc, releaseDate: t.releaseDate
         )
     }
 }
@@ -447,7 +473,7 @@ extension UserPlaylist {
     init(_ p: MonochromeCore.UserPlaylist) {
         self.init(
             id: p.id, name: p.name, tracks: p.tracks.map(SavedTrack.init), cover: p.cover, description: p.description,
-            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic
+            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic, smart: p.smart
         )
     }
 }

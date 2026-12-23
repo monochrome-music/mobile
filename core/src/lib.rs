@@ -38,6 +38,7 @@ mod recommendations;
 mod rt;
 mod scrobble;
 mod session;
+mod smart;
 mod store;
 mod streams;
 mod sync;
@@ -75,6 +76,7 @@ pub use profile::*;
 pub use recommendations::*;
 pub use scrobble::*;
 pub use session::*;
+pub use smart::*;
 pub use streams::*;
 pub use sync::{is_url, CloudSync, SyncStatus};
 pub use unreleased::*;
@@ -140,6 +142,7 @@ pub struct MonoCore {
     downloads: Arc<Downloads>,
     connect: Arc<connect::Connect>,
     custom_covers: Arc<CustomCovers>,
+    smart: Arc<SmartPlaylists>,
 }
 
 #[uniffi::export]
@@ -175,7 +178,8 @@ impl MonoCore {
         let downloads = Downloads::new(ctx.clone(), session.clone(), streams.clone(), library.clone(), index, listener.clone());
         let connect = connect::Connect::new(account.clone());
         let custom_covers = Arc::new(CustomCovers::new(&ctx.data_dir, listener.clone()));
-        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers })
+        let smart = Arc::new(SmartPlaylists::new(ctx.file("listening.json"), library.clone(), playlists.clone()));
+        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers, smart })
     }
 
     pub fn catalog(&self) -> Arc<Catalog> {
@@ -212,6 +216,10 @@ impl MonoCore {
 
     pub fn playlists(&self) -> Arc<Playlists> {
         self.playlists.clone()
+    }
+
+    pub fn smart(&self) -> Arc<SmartPlaylists> {
+        self.smart.clone()
     }
 
     pub fn recommendations(&self) -> Arc<Recommendations> {

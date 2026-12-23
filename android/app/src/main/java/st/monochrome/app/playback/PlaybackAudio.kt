@@ -141,6 +141,7 @@ class PlaybackAudio(
     private val scope: CoroutineScope,
     mixSink: MixSink,
     hidden: (Track) -> Boolean,
+    private val onEnd: () -> Unit,
 ) {
     private val settings = PlaybackSettings.get(context)
     private var config = settings.state.value
@@ -155,7 +156,7 @@ class PlaybackAudio(
     private var fadeJob: Job? = null
     private var gapJob: Job? = null
     private val jobs = ArrayList<Job>()
-    private val automix = Automix(context, player, mixSink, sources, scope, { gainFor(it).coerceIn(0f, 1f) }, hidden)
+    private val automix = Automix(context, player, mixSink, sources, scope, { gainFor(it).coerceIn(0f, 1f) }, hidden, onEnd)
 
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -193,6 +194,7 @@ class PlaybackAudio(
             if (!playWhenReady) finishFade()
             if (playWhenReady || reason != Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return
             if (SleepTimer.consumeTrackEnd()) {
+                onEnd()
                 if (player.hasNextMediaItem()) player.seekToNextMediaItem()
             } else if (!config.gapless) {
                 gapJob = scope.launch {
@@ -319,6 +321,7 @@ class PlaybackAudio(
         fadeIn = 0f
         applyVolume()
         selfSeek = true
+        onEnd()
         player.seekToNextMediaItem()
         val started = SystemClock.elapsedRealtime()
         fadeJob = scope.launch {

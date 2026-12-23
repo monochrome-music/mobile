@@ -189,6 +189,7 @@ private struct PlaylistsPage: View {
     @Environment(LibraryStore.self) private var library
     @Environment(Router.self) private var router
     @State private var creating = false
+    @State private var creatingSmart = false
     @State private var creatingFolder = false
     @State private var menu: String?
 
@@ -204,6 +205,7 @@ private struct PlaylistsPage: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         PillButton(title: String(localized: "New playlist"), icon: "plus") { creating = true }
+                        PillButton(title: String(localized: "New smart playlist"), icon: "sparkles") { creatingSmart = true }
                         PillButton(title: String(localized: "New folder"), icon: "folder.badge.plus") { creatingFolder = true }
                         ImportPlaylistButton()
                     }
@@ -248,6 +250,12 @@ private struct PlaylistsPage: View {
                 let p = library.createPlaylist(name: name, description: description, cover: cover, isPublic: isPublic)
                 creating = false
                 router.open(.playlist(p.id))
+            }
+        }
+        .sheet(isPresented: $creatingSmart) {
+            SmartPlaylistEditor(initial: nil) { name, rules in
+                creatingSmart = false
+                Task { router.open(.playlist(await library.createSmart(name: name, rules: rules).id)) }
             }
         }
         .sheet(isPresented: $creatingFolder) {

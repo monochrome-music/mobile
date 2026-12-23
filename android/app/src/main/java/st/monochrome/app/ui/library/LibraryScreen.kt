@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.library
 
+import androidx.compose.material.icons.rounded.AutoAwesome
+import st.monochrome.app.ui.playlist.SmartPlaylistDialog
 import st.monochrome.app.ui.theme.headingCase
 import st.monochrome.app.ui.theme.MonoStyle
 import st.monochrome.app.i18n.savedPlaylistSubtitle
@@ -231,6 +233,8 @@ private fun PlaylistsPage(contentPadding: PaddingValues, openFolder: (String) ->
     val state by mono.playlists.state.collectAsStateWithLifecycle()
     val lib by mono.library.state.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
+    var creatingSmart by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var creatingFolder by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<String?>(null) }
     val folders = remember(state.folders) { state.playlistFolders.sortedByDescending { it.createdAt } }
@@ -249,6 +253,7 @@ private fun PlaylistsPage(contentPadding: PaddingValues, openFolder: (String) ->
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 PillButton(stringResource(R.string.library_new_playlist), icon = Icons.Rounded.Add) { creating = true }
+                PillButton(stringResource(R.string.smart_new), icon = Icons.Rounded.AutoAwesome) { creatingSmart = true }
                 PillButton(stringResource(R.string.library_new_folder), icon = Icons.Rounded.CreateNewFolder) { creatingFolder = true }
                 ImportPlaylistButton()
             }
@@ -282,6 +287,10 @@ private fun PlaylistsPage(contentPadding: PaddingValues, openFolder: (String) ->
         val p = mono.playlists.create(name, emptyList(), description, cover, isPublic)
         creating = false
         mono.openPlaylist(p.id)
+    }
+    if (creatingSmart) SmartPlaylistDialog(null, onDismiss = { creatingSmart = false }) { name, rules ->
+        creatingSmart = false
+        scope.launch { mono.openPlaylist(mono.playlists.createSmart(name, rules).id) }
     }
     if (creatingFolder) FolderDialog(null, onDismiss = { creatingFolder = false }) { name, cover ->
         mono.playlists.createFolder(name, cover)

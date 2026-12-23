@@ -577,6 +577,7 @@ fn parse_era(o: &Obj, artist: &UnreleasedArtist) -> Option<EraData> {
                 disc_number: Some(1),
                 playable: audio_url(&source_url).is_some(),
                 isrc: None,
+                release_date: None,
             };
             let info = TrackerInfo {
                 sheet_id: artist.sheet_id.clone(),

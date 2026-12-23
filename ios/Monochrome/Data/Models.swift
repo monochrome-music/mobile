@@ -1,4 +1,5 @@
 import Foundation
+import struct MonochromeCore.SmartRules
 
 struct ArtistRef: Codable, Hashable, Sendable {
     var id: String
@@ -18,6 +19,7 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     var discNumber: Int?
     var playable: Bool = true
     var isrc: String?
+    var releaseDate: String?
 
     var artistLine: String {
         artists.isEmpty ? String(localized: "Unknown artist") : artists.map(\.name).joined(separator: ", ")
@@ -197,7 +199,7 @@ struct SavedTrack: Codable, Hashable, Sendable {
     var addedAt: Date = .now
 }
 
-struct UserPlaylist: Codable, Hashable, Identifiable, Sendable {
+struct UserPlaylist: Hashable, Identifiable, Sendable {
     var id: String
     var name: String
     var tracks: [SavedTrack]
@@ -206,6 +208,7 @@ struct UserPlaylist: Codable, Hashable, Identifiable, Sendable {
     var createdAt: Date
     var updatedAt: Date
     var isPublic: Bool = false
+    var smart: SmartRules?
 
     var images: [String] {
         var seen = Set<String>()

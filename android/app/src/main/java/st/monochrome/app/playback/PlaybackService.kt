@@ -77,7 +77,7 @@ class PlaybackService : MediaLibraryService() {
         mixSink.attach(player.playbackLooper)
 
         watch = QueueWatch(player, container, scope)
-        player.addListener(ScrobbleListener(player))
+        player.addListener(ScrobbleListener(player, container.core.smart()))
         player.addListener(ResumeListener(this, scope))
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -163,7 +163,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
         }
-        audio = PlaybackAudio(this, player, sources, scope, mixSink, container.menu::hides)
+        audio = PlaybackAudio(this, player, sources, scope, mixSink, container.menu::hides, container.core.smart()::ended)
         scope.launch {
             container.radio.state.collect {
                 autoJob?.cancel()

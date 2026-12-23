@@ -924,6 +924,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: isrc.map(String::from),
+            release_date: None,
         }
     }
 
@@ -1123,6 +1124,7 @@ mod tests {
             created_at: 1_700_000_000_000,
             updated_at: 0,
             is_public: false,
+            smart: None,
         };
         let csv = playlist_csv(&pl, &HashMap::new());
         let lines: Vec<&str> = csv.lines().collect();

@@ -1,5 +1,9 @@
 package st.monochrome.app.ui.playlist
 
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import st.monochrome.core.smartSupported
 import androidx.compose.ui.res.pluralStringResource
 import st.monochrome.app.R
 import androidx.compose.ui.res.stringResource
@@ -99,7 +103,7 @@ import st.monochrome.app.ui.theme.LocalAccent
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.app.ui.theme.rememberAccent
 
-private enum class Ask { None, Edit, Delete, Share, Login }
+private enum class Ask { None, Edit, Rules, Delete, Share, Login }
 
 @Composable
 fun PlaylistScreen(id: String, contentPadding: PaddingValues) {
@@ -167,12 +171,17 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
     val order = remember { mutableStateListOf<Row2>() }
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
-    val tools = rememberPlaylistTools(playlist, editable)
+    val smart = playlist.smart
+    val manual = editable && smart == null
+    val scope = rememberCoroutineScope()
+    val tools = rememberPlaylistTools(playlist, manual)
     val export = rememberPlaylistExport(playlist)
 
     LaunchedEffect(playlist.id, playlist.name) {
         mono.library.recordRecent("playlist", playlist.id, playlist.name, "", playlist.cover ?: playlist.images.firstOrNull())
     }
+
+    LaunchedEffect(playlist.id, editable, smart != null) { if (editable && smart != null) mono.playlists.refreshSmart(playlist.id) }
 
     LaunchedEffect(playlist.tracks) {
         if (dragging == null) {
@@ -255,12 +264,17 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                         leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = Mono.Muted) },
                                         onClick = { more = false; ask = Ask.Edit },
                                     )
+                                    if (smart != null && smartSupported(smart)) DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.smart_edit_rules)) },
+                                        leadingIcon = { Icon(Icons.Rounded.AutoAwesome, null, tint = Mono.Muted) },
+                                        onClick = { more = false; ask = Ask.Rules },
+                                    )
                                     if (tracks.isNotEmpty()) DropdownMenuItem(
                                         text = { Text(stringResource(R.string.action_start_radio)) },
                                         leadingIcon = { Icon(Icons.Rounded.Radio, null, tint = Mono.Muted) },
                                         onClick = { more = false; mono.startRadio(tracks, playlist.name, "playlist") },
                                     )
-                                    if (tracks.size > 1) DropdownMenuItem(
+                                    if (manual && tracks.size > 1) DropdownMenuItem(
                                         text = { Text(stringResource(R.string.playlist_reorder)) },
                                         leadingIcon = { Icon(Icons.Rounded.SwapVert, null, tint = Mono.Muted) },
                                         onClick = { more = false; reorder = true },
@@ -311,12 +325,12 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
             }
             if (tracks.isEmpty()) item(key = "empty") {
                 MessageState(
-                    stringResource(R.string.playlist_empty_title),
-                    if (editable) stringResource(R.string.playlist_empty_body) else null,
+                    stringResource(if (editable && !manual) R.string.smart_empty_title else R.string.playlist_empty_title),
+                    if (manual) stringResource(R.string.playlist_empty_body) else if (editable) stringResource(R.string.smart_empty_body) else null,
                     icon = Icons.AutoMirrored.Rounded.QueueMusic,
                 )
             }
-            if (reorder && editable) {
+            if (reorder && manual) {
                 itemsIndexed(order, key = { _, r -> r.key }) { _, r ->
                     val isDragging = dragging == r.key
                     EditRow(
@@ -347,7 +361,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                         TrackRow(r.item.track, onClick = { mono.player.play(tracks, i, from = playlist.name) })
                     }
                 }
-                playlistTrackItems(tools, playlist, editable, mono)
+                playlistTrackItems(tools, playlist, manual, mono)
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
         }
@@ -357,6 +371,10 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
         Ask.Edit -> PlaylistEditorDialog(playlist, onDismiss = { ask = Ask.None }) { name, description, cover, isPublic ->
             mono.playlists.update(playlist.id, name, description, cover, isPublic)
             ask = Ask.None
+        }
+        Ask.Rules -> SmartPlaylistDialog(playlist, onDismiss = { ask = Ask.None }) { name, rules ->
+            ask = Ask.None
+            scope.launch { mono.playlists.editSmart(playlist.id, name, rules) }
         }
         Ask.Delete -> ConfirmDialog(
             stringResource(R.string.playlist_delete_title),

@@ -192,4 +192,28 @@ final class TourTests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
         shot("keyboard_dismissed_results", wait: 1)
     }
+
+    func testSmartPlaylist() {
+        app.launch()
+        app.buttons["Library"].firstMatch.tap()
+        app.buttons["Playlists and Mixes"].firstMatch.tap()
+        shot("smart_library")
+        app.buttons["New smart playlist"].firstMatch.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Smart test")
+        shot("smart_editor", wait: 2)
+        app.buttons["Add rule"].firstMatch.tap()
+        shot("smart_editor_rules")
+        app.buttons.matching(identifier: "Remove rule").element(boundBy: 1).tap()
+        app.buttons["Create"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Edit rules"].waitForExistence(timeout: 8))
+        shot("smart_playlist", wait: 2)
+        app.buttons["Edit rules"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        shot("smart_edit")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Edit rules"].waitForExistence(timeout: 5))
+    }
 }

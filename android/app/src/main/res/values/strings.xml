@@ -1594,6 +1594,103 @@
     <string name="library_artists_empty_body">Follow artists to find them here.</string>
     <!-- Pill button: create a new playlist. Short. -->
     <string name="library_new_playlist">New playlist</string>
+    <!-- Pill button and dialog title: create a playlist that fills itself from rules. -->
+    <string name="smart_new">New smart playlist</string>
+    <!-- Dialog title. -->
+    <string name="smart_edit">Edit smart playlist</string>
+    <!-- Menu item: change the rules of a smart playlist. -->
+    <string name="smart_edit_rules">Edit rules</string>
+    <!-- Explains what a smart playlist does. -->
+    <string name="smart_description">Fills itself with songs from your likes, playlists and history.</string>
+    <!-- Label of a rule\'s number of days. -->
+    <string name="smart_days">Days</string>
+    <!-- Label of the text or number a rule compares with. -->
+    <string name="smart_value">Value</string>
+    <!-- Value of the Liked rule. -->
+    <string name="smart_yes">Yes</string>
+    <!-- Value of the Liked rule. -->
+    <string name="smart_no">No</string>
+    <!-- How several rules combine. -->
+    <string name="smart_match_all">Match all rules</string>
+    <!-- How several rules combine. -->
+    <string name="smart_match_any">Match any rule</string>
+    <!-- Button. -->
+    <string name="smart_add_rule">Add rule</string>
+    <!-- Content description. -->
+    <string name="smart_remove_rule">Remove rule</string>
+    <!-- Label above the sort order. -->
+    <string name="smart_sort_by">Sort by</string>
+    <!-- Label: maximum number of songs. -->
+    <string name="smart_limit">Song limit</string>
+    <!-- Shown when the song limit is empty. -->
+    <string name="smart_no_limit">No limit</string>
+    <!-- Note under the rules. -->
+    <string name="smart_device_note">Plays and skips are counted separately on each device.</string>
+    <!-- Empty state title of a smart playlist. -->
+    <string name="smart_empty_title">No songs match yet</string>
+    <!-- Empty state hint of a smart playlist. -->
+    <string name="smart_empty_body">Songs from your library show up here once they fit the rules.</string>
+    <!-- Rule field. -->
+    <string name="smart_field_liked">Liked</string>
+    <!-- Rule field. -->
+    <string name="smart_field_artist">Artist</string>
+    <!-- Rule field. -->
+    <string name="smart_field_album">Album</string>
+    <!-- Rule field. -->
+    <string name="smart_field_title">Title</string>
+    <!-- Rule field. -->
+    <string name="smart_field_year">Year</string>
+    <!-- Rule field. -->
+    <string name="smart_field_play_count">Play count</string>
+    <!-- Rule field. -->
+    <string name="smart_field_skip_count">Skip count</string>
+    <!-- Rule field. -->
+    <string name="smart_field_liked_at">Date liked</string>
+    <!-- Rule field. -->
+    <string name="smart_field_last_played">Last played</string>
+    <!-- Rule field. -->
+    <string name="smart_field_last_skipped">Last skipped</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_is">is</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_is_not">is not</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_contains">contains</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_not_contains">does not contain</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_at_least">is at least</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_at_most">is at most</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_in_last">in the last (days)</string>
+    <!-- Rule condition, follows the field name. -->
+    <string name="smart_op_not_in_last">not in the last (days)</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_recently_liked">Recently liked</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_most_played">Most played</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_least_played">Least played</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_recently_played">Recently played</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_least_recently_played">Least recently played</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_newest">Newest release</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_oldest">Oldest release</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_title">Title</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_artist">Artist</string>
+    <!-- Sort order. -->
+    <string name="smart_sort_random">Random, changes daily</string>
+    <!-- How many songs fit the rules right now. -->
+    <plurals name="smart_matching">
+        <item quantity="one">%1$d song matches.</item>
+        <item quantity="other">%1$d songs match.</item>
+    </plurals>
     <!-- Pill button: create a new playlist folder. Short. -->
     <string name="library_new_folder">New folder</string>
     <!-- Empty state title on the playlists tab. -->

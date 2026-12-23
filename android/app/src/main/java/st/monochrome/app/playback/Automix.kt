@@ -50,6 +50,7 @@ class Automix(
     private val scope: CoroutineScope,
     private val gainOf: (MediaItem) -> Float,
     private val hidden: (Track) -> Boolean,
+    private val onEnd: () -> Unit,
 ) {
     private class PermanentFailure(message: String) : Exception(message)
 
@@ -170,6 +171,7 @@ class Automix(
         val seconds = session.handover() ?: return
         mix.bridging = true
         sink.handover()
+        if (player.currentMediaItem?.uid != mix.b.uid) onEnd()
         selfSeek = true
         player.seekTo(index, (seconds * 1000).toLong())
         selfSeek = false

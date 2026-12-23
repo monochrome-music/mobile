@@ -237,6 +237,7 @@ pub fn parse_track(o: &Obj) -> Option<Track> {
         disc_number: long_of(o, "discNumber").map(|v| v as i32),
         playable: bool_opt(o, "playable").unwrap_or(true),
         isrc: str_of(o, "isrc"),
+        release_date: str_of(o, "releaseDate"),
     })
 }
 
@@ -305,6 +306,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: None,
+            release_date: None,
         };
         assert_eq!(serde_json::to_string(&t).unwrap(), r#"{"id":"1","title":"T","artists":[]}"#);
         let back: Track = serde_json::from_str(r#"{"id":"1","title":"T","artists":[],"durationMs":5,"extra":1}"#).unwrap();

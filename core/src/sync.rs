@@ -121,7 +121,7 @@ pub(crate) fn min_track(t: &Track, added_at: i64) -> Obj {
         Value::Null
     } else {
         json!({
-            "id": t.album_id, "title": t.album_title, "cover": t.artwork, "releaseDate": null,
+            "id": t.album_id, "title": t.album_title, "cover": t.artwork, "releaseDate": t.release_date,
             "vibrantColor": null, "artist": null, "numberOfTracks": null
         })
     };
@@ -180,6 +180,7 @@ pub(crate) fn parse_track(o: &Obj, fallback: Option<&str>) -> Option<Track> {
         disc_number: None,
         playable: kind.as_deref().is_none_or(|k| k == "track") && !bool_of(o, "isPodcast"),
         isrc: str_of(o, "isrc"),
+        release_date: album.and_then(|a| str_of(a, "releaseDate")),
     })
 }
 
@@ -251,6 +252,7 @@ pub(crate) fn parse_playlist(o: &Obj, key: &str) -> UserPlaylist {
         created_at: created,
         updated_at: if updated > 0 { updated } else { created },
         is_public: bool_of(o, "isPublic") || bool_of(o, "is_public"),
+        smart: obj_of(o, "smart").and_then(crate::smart::parse_rules),
     }
 }
 
@@ -266,6 +268,11 @@ pub(crate) fn build_playlist(p: &UserPlaylist, raw: Option<&Obj>, track: impl Fn
     m.insert("numberOfTracks".into(), json!(p.tracks.len()));
     m.insert("images".into(), json!(p.images()));
     m.insert("isPublic".into(), json!(p.is_public));
+    if let Some(rules) = &p.smart {
+        if obj_of(&m, "smart").and_then(crate::smart::parse_rules).as_ref() != Some(rules) {
+            m.insert("smart".into(), json!(rules));
+        }
+    }
     m
 }
 
@@ -290,6 +297,14 @@ pub(crate) fn parse_folder(o: &Obj, key: &str) -> UserFolder {
         updated_at: if updated > 0 { updated } else { created },
         kind: str_of(o, "kind"),
         albums: ids("albums"),
+    }
+}
+
+fn merge_playlist(local: &UserPlaylist, cloud: &UserPlaylist) -> UserPlaylist {
+    if cloud.updated_at > local.updated_at {
+        cloud.clone()
+    } else {
+        UserPlaylist { smart: local.smart.clone().or_else(|| cloud.smart.clone()), ..local.clone() }
     }
 }
 
@@ -431,6 +446,7 @@ pub(crate) fn parse_public(o: &Obj) -> UserPlaylist {
         created_at: ts(get_or(o, "created", "createdAt")),
         updated_at: ts(get_or(o, "updated", "updatedAt")),
         is_public: true,
+        smart: None,
     }
 }
 
@@ -862,8 +878,20 @@ impl CloudSync {
             })
             .collect();
         let meta = i.meta.clone();
+        let dates: HashMap<String, String> = cloud_liked
+            .iter()
+            .chain(&cloud_history)
+            .chain(cloud_playlists.iter().flat_map(|p| &p.tracks))
+            .filter_map(|t| Some((t.track.id.clone(), t.track.release_date.clone()?)))
+            .collect();
+        let add_date = |t: &mut SavedTrack| {
+            if t.track.release_date.is_none() {
+                t.track.release_date = dates.get(&t.track.id).cloned();
+            }
+        };
         self.library.edit(|cur| {
             let mut liked = merge_keyed(&cur.liked, &cloud_liked, &meta.tracks, |t| t.track.id.clone(), |l, _| l.clone());
+            liked.iter_mut().for_each(add_date);
             liked.sort_by_key(|t| std::cmp::Reverse(t.at));
             let mut albums = merge_keyed(&cur.albums, &cloud_albums, &meta.albums, |a| a.album.id.clone(), |l, _| l.clone());
             albums.sort_by_key(|a| std::cmp::Reverse(a.at));
@@ -878,7 +906,10 @@ impl CloudSync {
             Some(LibraryState { liked, albums, artists, history, saved, ..cur.clone() })
         });
         self.playlists.sync_update(|cur| {
-            let mut v = merge_keyed(cur, &cloud_playlists, &meta.playlists, |p| p.id.clone(), |l, c| if c.updated_at > l.updated_at { c.clone() } else { l.clone() });
+            let mut v = merge_keyed(cur, &cloud_playlists, &meta.playlists, |p| p.id.clone(), merge_playlist);
+            for t in v.iter_mut().flat_map(|p| &mut p.tracks) {
+                add_date(t);
+            }
             v.sort_by_key(|p| std::cmp::Reverse(p.created_at));
             v
         });
@@ -1035,6 +1066,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: None,
+            release_date: None,
         }
     }
 

@@ -276,6 +276,7 @@ fn parse_episode(o: &Obj, show: Option<&PodcastShow>) -> Option<PodcastEpisode> 
         disc_number: None,
         playable: true,
         isrc: None,
+        release_date: None,
     };
     Some(PodcastEpisode {
         id,

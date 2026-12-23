@@ -368,7 +368,7 @@ struct AddToPlaylistSheet: View {
     private var ordered: [UserPlaylist] {
         let s = library.state
         let pins = s.pinned.compactMap { library.playlist($0) }
-        return pins + s.playlists.filter { !s.pinned.contains($0.id) }.sorted { $0.updatedAt > $1.updatedAt }
+        return (pins + s.playlists.filter { !s.pinned.contains($0.id) }.sorted { $0.updatedAt > $1.updatedAt }).filter { $0.smart == nil }
     }
 
     private func add(to p: UserPlaylist) {

@@ -2881,3 +2881,126 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "More unreleased from %@";
+
+/* Button / sheet title: create a playlist that fills itself from rules. Used in SmartPlaylistEditor. */
+"New smart playlist" = "New smart playlist";
+
+/* Sheet title. Used in SmartPlaylistEditor. */
+"Edit smart playlist" = "Edit smart playlist";
+
+/* Button: change the rules of a smart playlist. Used in SmartPlaylistEditor. */
+"Edit rules" = "Edit rules";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Fills itself with songs from your likes, playlists and history." = "Fills itself with songs from your likes, playlists and history.";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Match" = "Match";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Match all rules" = "Match all rules";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Match any rule" = "Match any rule";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Add rule" = "Add rule";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Remove rule" = "Remove rule";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Field" = "Field";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Condition" = "Condition";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Value" = "Value";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Days" = "Days";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Sort by" = "Sort by";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Song limit" = "Song limit";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"No limit" = "No limit";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Plays and skips are counted separately on each device." = "Plays and skips are counted separately on each device.";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"No songs match yet" = "No songs match yet";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Songs from your library show up here once they fit the rules." = "Songs from your library show up here once they fit the rules.";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Liked" = "Liked";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Year" = "Year";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Play count" = "Play count";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Skip count" = "Skip count";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Date liked" = "Date liked";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Last played" = "Last played";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Last skipped" = "Last skipped";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"is" = "is";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"is not" = "is not";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"contains" = "contains";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"does not contain" = "does not contain";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"is at least" = "is at least";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"is at most" = "is at most";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"in the last (days)" = "in the last (days)";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"not in the last (days)" = "not in the last (days)";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Recently liked" = "Recently liked";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Most played" = "Most played";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Least played" = "Least played";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Least recently played" = "Least recently played";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Newest release" = "Newest release";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Oldest release" = "Oldest release";
+
+/* Smart playlist editor. Used in SmartPlaylistEditor. */
+"Random, changes daily" = "Random, changes daily";

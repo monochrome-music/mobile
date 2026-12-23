@@ -172,7 +172,11 @@ class AutoLibrary(private val context: Context, private val packageName: String,
             parent == RECENT -> lib.history.map { it.track }.distinctBy { it.id }.take(50)
             parent == DOWNLOADS -> container.downloads.state.value.items.filter { it.state == st.monochrome.core.DownloadState.COMPLETED }.map { it.track }
             parent == RECOMMENDED -> recommended ?: loadRecommended().also { recommended = it.ifEmpty { null } }
-            parent.startsWith(PLAYLIST) -> container.playlists.state.value.playlists.firstOrNull { it.id == parent.removePrefix(PLAYLIST) }?.tracks?.map { it.track }.orEmpty()
+            parent.startsWith(PLAYLIST) -> {
+                val id = parent.removePrefix(PLAYLIST)
+                container.playlists.refreshSmart(id)
+                container.playlists.state.value.playlists.firstOrNull { it.id == id }?.tracks?.map { it.track }.orEmpty()
+            }
             parent.startsWith(ALBUM) -> {
                 val id = parent.removePrefix(ALBUM)
                 runCatching { container.catalog.album(id).tracks }.getOrNull()

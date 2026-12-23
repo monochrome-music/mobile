@@ -1,4 +1,5 @@
 import Foundation
+import struct MonochromeCore.SmartRules
 
 struct Dated<Value: Codable & Hashable & Sendable>: Codable, Hashable, Sendable {
     var value: Value
@@ -173,6 +174,12 @@ protocol MonoData: AnyObject, Sendable {
     func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist]
     func createFolder(name: String, cover: String?, albums: Bool) -> UserFolder
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int
+    func smartCount(_ rules: SmartRules) async -> Int?
+    func createSmart(name: String, rules: SmartRules) async -> UserPlaylist
+    func editSmart(_ id: String, name: String, rules: SmartRules) async
+    func refreshSmart(_ id: String) async
+    func playback(_ track: Track?, session: String, playing: Bool)
+    func playbackEnded()
 
     func search(_ query: String) async throws -> SearchResults
     func album(_ id: String) async throws -> AlbumPage

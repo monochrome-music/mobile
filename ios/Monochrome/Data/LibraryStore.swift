@@ -1,4 +1,5 @@
 import Foundation
+import struct MonochromeCore.SmartRules
 import Observation
 
 @MainActor
@@ -121,6 +122,24 @@ final class LibraryStore {
         )
         refreshPlaylists()
         return p
+    }
+
+    func smartCount(_ rules: SmartRules) async -> Int? { await data.smartCount(rules) }
+
+    func createSmart(name: String, rules: SmartRules) async -> UserPlaylist {
+        let p = await data.createSmart(name: name, rules: rules)
+        refreshPlaylists()
+        return p
+    }
+
+    func editSmart(_ id: String, name: String, rules: SmartRules) async {
+        await data.editSmart(id, name: name, rules: rules)
+        refreshPlaylists()
+    }
+
+    func refreshSmart(_ id: String) async {
+        await data.refreshSmart(id)
+        refreshPlaylists()
     }
 
     func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist] {

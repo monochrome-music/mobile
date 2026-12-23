@@ -112,7 +112,7 @@ fun AddToPlaylistSheet(tracks: List<Track>, onDismiss: () -> Unit) {
     var creating by remember { mutableStateOf(false) }
     val ordered = remember(state) {
         val pins = state.pinned.mapNotNull(state::byId)
-        pins + state.playlists.filterNot { it.id in state.pinned }.sortedByDescending { it.updatedAt }
+        (pins + state.playlists.filterNot { it.id in state.pinned }.sortedByDescending { it.updatedAt }).filter { it.smart == null }
     }
 
     fun addTo(p: UserPlaylist) {

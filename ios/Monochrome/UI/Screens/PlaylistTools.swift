@@ -3,6 +3,7 @@ import SwiftUI
 struct PlaylistTracks: View {
     let playlist: UserPlaylist
     let editable: Bool
+    var exportable = false
     @Environment(AppModel.self) private var model
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerEngine.self) private var player
@@ -79,7 +80,7 @@ struct PlaylistTracks: View {
                             .glassCircleToggle(selected: sort != .custom)
                     }
                     .accessibilityLabel("Sort: \(sort.label)")
-                    if editable { PlaylistExportButton(playlist: playlist) }
+                    if exportable { PlaylistExportButton(playlist: playlist) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)

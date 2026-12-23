@@ -3,9 +3,10 @@ use crate::listener::CoreListener;
 use crate::models::*;
 use crate::playlist_io::ImportedPlaylist;
 use crate::rt::now_ms;
+use crate::smart::SmartRules;
 use crate::store::Store;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -32,6 +33,9 @@ pub struct UserPlaylist {
     #[serde(default, skip_serializing_if = "is_false")]
     #[uniffi(default = false)]
     pub is_public: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub smart: Option<SmartRules>,
 }
 
 impl UserPlaylist {
@@ -112,7 +116,14 @@ fn new_playlist(name: String, tracks: Vec<Track>, description: String, cover: Op
         created_at: t,
         updated_at: t,
         is_public,
+        smart: None,
     }
+}
+
+fn refill(p: &UserPlaylist, tracks: Vec<Track>) -> Vec<SavedTrack> {
+    let t = now_ms();
+    let known: HashMap<&str, i64> = p.tracks.iter().map(|s| (s.track.id.as_str(), s.at)).collect();
+    tracks.into_iter().map(|track| SavedTrack { at: known.get(track.id.as_str()).copied().unwrap_or(t), track }).collect()
 }
 
 fn distinct_tracks(tracks: Vec<Track>) -> Vec<Track> {
@@ -173,6 +184,39 @@ impl Playlists {
 
     fn edit_folders(&self, f: impl FnOnce(&[UserFolder]) -> Vec<UserFolder>) {
         self.update(|s| Some(PlaylistsState { folders: f(&s.folders), ..s.clone() }))
+    }
+
+    pub(crate) fn add_smart(&self, name: String, smart: SmartRules, tracks: Vec<Track>) -> UserPlaylist {
+        let p = UserPlaylist { smart: Some(smart), ..new_playlist(name, tracks, String::new(), None, false) };
+        let created = p.clone();
+        self.update(move |s| {
+            let mut n = s.clone();
+            n.playlists.insert(0, p);
+            Some(n)
+        });
+        created
+    }
+
+    pub(crate) fn edit_smart(&self, id: &str, name: String, smart: SmartRules, tracks: Vec<Track>) {
+        self.edit(id, |p| {
+            p.smart.as_ref()?;
+            Some(UserPlaylist { name: name.trim().to_string(), smart: Some(smart), tracks: refill(p, tracks), ..p.clone() })
+        })
+    }
+
+    pub(crate) fn fill_smart(&self, id: &str, smart: &SmartRules, tracks: Vec<Track>) {
+        self.update(|s| {
+            let mut n = s.clone();
+            let p = n.playlists.iter_mut().find(|p| p.id == id && p.smart.as_ref() == Some(smart))?;
+            if p.tracks.iter().map(|t| &t.track.id).eq(tracks.iter().map(|t| &t.id)) {
+                return None;
+            }
+            p.tracks = refill(p, tracks);
+            if p.is_public {
+                p.updated_at = bump(p.updated_at);
+            }
+            Some(n)
+        })
     }
 
     pub(crate) fn sync_update(&self, f: impl FnOnce(&[UserPlaylist]) -> Vec<UserPlaylist>) {
@@ -358,7 +402,7 @@ impl Playlists {
     }
 
     pub fn add_tracks(&self, id: String, tracks: Vec<Track>) -> i32 {
-        let Some(p) = self.store.get().by_id(&id).cloned() else { return 0 };
+        let Some(p) = self.store.get().by_id(&id).filter(|p| p.smart.is_none()).cloned() else { return 0 };
         let existing: HashSet<&String> = p.tracks.iter().map(|t| &t.track.id).collect();
         let fresh: Vec<Track> = distinct_tracks(tracks).into_iter().filter(|t| !existing.contains(&t.id)).collect();
         if fresh.is_empty() {
@@ -376,7 +420,7 @@ impl Playlists {
 
     pub fn remove_at(&self, id: String, index: i32) {
         self.edit(&id, |p| {
-            if index < 0 || index as usize >= p.tracks.len() {
+            if p.smart.is_some() || index < 0 || index as usize >= p.tracks.len() {
                 return None;
             }
             let mut tracks = p.tracks.clone();
@@ -386,7 +430,7 @@ impl Playlists {
     }
 
     pub fn set_order(&self, id: String, tracks: Vec<SavedTrack>) {
-        self.edit(&id, |p| if p.tracks == tracks { None } else { Some(UserPlaylist { tracks, ..p.clone() }) })
+        self.edit(&id, |p| if p.smart.is_some() || p.tracks == tracks { None } else { Some(UserPlaylist { tracks, ..p.clone() }) })
     }
 
     pub fn toggle_pin(&self, id: String) {
@@ -434,6 +478,7 @@ mod tests {
                 disc_number: None,
                 playable: true,
                 isrc: None,
+                release_date: None,
             },
             at: 1,
         }
@@ -450,6 +495,7 @@ mod tests {
             created_at: 0,
             updated_at: 0,
             is_public: false,
+            smart: None,
         };
         assert_eq!(p.images(), vec!["a", "b", "c", "d"]);
         p.cover = Some(" x ".into());

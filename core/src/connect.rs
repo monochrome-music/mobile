@@ -519,7 +519,7 @@ mod tests {
 
     #[test]
     fn windows_long_queue() {
-        let mk = |i: usize| Track { id: i.to_string(), title: format!("t{i}"), artists: vec![], album_id: None, album_title: None, artwork: None, duration_ms: 0, explicit: false, track_number: None, disc_number: None, playable: true, isrc: None };
+        let mk = |i: usize| Track { id: i.to_string(), title: format!("t{i}"), artists: vec![], album_id: None, album_title: None, artwork: None, duration_ms: 0, explicit: false, track_number: None, disc_number: None, playable: true, isrc: None, release_date: None };
         let queue: Vec<Track> = (0..300).map(mk).collect();
         let p = ConnectPlayback { track: Some(mk(200)), queue, index: 200, position: 0.0, duration: 0.0, playing: true, volume: 1.0, shuffle: false, repeat: 0 };
         let v = playback_json(&p);

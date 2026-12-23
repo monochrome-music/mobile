@@ -1440,6 +1440,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: None,
+            release_date: None,
         };
         let l = Lyrics { synced: Some(synced.clone()), ..Default::default() };
         let out = export(&track, &l, LyricsFormat::Ttml).unwrap();
@@ -1472,6 +1473,7 @@ mod tests {
             disc_number: None,
             playable: true,
             isrc: None,
+            release_date: None,
         };
         let l = from_ttml(TTML).unwrap();
         let lrc = export(&track, &l, LyricsFormat::Lrc).unwrap();
