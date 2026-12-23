@@ -142,6 +142,7 @@ import st.monochrome.core.SourceChoice
 import st.monochrome.core.StreamProbe
 import st.monochrome.app.ui.mix.RadioLoadingLabel
 import st.monochrome.app.ui.components.Artwork
+import st.monochrome.app.ui.components.ExplicitBadge
 import st.monochrome.app.ui.theme.LocalAccent
 import st.monochrome.app.ui.theme.darken
 
@@ -426,7 +427,10 @@ private fun CompactHeader(track: Track, s: Shared) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.sharedText(s, "title"))
-            Text(track.artistLine, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.sharedText(s, "artist"))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (track.explicit) ExplicitBadge()
+                Text(track.artistLine, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.sharedText(s, "artist"))
+            }
         }
         LikeButton(track, Modifier.shared(s, "like"))
     }
@@ -443,14 +447,17 @@ private fun TitleRow(track: Track, s: Shared) {
                 maxLines = 1,
                 modifier = Modifier.sharedText(s, "title").basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500),
             )
-            Text(
-                track.artistLine,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.65f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.sharedText(s, "artist").clickable(enabled = track.artists.any { it.id.isNotEmpty() }) { mono.openArtistOf(track) },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (track.explicit) ExplicitBadge()
+                Text(
+                    track.artistLine,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White.copy(alpha = 0.65f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.sharedText(s, "artist").clickable(enabled = track.artists.any { it.id.isNotEmpty() }) { mono.openArtistOf(track) },
+                )
+            }
         }
         LikeButton(track, Modifier.shared(s, "like"))
     }

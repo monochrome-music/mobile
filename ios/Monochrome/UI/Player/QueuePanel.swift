@@ -147,7 +147,10 @@ private struct QueueRow: View {
                 .frame(width: 46, height: 46)
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).mono(.titleSmall).foregroundStyle(.white).lineLimit(1)
-                Text(track.artistLine).mono(.bodySmall).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                HStack(spacing: 0) {
+                    if track.explicit { ExplicitBadge() }
+                    Text(track.artistLine).mono(.bodySmall).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if canDrag {

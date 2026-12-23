@@ -61,6 +61,7 @@ import st.monochrome.app.playback.QueueEntry
 import st.monochrome.app.playback.QueueSource
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.Artwork
+import st.monochrome.app.ui.components.ExplicitBadge
 import st.monochrome.app.ui.components.monoSwitchColors
 
 private sealed interface QueueItem {
@@ -263,7 +264,10 @@ private fun SwipeRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(track.artistLine, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (track.explicit) ExplicitBadge()
+                    Text(track.artistLine, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             if (canDrag) Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).then(dragModifier),

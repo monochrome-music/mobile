@@ -303,8 +303,11 @@ private struct CompactHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).mono(.titleMedium).foregroundStyle(.white).lineLimit(1)
                     .matchedGeometryEffect(id: "title", in: ns)
-                Text(track.artistLine).mono(.bodyMedium).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
-                    .matchedGeometryEffect(id: "artist", in: ns)
+                HStack(spacing: 0) {
+                    if track.explicit { ExplicitBadge() }
+                    Text(track.artistLine).mono(.bodyMedium).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+                }
+                .matchedGeometryEffect(id: "artist", in: ns)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             LikeButton(track: track)
@@ -329,6 +332,7 @@ private struct TitleRow: View {
                     if let a = track.artists.first(where: { !$0.id.isEmpty }) { router.open(.artist(a.id)) }
                 } label: {
                     HStack(spacing: 0) {
+                        if track.explicit { ExplicitBadge() }
                         DownloadMark(trackId: track.id, size: 14)
                         Text(track.artistLine).mono(.bodyLarge).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
                     }
