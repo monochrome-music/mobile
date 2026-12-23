@@ -239,7 +239,23 @@ class PlayerConnection(context: Context, private val library: Library) {
 
     fun startRadio(seeds: List<Track>, name: String) {
         val playable = seeds.filter { it.playable }
-        if (playable.isNotEmpty()) play(playable.take(5), from = name, session = RadioSession(name, playable))
+        if (playable.isEmpty()) return
+        val session = RadioSession(name, playable)
+        withController { c ->
+            val cur = c.currentMediaItemIndex
+            if (c.currentMediaItem?.mediaId != playable.first().id || c.playerError != null || c.playbackState == Player.STATE_ENDED) {
+                return@withController play(playable.take(5), from = name, session = session)
+            }
+            radio.set(session)
+            c.shuffleModeEnabled = false
+            for (i in c.mediaItemCount - 1 downTo cur + 1) {
+                if (c.getMediaItemAt(i).source != QueueSource.Queue) c.removeMediaItem(i)
+            }
+            if (cur > 0) c.removeMediaItems(0, cur)
+            val rest = items(playable.take(5).drop(1), QueueSource.Context, name)
+            if (rest.isNotEmpty()) c.addMediaItems(rest)
+            c.play()
+        }
     }
 
     fun playNext(track: Track) = withController { c ->

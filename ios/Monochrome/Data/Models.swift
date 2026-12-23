@@ -220,6 +220,10 @@ struct UserFolder: Codable, Hashable, Identifiable, Sendable {
     var cover: String?
     var createdAt: Date
     var updatedAt: Date
+    var kind: String? = nil
+    var albums: [String] = []
+
+    var isAlbums: Bool { kind == "album" }
 }
 
 struct AccountUser: Codable, Hashable, Sendable {

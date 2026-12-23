@@ -101,6 +101,7 @@ final class CoreData: MonoData, @unchecked Sendable {
         case .deleteFolder(let id): pl.deleteFolder(id: id)
         case .moveToFolder(let p, let f): pl.moveToFolder(playlistId: p, folderId: f)
         case .addToFolder(let f, let ids): pl.addToFolder(folderId: f, playlistIds: ids)
+        case .setFolderAlbums(let f, let ids): pl.setFolderAlbums(folderId: f, albumIds: ids)
         }
     }
 
@@ -115,8 +116,8 @@ final class CoreData: MonoData, @unchecked Sendable {
         ).map(UserPlaylist.init)
     }
 
-    func createFolder(name: String, cover: String?) -> UserFolder {
-        UserFolder(core.playlists().createFolder(name: name, cover: cover))
+    func createFolder(name: String, cover: String?, albums: Bool) -> UserFolder {
+        UserFolder(albums ? core.playlists().createAlbumFolder(name: name, cover: cover) : core.playlists().createFolder(name: name, cover: cover))
     }
 
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int {
@@ -453,7 +454,7 @@ extension UserPlaylist {
 
 extension UserFolder {
     init(_ f: MonochromeCore.UserFolder) {
-        self.init(id: f.id, name: f.name, playlists: f.playlists, cover: f.cover, createdAt: date(f.createdAt), updatedAt: date(f.updatedAt))
+        self.init(id: f.id, name: f.name, playlists: f.playlists, cover: f.cover, createdAt: date(f.createdAt), updatedAt: date(f.updatedAt), kind: f.kind, albums: f.albums)
     }
 }
 

@@ -49,7 +49,7 @@ final class LibraryStore {
     private func run(_ c: LibraryCommand) {
         data.perform(c)
         switch c {
-        case .updatePlaylist, .setPublic, .deletePlaylist, .removeAt, .setOrder, .togglePin, .updateFolder, .deleteFolder, .moveToFolder, .addToFolder:
+        case .updatePlaylist, .setPublic, .deletePlaylist, .removeAt, .setOrder, .togglePin, .updateFolder, .deleteFolder, .moveToFolder, .addToFolder, .setFolderAlbums:
             refreshPlaylists()
         default:
             let (lib, r) = data.library()
@@ -140,8 +140,8 @@ final class LibraryStore {
     func deletePlaylist(_ id: String) { run(.deletePlaylist(id)) }
 
     @discardableResult
-    func createFolder(name: String, cover: String? = nil) -> UserFolder {
-        let f = data.createFolder(name: name.trimmingCharacters(in: .whitespaces), cover: cover?.trimmingCharacters(in: .whitespaces).nilIfEmpty)
+    func createFolder(name: String, cover: String? = nil, albums: Bool = false) -> UserFolder {
+        let f = data.createFolder(name: name.trimmingCharacters(in: .whitespaces), cover: cover?.trimmingCharacters(in: .whitespaces).nilIfEmpty, albums: albums)
         refreshPlaylists()
         return f
     }
@@ -153,6 +153,7 @@ final class LibraryStore {
     func deleteFolder(_ id: String) { run(.deleteFolder(id)) }
     func moveToFolder(_ playlistId: String, _ folderId: String?) { run(.moveToFolder(playlistId, folderId)) }
     func addToFolder(_ folderId: String, _ ids: [String]) { run(.addToFolder(folderId, ids)) }
+    func setFolderAlbums(_ folderId: String, _ ids: [String]) { run(.setFolderAlbums(folderId, ids)) }
 
     func addTracks(_ id: String, _ tracks: [Track]) -> Int {
         let n = data.addTracks(tracks, to: id)

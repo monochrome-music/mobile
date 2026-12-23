@@ -388,7 +388,7 @@ impl MonoCore {
                 let mut fmap: IndexMap<String, UserFolder> = s.folders.iter().map(|f| (f.id.clone(), f.clone())).collect();
                 for f in folders {
                     match fmap.get(&f.id) {
-                        Some(cur) if cur.updated_at > f.updated_at => {}
+                        Some(cur) if cur.updated_at > f.updated_at || (cur.kind.is_some() && f.kind.is_none()) => {}
                         _ => {
                             fmap.insert(f.id.clone(), f);
                         }

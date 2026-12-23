@@ -347,19 +347,21 @@ private struct SyncedLyrics: View {
                                 lastDrag = .distantPast
                                 player.seek(to: Double(max(start + offset, 0)))
                             }
+                            .padding(.horizontal, 12)
                             .id(entry.id)
                         case let .gap(start, end):
                             GapDots(start: start, end: end, active: i == live.active, offset: offset)
+                                .padding(.horizontal, 12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .id(entry.id)
                         }
                     }
                     Text("Lyrics from \(source)")
                         .mono(.labelMedium)
                         .foregroundStyle(.white.opacity(0.4))
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 24)
                         .padding(.vertical, 28)
                 }
-                .padding(.horizontal, 12)
                 .padding(.top, 56)
                 .padding(.bottom, 360)
             }
@@ -393,10 +395,10 @@ private struct SyncedLyrics: View {
         let id = entries[index].id
         if !settled {
             settled = true
-            proxy.scrollTo(id, anchor: UnitPoint(x: 0, y: 0.24))
+            proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.24))
         } else {
             withAnimation(.spring(ratio: 1, stiffness: 90)) {
-                proxy.scrollTo(id, anchor: UnitPoint(x: 0, y: 0.24))
+                proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.24))
             }
         }
     }

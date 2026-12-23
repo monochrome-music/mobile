@@ -6483,6 +6483,8 @@ public protocol PlaylistsProtocol: AnyObject, Sendable {
     
     func create(name: String, tracks: [Track], description: String, cover: String?, isPublic: Bool)  -> UserPlaylist
     
+    func createAlbumFolder(name: String, cover: String?)  -> UserFolder
+    
     func createFolder(name: String, cover: String?)  -> UserFolder
     
     func createMany(playlists: [ImportedPlaylist], description: String, isPublic: Bool)  -> [UserPlaylist]
@@ -6496,6 +6498,8 @@ public protocol PlaylistsProtocol: AnyObject, Sendable {
     func removeAt(id: String, index: Int32) 
     
     func revision()  -> UInt64
+    
+    func setFolderAlbums(folderId: String, albumIds: [String]) 
     
     func setOrder(id: String, tracks: [SavedTrack]) 
     
@@ -6606,6 +6610,17 @@ open func create(name: String, tracks: [Track], description: String, cover: Stri
 })
 }
     
+open func createAlbumFolder(name: String, cover: String?) -> UserFolder  {
+    return try!  FfiConverterTypeUserFolder_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_playlists_create_album_folder(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterOptionString.lower(cover),uniffiCallStatus
+    )
+})
+}
+    
 open func createFolder(name: String, cover: String?) -> UserFolder  {
     return try!  FfiConverterTypeUserFolder_lift(try! rustCall() {
         uniffiCallStatus in
@@ -6674,6 +6689,16 @@ open func revision() -> UInt64  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+open func setFolderAlbums(folderId: String, albumIds: [String])  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_playlists_set_folder_albums(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(folderId),
+        FfiConverterSequenceString.lower(albumIds),uniffiCallStatus
+    )
+}
 }
     
 open func setOrder(id: String, tracks: [SavedTrack])  {try! rustCall() {
@@ -15459,16 +15484,20 @@ public struct UserFolder: Equatable, Hashable {
     public var cover: String?
     public var createdAt: Int64
     public var updatedAt: Int64
+    public var kind: String?
+    public var albums: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, playlists: [String] = [], cover: String? = nil, createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0)) {
+    public init(id: String, name: String, playlists: [String] = [], cover: String? = nil, createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0), kind: String? = nil, albums: [String] = []) {
         self.id = id
         self.name = name
         self.playlists = playlists
         self.cover = cover
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.kind = kind
+        self.albums = albums
     }
 
     
@@ -15492,7 +15521,9 @@ public struct FfiConverterTypeUserFolder: FfiConverterRustBuffer {
                 playlists: FfiConverterSequenceString.read(from: &buf), 
                 cover: FfiConverterOptionString.read(from: &buf), 
                 createdAt: FfiConverterInt64.read(from: &buf), 
-                updatedAt: FfiConverterInt64.read(from: &buf)
+                updatedAt: FfiConverterInt64.read(from: &buf), 
+                kind: FfiConverterOptionString.read(from: &buf), 
+                albums: FfiConverterSequenceString.read(from: &buf)
         )
     }
 
@@ -15503,6 +15534,8 @@ public struct FfiConverterTypeUserFolder: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.cover, into: &buf)
         FfiConverterInt64.write(value.createdAt, into: &buf)
         FfiConverterInt64.write(value.updatedAt, into: &buf)
+        FfiConverterOptionString.write(value.kind, into: &buf)
+        FfiConverterSequenceString.write(value.albums, into: &buf)
     }
 }
 
@@ -21166,6 +21199,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_method_playlists_create() != 58956) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mono_core_checksum_method_playlists_create_album_folder() != 51748) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mono_core_checksum_method_playlists_create_folder() != 14893) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21185,6 +21221,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_playlists_revision() != 49617) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_playlists_set_folder_albums() != 50308) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_playlists_set_order() != 38759) {

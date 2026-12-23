@@ -103,10 +103,13 @@ private struct LikedTracksPage: View {
 private struct AlbumsPage: View {
     @Environment(LibraryStore.self) private var library
     @Environment(Router.self) private var router
+    @State private var creating = false
 
     var body: some View {
+        let folders = library.state.folders.filter(\.isAlbums).sorted { $0.createdAt > $1.createdAt }
+        let hidden = Set(folders.flatMap(\.albums))
         ScrollView {
-            if library.state.albums.isEmpty {
+            if library.state.albums.isEmpty && folders.isEmpty {
                 MessageState(icon: "square.stack", title: String(localized: "No liked albums yet."), message: String(localized: "Save albums to find them here.")).padding(.top, 40)
             } else {
                 Button { router.open(.collection(.albums)) } label: {
@@ -121,9 +124,20 @@ private struct AlbumsPage: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                HStack { PillButton(title: String(localized: "New folder"), icon: "folder.badge.plus") { creating = true }; Spacer() }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
                 AdaptiveCardGrid(minWidth: 150) { width in
-                    ForEach(library.state.albums.map(\.value)) { AlbumCard(album: $0, width: width) }
+                    ForEach(folders) { f in FolderCard(folder: f, width: width) { router.open(.folder(f.id)) } }
+                    ForEach(library.state.albums.map(\.value).filter { !hidden.contains($0.id) }) { AlbumCard(album: $0, width: width) }
                 }
+            }
+        }
+        .sheet(isPresented: $creating) {
+            FolderEditor(initial: nil) { name, cover in
+                let f = library.createFolder(name: name, cover: cover, albums: true)
+                creating = false
+                router.open(.folder(f.id))
             }
         }
     }
@@ -180,7 +194,7 @@ private struct PlaylistsPage: View {
 
     var body: some View {
         let s = library.state
-        let folders = s.folders.sorted { $0.createdAt > $1.createdAt }
+        let folders = s.folders.filter { !$0.isAlbums }.sorted { $0.createdAt > $1.createdAt }
         let pinned = s.pinned.compactMap { library.playlist($0) }
         let hidden = Set(s.folders.flatMap(\.playlists))
         let others = s.playlists.filter { !s.pinned.contains($0.id) && !hidden.contains($0.id) }.sorted { $0.updatedAt > $1.updatedAt }
@@ -391,6 +405,8 @@ struct FolderScreen: View {
         Group {
             if let folder = library.folder(id) {
                 let lists = folder.playlists.compactMap { library.playlist($0) }
+                let saved = Dictionary(library.state.albums.map { ($0.value.id, $0.value) }, uniquingKeysWith: { a, _ in a })
+                let albums = folder.albums.compactMap { saved[$0] }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 0) {
@@ -406,23 +422,27 @@ struct FolderScreen: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Folder").mono(.labelLarge).foregroundStyle(Mono.muted)
                                 Text(folder.name).mono(.headlineMedium).foregroundStyle(Mono.text).lineLimit(2)
-                                Text(playlistCount(lists.count)).mono(.bodyMedium).foregroundStyle(Mono.muted)
+                                Text(folder.isAlbums ? albumCount(albums.count) : playlistCount(lists.count)).mono(.bodyMedium).foregroundStyle(Mono.muted)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
-                        PillButton(title: String(localized: "Add playlists"), icon: "plus") { adding = true }
+                        PillButton(title: folder.isAlbums ? String(localized: "Add") : String(localized: "Add playlists"), icon: "plus") { adding = true }
                             .padding(.leading, 20)
                             .padding(.top, 4)
                             .padding(.bottom, 12)
-                        if lists.isEmpty {
-                            MessageState(icon: "folder", title: String(localized: "This folder is empty."), message: String(localized: "Add playlists here, or use a playlist's menu to move it into this folder."))
+                        if folder.isAlbums ? albums.isEmpty : lists.isEmpty {
+                            MessageState(icon: "folder", title: String(localized: "This folder is empty."), message: folder.isAlbums ? nil : String(localized: "Add playlists here, or use a playlist's menu to move it into this folder."))
                                 .padding(.top, 24)
                         }
-                        ForEach(lists) { p in
+                        if folder.isAlbums {
+                            ForEach(albums) { a in
+                                ListRow(artwork: a.cover, title: a.title, subtitle: a.artistLine) { router.open(.album(a.id)) }
+                            }
+                        } else { ForEach(lists) { p in
                             PlaylistMenuRow(playlist: p, pinned: library.isPinned(p.id), action: { router.open(.playlist(p.id)) }, menu: { menu = p.id })
-                        }
+                        } }
                     }
                 }
                 .sheet(isPresented: $editing) {
@@ -431,7 +451,7 @@ struct FolderScreen: View {
                         editing = false
                     }
                 }
-                .sheet(isPresented: $adding) { AddToFolderSheet(folder: folder) }
+                .sheet(isPresented: $adding) { if folder.isAlbums { FolderAlbumsSheet(folder: folder) } else { AddToFolderSheet(folder: folder) } }
                 .alert("Delete folder?", isPresented: $deleting) {
                     Button("Cancel", role: .cancel) {}
                     Button("Delete", role: .destructive) {
@@ -439,7 +459,7 @@ struct FolderScreen: View {
                         library.deleteFolder(folder.id)
                     }
                 } message: {
-                    Text("\"\(folder.name)\" will be deleted. Its playlists stay in your library.")
+                    if folder.isAlbums { Text(verbatim: folder.name) } else { Text("\"\(folder.name)\" will be deleted. Its playlists stay in your library.") }
                 }
             } else {
                 Color.clear.onAppear { dismiss() }

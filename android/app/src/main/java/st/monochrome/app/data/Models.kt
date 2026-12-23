@@ -110,4 +110,7 @@ val UserPlaylist.shareUrl: String get() = playlistShareUrl(id)
 fun PlaylistsState.byId(id: String): UserPlaylist? = playlists.firstOrNull { it.id == id }
 fun PlaylistsState.folder(id: String): UserFolder? = folders.firstOrNull { it.id == id }
 fun PlaylistsState.folderOf(playlistId: String): UserFolder? = folders.firstOrNull { playlistId in it.playlists }
+val UserFolder.isAlbums: Boolean get() = kind == "album"
+val PlaylistsState.playlistFolders: List<UserFolder> get() = folders.filterNot { it.isAlbums }
+val PlaylistsState.albumFolders: List<UserFolder> get() = folders.filter { it.isAlbums }
 val PlaylistsState.inFolders: Set<String> get() = folders.flatMapTo(HashSet()) { it.playlists }

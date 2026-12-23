@@ -5,7 +5,8 @@ extension UserPlaylist {
 }
 
 extension UserFolder {
-    var subtitle: String { [String(localized: "Folder"), playlistCount(playlists.count)].joined(separator: " · ") }
+    var subtitle: String { [String(localized: "Folder"), count].joined(separator: " · ") }
+    var count: String { isAlbums ? albumCount(albums.count) : playlistCount(playlists.count) }
 }
 
 func isImageURL(_ s: String) -> Bool {
@@ -45,6 +46,25 @@ struct FolderCover: View {
                 .fill(Mono.elevated)
                 .overlay(Image(systemName: "folder.fill").font(.system(size: 24)).foregroundStyle(Mono.muted))
         }
+    }
+}
+
+struct FolderCard: View {
+    let folder: UserFolder
+    let width: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                FolderCover(folder: folder).frame(width: width, height: width).padding(.bottom, 6)
+                Text(folder.name).mono(.titleSmall).foregroundStyle(Mono.text).lineLimit(1)
+                Text(folder.count).mono(.bodySmall).foregroundStyle(Mono.muted).lineLimit(1)
+            }
+            .frame(width: width, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
     }
 }
 
@@ -534,7 +554,7 @@ struct PlaylistMenuSheet: View {
                 } else {
                     Text("Move to folder").mono(.labelLarge).foregroundStyle(Mono.muted).padding(.leading, 20).padding(.top, 14).padding(.bottom, 4)
                     SheetAction(icon: "folder.badge.plus", label: String(localized: "New folder")) { creating = true }
-                    ForEach(library.state.folders) { f in
+                    ForEach(library.state.folders.filter { !$0.isAlbums }) { f in
                         Button {
                             if f.id != current?.id {
                                 library.moveToFolder(playlist.id, f.id)
@@ -570,6 +590,72 @@ struct PlaylistMenuSheet: View {
         } else {
             Color.clear.onAppear { dismiss() }
         }
+    }
+}
+
+struct FolderAlbumsSheet: View {
+    let folder: UserFolder
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State private var chosen: [String]
+
+    init(folder: UserFolder) {
+        self.folder = folder
+        _chosen = State(initialValue: folder.albums)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Add to \(folder.name)").mono(.titleMedium).foregroundStyle(Mono.text).lineLimit(1)
+                Spacer()
+                Button("Save") {
+                    library.setFolderAlbums(folder.id, chosen)
+                    dismiss()
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Mono.text)
+                .padding(.horizontal, 12)
+                .frame(height: 40)
+            }
+            .padding(.leading, 20)
+            .padding(.trailing, 8)
+            .padding(.vertical, 8)
+            .padding(.top, 12)
+            Divider().overlay(Mono.line)
+            if library.state.albums.isEmpty {
+                Text("No liked albums yet.").mono(.bodyMedium).foregroundStyle(Mono.muted).padding(20)
+            }
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(library.state.albums.map(\.value)) { a in
+                        let on = chosen.contains(a.id)
+                        Button {
+                            if on { chosen.removeAll { $0 == a.id } } else { chosen.append(a.id) }
+                        } label: {
+                            HStack(spacing: 14) {
+                                Artwork(url: a.cover, radius: 4, pixels: 160).frame(width: 48, height: 48)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(a.title).mono(.titleMedium).foregroundStyle(Mono.text).lineLimit(1)
+                                    Text(a.artistLine).mono(.bodyMedium).foregroundStyle(Mono.muted).lineLimit(1)
+                                }
+                                Spacer()
+                                Circle().fill(on ? Mono.text : Mono.elevated).frame(width: 24, height: 24)
+                                    .overlay { if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Mono.onText) } }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPressStyle())
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .sheetChrome()
     }
 }
 

@@ -69,6 +69,12 @@ pub struct UserFolder {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[uniffi(default = 0)]
     pub updated_at: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[uniffi(default)]
+    pub albums: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, uniffi::Record)]
@@ -146,6 +152,23 @@ impl Playlists {
             }
             Some(n)
         })
+    }
+
+    fn new_folder(&self, name: String, cover: Option<String>, kind: Option<String>) -> UserFolder {
+        let t = now_ms();
+        let f = UserFolder {
+            id: uuid::Uuid::new_v4().to_string(),
+            name: name.trim().to_string(),
+            playlists: vec![],
+            cover: clean_cover(cover),
+            created_at: t,
+            updated_at: t,
+            kind,
+            albums: vec![],
+        };
+        let created = f.clone();
+        self.edit_folders(move |list| std::iter::once(f).chain(list.iter().cloned()).collect());
+        created
     }
 
     fn edit_folders(&self, f: impl FnOnce(&[UserFolder]) -> Vec<UserFolder>) {
@@ -242,18 +265,25 @@ impl Playlists {
     }
 
     pub fn create_folder(&self, name: String, cover: Option<String>) -> UserFolder {
-        let t = now_ms();
-        let f = UserFolder {
-            id: uuid::Uuid::new_v4().to_string(),
-            name: name.trim().to_string(),
-            playlists: vec![],
-            cover: clean_cover(cover),
-            created_at: t,
-            updated_at: t,
-        };
-        let created = f.clone();
-        self.edit_folders(move |list| std::iter::once(f).chain(list.iter().cloned()).collect());
-        created
+        self.new_folder(name, cover, None)
+    }
+
+    pub fn create_album_folder(&self, name: String, cover: Option<String>) -> UserFolder {
+        self.new_folder(name, cover, Some("album".into()))
+    }
+
+    pub fn set_folder_albums(&self, folder_id: String, album_ids: Vec<String>) {
+        self.edit_folders(|list| {
+            list.iter()
+                .map(|f| {
+                    if f.id == folder_id && f.albums != album_ids {
+                        UserFolder { albums: album_ids.clone(), updated_at: bump(f.updated_at), ..f.clone() }
+                    } else {
+                        f.clone()
+                    }
+                })
+                .collect()
+        })
     }
 
     pub fn update_folder(&self, id: String, name: String, cover: Option<String>) {

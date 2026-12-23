@@ -67,10 +67,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import st.monochrome.app.data.ItemRef
+import st.monochrome.app.data.albumFolders
 import st.monochrome.app.data.byId
 import st.monochrome.app.data.done
 import st.monochrome.app.data.formatBytes
 import st.monochrome.app.data.inFolders
+import st.monochrome.app.data.playlistFolders
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.AlbumCard
 import st.monochrome.app.ui.components.ArtistCard
@@ -144,7 +146,7 @@ fun LibraryScreen(contentPadding: PaddingValues) {
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
             when (page) {
                 0 -> LikedTracksPage(contentPadding)
-                1 -> AlbumsPage(contentPadding)
+                1 -> AlbumsPage(contentPadding) { folderId = it }
                 2 -> ArtistsPage(contentPadding)
                 3 -> PlaylistsPage(contentPadding) { folderId = it }
                 else -> DownloadsPage(contentPadding)
@@ -162,10 +164,17 @@ private fun LikedTracksPage(contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun AlbumsPage(contentPadding: PaddingValues) {
+private fun AlbumsPage(contentPadding: PaddingValues, openFolder: (String) -> Unit) {
     val mono = LocalMono.current
     val lib by mono.library.state.collectAsStateWithLifecycle()
-    if (lib.albums.isEmpty()) {
+    val state by mono.playlists.state.collectAsStateWithLifecycle()
+    var creating by remember { mutableStateOf(false) }
+    val folders = remember(state.folders) { state.albumFolders.sortedByDescending { it.createdAt } }
+    val albums = remember(lib.albums, folders) {
+        val hidden = folders.flatMapTo(HashSet()) { it.albums }
+        lib.albums.filter { it.album.id !in hidden }
+    }
+    if (lib.albums.isEmpty() && folders.isEmpty()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item(key = "empty") { MessageState(stringResource(R.string.library_albums_empty_title), stringResource(R.string.library_albums_empty_body), icon = Icons.Rounded.Album) }
         }
@@ -178,9 +187,18 @@ private fun AlbumsPage(contentPadding: PaddingValues) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(lib.albums, key = { it.album.id }) { s ->
+        item(key = "actions", span = { GridItemSpan(maxLineSpan) }) {
+            Row { PillButton(stringResource(R.string.library_new_folder), icon = Icons.Rounded.CreateNewFolder) { creating = true } }
+        }
+        items(folders, key = { "f:" + it.id }) { f -> FolderCard(f, { openFolder(f.id) }, Modifier.fillMaxWidth()) }
+        items(albums, key = { it.album.id }) { s ->
             AlbumCard(s.album, onClick = { mono.open(s.album) }, modifier = Modifier.fillMaxWidth())
         }
+    }
+    if (creating) FolderDialog(null, onDismiss = { creating = false }) { name, cover ->
+        val f = mono.playlists.createAlbumFolder(name, cover)
+        creating = false
+        openFolder(f.id)
     }
 }
 
@@ -215,7 +233,7 @@ private fun PlaylistsPage(contentPadding: PaddingValues, openFolder: (String) ->
     var creating by remember { mutableStateOf(false) }
     var creatingFolder by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<String?>(null) }
-    val folders = remember(state.folders) { state.folders.sortedByDescending { it.createdAt } }
+    val folders = remember(state.folders) { state.playlistFolders.sortedByDescending { it.createdAt } }
     val pinned = remember(state.pinned, state.playlists) { state.pinned.mapNotNull(state::byId) }
     val others = remember(state.playlists, state.pinned, state.folders) {
         val hidden = state.inFolders

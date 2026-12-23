@@ -19,6 +19,10 @@ class Playlists internal constructor(private val core: CorePlaylists, val state:
 
     fun createFolder(name: String, cover: String? = null): UserFolder = core.createFolder(name, cover)
 
+    fun createAlbumFolder(name: String, cover: String? = null): UserFolder = core.createAlbumFolder(name, cover)
+
+    fun setFolderAlbums(folderId: String, albumIds: List<String>) = core.setFolderAlbums(folderId, albumIds)
+
     fun updateFolder(id: String, name: String, cover: String?) = core.updateFolder(id, name, cover)
 
     fun deleteFolder(id: String) = core.deleteFolder(id)

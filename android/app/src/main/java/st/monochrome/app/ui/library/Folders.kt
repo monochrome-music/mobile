@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -69,28 +70,47 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import st.monochrome.app.data.SyncShapes
 import st.monochrome.app.data.UserFolder
 import st.monochrome.app.data.UserPlaylist
+import st.monochrome.app.data.artistLine
 import st.monochrome.app.data.byId
+import st.monochrome.app.data.cover
 import st.monochrome.app.data.folder
 import st.monochrome.app.data.folderOf
+import st.monochrome.app.data.isAlbums
+import st.monochrome.app.data.playlistFolders
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.Artwork
 import st.monochrome.app.ui.components.ConfirmDialog
 import st.monochrome.app.ui.components.MessageState
 import st.monochrome.app.ui.components.MonoTextField
 import st.monochrome.app.ui.components.PillButton
+import st.monochrome.app.ui.search.ListRow
 import st.monochrome.app.ui.playlist.PlaylistCover
 import st.monochrome.app.ui.playlist.playlistSubtitle
 import st.monochrome.app.ui.theme.Mono
 
 @Composable
 fun folderSubtitle(f: UserFolder): String =
-    stringResource(R.string.folders_subtitle, pluralStringResource(R.plurals.common_playlist_count, f.playlists.size, f.playlists.size))
+    stringResource(R.string.folders_subtitle, folderCount(f))
+
+@Composable
+private fun folderCount(f: UserFolder): String =
+    if (f.isAlbums) pluralStringResource(R.plurals.common_album_count, f.albums.size, f.albums.size)
+    else pluralStringResource(R.plurals.common_playlist_count, f.playlists.size, f.playlists.size)
 
 @Composable
 fun FolderCover(folder: UserFolder, modifier: Modifier = Modifier) {
     if (folder.cover != null) Artwork(folder.cover, modifier, radius = 4.dp)
     else Box(modifier.clip(RoundedCornerShape(4.dp)).background(Mono.Elevated), contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.Folder, null, tint = Mono.Muted, modifier = Modifier.size(28.dp))
+    }
+}
+
+@Composable
+fun FolderCard(folder: UserFolder, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick)) {
+        FolderCover(folder, Modifier.fillMaxWidth().aspectRatio(1f))
+        Text(folder.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+        Text(folderCount(folder), style = MaterialTheme.typography.bodySmall, color = Mono.Muted, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -197,7 +217,7 @@ fun PlaylistMenuSheet(playlistId: String, onDismiss: () -> Unit) {
                 )
                 SheetAction(stringResource(R.string.library_new_folder), Icons.Rounded.CreateNewFolder) { creating = true }
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                    items(state.folders, key = { it.id }) { f ->
+                    items(state.playlistFolders, key = { it.id }) { f ->
                         Row(
                             Modifier.fillMaxWidth().clickable {
                                 if (f.id != current?.id) {
@@ -324,6 +344,47 @@ private fun AddToFolderSheet(folder: UserFolder, onDismiss: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FolderAlbumsSheet(folder: UserFolder, onDismiss: () -> Unit) {
+    val mono = LocalMono.current
+    val lib by mono.library.state.collectAsStateWithLifecycle()
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val chosen = remember { mutableStateListOf<String>().apply { addAll(folder.albums) } }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.folders_add_to, folder.name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    mono.playlists.setFolderAlbums(folder.id, chosen.toList())
+                    onDismiss()
+                }) { Text(stringResource(R.string.action_save), color = Mono.Text) }
+            }
+            HorizontalDivider(color = Mono.Divider)
+            if (lib.albums.isEmpty()) Text(
+                stringResource(R.string.library_albums_empty_title),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Mono.Muted,
+                modifier = Modifier.padding(20.dp),
+            )
+            LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                items(lib.albums, key = { it.album.id }) { s ->
+                    val on = s.album.id in chosen
+                    ListRow(s.album.cover, s.album.title, s.album.artistLine, trailing = {
+                        Box(
+                            Modifier.padding(end = 12.dp).size(24.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Mono.Text else Mono.Elevated),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (on) Icon(Icons.Rounded.Check, null, tint = Mono.Black, modifier = Modifier.size(16.dp))
+                        }
+                    }) { if (on) chosen.remove(s.album.id) else chosen.add(s.album.id) }
+                }
+            }
+        }
+    }
+}
+
 private enum class FolderAsk { None, Edit, Delete, Add }
 
 @Composable
@@ -335,7 +396,12 @@ fun FolderView(folderId: String, contentPadding: PaddingValues, onBack: () -> Un
     var menu by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(folder == null) { if (folder == null) onBack() }
     if (folder == null) return
+    val lib by mono.library.state.collectAsStateWithLifecycle()
     val lists = remember(folder.playlists, state.playlists) { folder.playlists.mapNotNull(state::byId) }
+    val albums = remember(folder.albums, lib.albums) {
+        val byId = lib.albums.associateBy { it.album.id }
+        folder.albums.mapNotNull { byId[it]?.album }
+    }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
         item(key = "header") {
@@ -353,25 +419,27 @@ fun FolderView(folderId: String, contentPadding: PaddingValues, onBack: () -> Un
                         Text(stringResource(R.string.folders_label), style = MaterialTheme.typography.labelLarge, color = Mono.Muted)
                         Text(folder.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            pluralStringResource(R.plurals.common_playlist_count, lists.size, lists.size),
+                            if (folder.isAlbums) pluralStringResource(R.plurals.common_album_count, albums.size, albums.size)
+                            else pluralStringResource(R.plurals.common_playlist_count, lists.size, lists.size),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Mono.Muted,
                         )
                     }
                 }
-                PillButton(stringResource(R.string.folders_add_playlists), Modifier.padding(start = 20.dp, top = 4.dp, bottom = 12.dp), icon = Icons.Rounded.Add) {
+                PillButton(stringResource(if (folder.isAlbums) R.string.folders_add else R.string.folders_add_playlists), Modifier.padding(start = 20.dp, top = 4.dp, bottom = 12.dp), icon = Icons.Rounded.Add) {
                     ask = FolderAsk.Add
                 }
             }
         }
-        if (lists.isEmpty()) item(key = "empty") {
+        if (if (folder.isAlbums) albums.isEmpty() else lists.isEmpty()) item(key = "empty") {
             MessageState(
                 stringResource(R.string.folders_empty_title),
-                stringResource(R.string.folders_empty_body),
+                if (folder.isAlbums) null else stringResource(R.string.folders_empty_body),
                 icon = Icons.Rounded.Folder,
             )
         }
-        items(lists, key = { it.id }) { p ->
+        if (folder.isAlbums) items(albums, key = { it.id }) { a -> ListRow(a.cover, a.title, a.artistLine) { mono.open(a) } }
+        else items(lists, key = { it.id }) { p ->
             PlaylistMenuRow(p, pinned = p.id in state.pinned, onClick = { mono.openPlaylist(p.id) }, onMenu = { menu = p.id })
         }
     }
@@ -384,7 +452,7 @@ fun FolderView(folderId: String, contentPadding: PaddingValues, onBack: () -> Un
         }
         FolderAsk.Delete -> ConfirmDialog(
             title = stringResource(R.string.folders_delete_title),
-            body = stringResource(R.string.folders_delete_body, folder.name),
+            body = if (folder.isAlbums) folder.name else stringResource(R.string.folders_delete_body, folder.name),
             confirm = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {
@@ -394,7 +462,7 @@ fun FolderView(folderId: String, contentPadding: PaddingValues, onBack: () -> Un
             },
             onDismiss = { ask = FolderAsk.None },
         )
-        FolderAsk.Add -> AddToFolderSheet(folder) { ask = FolderAsk.None }
+        FolderAsk.Add -> if (folder.isAlbums) FolderAlbumsSheet(folder) { ask = FolderAsk.None } else AddToFolderSheet(folder) { ask = FolderAsk.None }
         FolderAsk.None -> {}
     }
 }

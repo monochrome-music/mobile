@@ -114,8 +114,23 @@ final class PlayerEngine {
 
     func startRadio(_ seeds: [Track], name: String) {
         let playable = seeds.filter(downloads.canPlay)
-        guard !playable.isEmpty else { return }
-        play(Array(playable.prefix(5)), from: name, radio: RadioState(name: name, seeds: playable))
+        guard let first = playable.first else { return }
+        let state = RadioState(name: name, seeds: playable)
+        guard let cur = current, cur.track.id == first.id, error == nil else {
+            return play(Array(playable.prefix(5)), from: name, radio: state)
+        }
+        let queued = upcoming.map(\.item).filter { $0.source == .queue }
+        let rest = playable.prefix(5).dropFirst().map { QueueItem(track: $0, source: .context, from: name, seq: seq()) }
+        items = [cur] + queued + rest
+        index = 0
+        shuffle = false
+        autoFailedFor = nil
+        autoTask?.cancel()
+        autoTask = nil
+        radioLoading = false
+        radio = state
+        if !playWhenReady { toggle() }
+        queueChanged()
     }
 
     func play(_ tracks: [Track], start: Int = 0, shuffle: Bool = false, from: String? = nil, radio: RadioState? = nil) {

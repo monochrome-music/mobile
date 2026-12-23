@@ -148,6 +148,7 @@ enum LibraryCommand: Sendable {
     case deleteFolder(String)
     case moveToFolder(String, String?)
     case addToFolder(String, [String])
+    case setFolderAlbums(String, [String])
 }
 
 enum HomeCommand: Sendable {
@@ -170,7 +171,7 @@ protocol MonoData: AnyObject, Sendable {
     func perform(_ command: LibraryCommand)
     func createPlaylist(name: String, tracks: [Track], description: String, cover: String?, isPublic: Bool) -> UserPlaylist
     func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist]
-    func createFolder(name: String, cover: String?) -> UserFolder
+    func createFolder(name: String, cover: String?, albums: Bool) -> UserFolder
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int
 
     func search(_ query: String) async throws -> SearchResults

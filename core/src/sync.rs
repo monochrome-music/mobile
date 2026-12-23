@@ -269,19 +269,34 @@ pub(crate) fn build_playlist(p: &UserPlaylist, raw: Option<&Obj>, track: impl Fn
 pub(crate) fn parse_folder(o: &Obj, key: &str) -> UserFolder {
     let created = ts(get_or(o, "createdAt", "created"));
     let updated = ts(get_or(o, "updatedAt", "updated"));
-    let mut playlists: Vec<String> = Vec::new();
-    for p in arr_of(o, "playlists").iter().filter_map(content).filter(|s| !s.trim().is_empty()) {
-        if !playlists.contains(&p) {
-            playlists.push(p);
+    let ids = |field: &str| {
+        let mut out: Vec<String> = Vec::new();
+        for p in arr_of(o, field).iter().filter_map(content).filter(|s| !s.trim().is_empty()) {
+            if !out.contains(&p) {
+                out.push(p);
+            }
         }
-    }
+        out
+    };
     UserFolder {
         id: str_of(o, "id").unwrap_or_else(|| key.into()),
         name: str_of(o, "name").unwrap_or_else(|| "Untitled Folder".into()),
-        playlists,
+        playlists: ids("playlists"),
         cover: url_of(str_of(o, "cover")),
         created_at: created,
         updated_at: if updated > 0 { updated } else { created },
+        kind: str_of(o, "kind"),
+        albums: ids("albums"),
+    }
+}
+
+fn merge_folder(local: &UserFolder, cloud: &UserFolder) -> UserFolder {
+    if cloud.updated_at > local.updated_at {
+        cloud.clone()
+    } else if local.kind.is_none() && cloud.kind.is_some() {
+        UserFolder { kind: cloud.kind.clone(), albums: cloud.albums.clone(), ..local.clone() }
+    } else {
+        local.clone()
     }
 }
 
@@ -291,6 +306,10 @@ pub(crate) fn build_folder(f: &UserFolder, raw: Option<&Obj>) -> Obj {
     m.insert("name".into(), json!(f.name));
     m.insert("cover".into(), json!(f.cover));
     m.insert("playlists".into(), json!(f.playlists));
+    if let Some(kind) = &f.kind {
+        m.insert("kind".into(), json!(kind));
+        m.insert("albums".into(), json!(f.albums));
+    }
     m.insert("createdAt".into(), json!(f.created_at));
     m.insert("updatedAt".into(), json!(f.updated_at));
     m
@@ -861,7 +880,7 @@ impl CloudSync {
             v
         });
         self.playlists.sync_folders(|cur| {
-            let mut v = merge_keyed(cur, &cloud_folders, &meta.folders, |f| f.id.clone(), |l, c| if c.updated_at > l.updated_at { c.clone() } else { l.clone() });
+            let mut v = merge_keyed(cur, &cloud_folders, &meta.folders, |f| f.id.clone(), merge_folder);
             v.sort_by_key(|f| std::cmp::Reverse(f.created_at));
             v
         });
@@ -1143,5 +1162,20 @@ mod tests {
         assert_eq!(merge_keyed(&local, &cloud, &[], saved_key, |l, _| l.clone()).len(), 2);
         let merged = merge_keyed(&local, &cloud, &["playlist:u1".to_string()], saved_key, |l, _| l.clone());
         assert_eq!(merged.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), vec!["p2"]);
+    }
+
+    #[test]
+    fn album_folders_survive_sync() {
+        let raw = json!({"id": "f", "name": "Jazz", "kind": "album", "playlists": [], "albums": ["x:a", "x:b"], "createdAt": 5, "updatedAt": 9});
+        let raw = raw.as_object().unwrap();
+        let cloud = parse_folder(raw, "f");
+        assert_eq!(cloud.kind.as_deref(), Some("album"));
+        assert_eq!(cloud.albums, ["x:a", "x:b"]);
+        let old = UserFolder { kind: None, albums: vec![], ..cloud.clone() };
+        assert_eq!(merge_folder(&old, &cloud), cloud);
+        assert_eq!(build_folder(&old, Some(raw))["albums"], raw["albums"]);
+        assert_eq!(build_folder(&cloud, None)["albums"], raw["albums"]);
+        let plain = UserFolder { kind: None, albums: vec![], ..cloud };
+        assert!(!build_folder(&plain, None).contains_key("kind"));
     }
 }
