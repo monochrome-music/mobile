@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaConstants
 import st.monochrome.app.data.StreamQuality
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.artistLine
@@ -28,6 +29,7 @@ fun Track.toMediaItem(quality: StreamQuality, source: QueueSource = QueueSource.
         putString(KEY_SOURCE, source.name)
         from?.let { putString(KEY_FROM, it) }
         putString(KEY_UID, java.util.UUID.randomUUID().toString())
+        if (explicit) putLong(MediaConstants.EXTRAS_KEY_IS_EXPLICIT, MediaConstants.EXTRAS_VALUE_ATTRIBUTE_PRESENT)
     }
     val metadata = MediaMetadata.Builder()
         .setTitle(title)

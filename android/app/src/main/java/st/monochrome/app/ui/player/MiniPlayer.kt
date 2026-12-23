@@ -51,6 +51,7 @@ import st.monochrome.app.data.artistLine
 import st.monochrome.app.data.cover
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.Artwork
+import st.monochrome.app.ui.components.ExplicitBadge
 import st.monochrome.app.ui.theme.LocalAccent
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.app.ui.theme.MonoStyle
@@ -110,13 +111,16 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
                     Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val on = connect.remote?.let { connect.activeName?.let { n -> stringResource(R.string.connect_playing_on_device, n) } ?: stringResource(R.string.connect_playing_on_other_device) }
                     val sub = state.error?.let { stringResource(it) } ?: on ?: t.artistLine.takeIf { !minimal }
-                    if (sub != null) Text(
-                        sub,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (state.error != null) MaterialTheme.colorScheme.error else Color.White.copy(alpha = if (on != null) 0.9f else 0.7f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (sub != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (t.explicit && state.error == null && on == null) ExplicitBadge()
+                        Text(
+                            sub,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (state.error != null) MaterialTheme.colorScheme.error else Color.White.copy(alpha = if (on != null) 0.9f else 0.7f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             if (connect.remote != null || connect.devices.size > 1) DevicesButton()

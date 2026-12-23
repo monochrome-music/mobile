@@ -786,6 +786,7 @@ final class PlayerEngine {
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? audio.settings.speed : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+            MPMediaItemPropertyIsExplicit: t.explicit,
         ]
         if let a = t.albumTitle { info[MPMediaItemPropertyAlbumTitle] = a }
         if cover == nowPlayingArtworkURL, let art = nowPlayingArtwork { info[MPMediaItemPropertyArtwork] = art }

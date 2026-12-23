@@ -26,10 +26,13 @@ struct MiniPlayer: View {
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
                             } else if !minimal || player.error != nil {
-                                Text(player.error ?? track.artistLine)
-                                    .mono(.bodySmall)
-                                    .foregroundStyle(player.error != nil ? Mono.error : .white.opacity(0.7))
-                                    .lineLimit(1)
+                                HStack(spacing: 0) {
+                                    if track.explicit, player.error == nil { ExplicitBadge() }
+                                    Text(player.error ?? track.artistLine)
+                                        .mono(.bodySmall)
+                                        .foregroundStyle(player.error != nil ? Mono.error : .white.opacity(0.7))
+                                        .lineLimit(1)
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,10 +141,13 @@ struct AccessoryPlayer: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(track.title).mono(.titleSmall).foregroundStyle(Mono.text).lineLimit(1)
                     if !inline {
-                        Text(devices.remote != nil ? String(localized: "Playing on \(devices.status.activeName ?? String(localized: "another device"))") : player.error ?? track.artistLine)
-                            .mono(.bodySmall)
-                            .foregroundStyle(player.error != nil ? Mono.error : Mono.muted)
-                            .lineLimit(1)
+                        HStack(spacing: 0) {
+                            if track.explicit, devices.remote == nil, player.error == nil { ExplicitBadge() }
+                            Text(devices.remote != nil ? String(localized: "Playing on \(devices.status.activeName ?? String(localized: "another device"))") : player.error ?? track.artistLine)
+                                .mono(.bodySmall)
+                                .foregroundStyle(player.error != nil ? Mono.error : Mono.muted)
+                                .lineLimit(1)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
