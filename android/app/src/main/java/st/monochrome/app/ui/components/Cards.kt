@@ -40,12 +40,13 @@ fun MediaCard(
     modifier: Modifier = Modifier,
     width: Dp = 150.dp,
     circle: Boolean = false,
+    fallback: String? = null,
 ) {
     Column(
         modifier.width(MonoStyle.card(width)).clip(MonoStyle.shape(8.dp)).clickable(onClick = onClick).padding(bottom = 4.dp),
         horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        Artwork(artwork, Modifier.fillMaxWidth().aspectRatio(1f), radius = 6.dp, circle = circle)
+        Artwork(artwork, Modifier.fillMaxWidth().aspectRatio(1f), radius = 6.dp, circle = circle, fallback = fallback)
         Spacer(Modifier.height(MonoStyle.space(10.dp)))
         Text(
             title,

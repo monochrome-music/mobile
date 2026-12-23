@@ -617,5 +617,45 @@
 			<string>Перемкнуто після збою %lld джерела</string>
 		</dict>
 	</dict>
+	<key>%lld unreleased projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld невиданий проєкт</string>
+			<key>few</key>
+			<string>%lld невидані проєкти</string>
+			<key>many</key>
+			<string>%lld невиданих проєктів</string>
+			<key>other</key>
+			<string>%lld невиданого проєкту</string>
+		</dict>
+	</dict>
+	<key>%lld available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Доступно: %lld</string>
+			<key>few</key>
+			<string>Доступно: %lld</string>
+			<key>many</key>
+			<string>Доступно: %lld</string>
+			<key>other</key>
+			<string>Доступно: %lld</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

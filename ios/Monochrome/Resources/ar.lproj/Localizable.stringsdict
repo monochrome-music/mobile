@@ -741,5 +741,53 @@
 			<string>تم التبديل بعد فشل %lld مصدر</string>
 		</dict>
 	</dict>
+	<key>%lld unreleased projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld مشروع غير منشور</string>
+			<key>one</key>
+			<string>مشروع واحد غير منشور</string>
+			<key>two</key>
+			<string>مشروعان غير منشورين</string>
+			<key>few</key>
+			<string>%lld مشاريع غير منشورة</string>
+			<key>many</key>
+			<string>%lld مشروعًا غير منشور</string>
+			<key>other</key>
+			<string>%lld مشروع غير منشور</string>
+		</dict>
+	</dict>
+	<key>%lld available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld أغنية متاحة</string>
+			<key>one</key>
+			<string>أغنية واحدة متاحة</string>
+			<key>two</key>
+			<string>أغنيتان متاحتان</string>
+			<key>few</key>
+			<string>%lld أغانٍ متاحة</string>
+			<key>many</key>
+			<string>%lld أغنية متاحة</string>
+			<key>other</key>
+			<string>%lld أغنية متاحة</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

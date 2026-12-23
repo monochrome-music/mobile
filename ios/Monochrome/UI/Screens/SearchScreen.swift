@@ -149,7 +149,8 @@ struct SearchScreen: View {
         switch state {
         case .idle:
             VStack(spacing: 0) {
-                PodcastsEntry().padding(.horizontal, 16).padding(.top, 16)
+                BrowseEntry(icon: "mic.fill", title: String(localized: "Podcasts"), subtitle: String(localized: "Top shows, genres and episodes"), route: .podcasts).padding(.horizontal, 16).padding(.top, 16)
+                BrowseEntry(icon: "waveform", title: String(localized: "Unreleased Music"), subtitle: "ArtistGrid", route: .unreleased).padding(.horizontal, 16).padding(.top, 12)
                 RecentSearches(pick: { query = $0 })
             }
         case .loading:

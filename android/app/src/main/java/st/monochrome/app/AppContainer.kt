@@ -35,6 +35,7 @@ import st.monochrome.app.data.PlaybackSession
 import st.monochrome.app.data.PlaylistIO
 import st.monochrome.app.data.Playlists
 import st.monochrome.app.data.PodcastsApi
+import st.monochrome.app.data.UnreleasedApi
 import st.monochrome.app.data.Radio
 import st.monochrome.app.data.Profiles
 import st.monochrome.app.data.Recommendations
@@ -63,6 +64,7 @@ class AppContainer(private val context: Context) {
     private val saved = core.downloads()
     val catalog = CatalogApi(core.catalog())
     val podcasts = PodcastsApi(core.podcasts())
+    val unreleased = UnreleasedApi(core.unreleased())
     val session = PlaybackSession(core.session(), bridge.challenge)
     val resolver = StreamResolver(core.streams(), bridge.sources, bridge.sourceMessages)
     val lyrics = LyricsApi(core.lyrics())

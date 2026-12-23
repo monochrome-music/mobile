@@ -431,5 +431,33 @@
 			<string>소스 %lld개에서 실패해 전환됨</string>
 		</dict>
 	</dict>
+	<key>%lld unreleased projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>미발매 프로젝트 %lld개</string>
+		</dict>
+	</dict>
+	<key>%lld available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld곡 재생 가능</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

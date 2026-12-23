@@ -1183,4 +1183,26 @@
     <string name="common_unknown_artist">Nieznany wykonawca</string>
     <string name="album_untitled_offline">Album</string>
     <string name="playlist_import_missing_text_header">Brakujące utwory z importu playlisty %1$s:</string>
+    <string name="unreleased_title">Niewydana muzyka</string>
+    <string name="unreleased_credit">Niewydane utwory i informacje dostarcza ArtistGrid. Rozważ wsparcie ich darowizną.</string>
+    <string name="unreleased_search_artists">Szukaj wykonawców</string>
+    <string name="unreleased_search_songs">Szukaj we wszystkich niewydanych utworach</string>
+    <string name="unreleased_load_failed">Nie udało się wczytać niewydanej muzyki</string>
+    <string name="unreleased_no_artists">Nie znaleziono wykonawców pasujących do wyszukiwania.</string>
+    <string name="unreleased_no_songs">Nie znaleziono utworów.</string>
+    <string name="unreleased_no_tracks">Brak utworów w tym projekcie.</string>
+    <string name="unreleased_projects">Projekty</string>
+    <string name="unreleased_more_from">Więcej niewydanych utworów wykonawcy %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d niewydany projekt</item>
+        <item quantity="few">%1$d niewydane projekty</item>
+        <item quantity="many">%1$d niewydanych projektów</item>
+        <item quantity="other">%1$d niewydanego projektu</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d dostępny</item>
+        <item quantity="few">%1$d dostępne</item>
+        <item quantity="many">%1$d dostępnych</item>
+        <item quantity="other">%1$d dostępnego</item>
+    </plurals>
 </resources>

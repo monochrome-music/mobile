@@ -715,8 +715,7 @@ impl LyricsApi {
     }
 
     fn path(&self, id: &str) -> PathBuf {
-        let stem: String = id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-        self.dir.join(format!("{stem}.json"))
+        self.dir.join(format!("{}.json", crate::unreleased::safe_stem(id)))
     }
 
     fn read_saved(&self, id: &str) -> Option<Saved> {

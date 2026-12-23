@@ -1105,4 +1105,22 @@
     <string name="common_unknown_artist">Bilinmeyen sanatçı</string>
     <string name="album_untitled_offline">Albüm</string>
     <string name="playlist_import_missing_text_header">İçe aktarmada eksik kalan şarkılar (%1$s):</string>
+    <string name="unreleased_title">Yayımlanmamış müzik</string>
+    <string name="unreleased_credit">Yayımlanmamış şarkılar ve bilgiler ArtistGrid tarafından sağlanmaktadır. Onlara bağış yapmayı düşünebilirsin.</string>
+    <string name="unreleased_search_artists">Sanatçı ara</string>
+    <string name="unreleased_search_songs">Tüm yayımlanmamış şarkılarda ara</string>
+    <string name="unreleased_load_failed">Yayımlanmamış müzik yüklenemedi</string>
+    <string name="unreleased_no_artists">Aramanla eşleşen sanatçı bulunamadı.</string>
+    <string name="unreleased_no_songs">Şarkı bulunamadı.</string>
+    <string name="unreleased_no_tracks">Bu projede parça yok.</string>
+    <string name="unreleased_projects">Projeler</string>
+    <string name="unreleased_more_from">%1$s tarafından daha fazla yayımlanmamış parça</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d yayımlanmamış proje</item>
+        <item quantity="other">%1$d yayımlanmamış proje</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d mevcut</item>
+        <item quantity="other">%1$d mevcut</item>
+    </plurals>
 </resources>

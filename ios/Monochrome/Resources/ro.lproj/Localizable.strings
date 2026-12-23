@@ -2536,3 +2536,32 @@
 /* Crossfeed strength option. Short. */
 "crossfeed.high" = "Ridicat";
 
+/* Title of the unreleased music screen and its entry points (noun). Short. Used in UnreleasedScreens. */
+"Unreleased Music" = "Muzică nelansată";
+
+/* Credit shown on the unreleased music screen. ArtistGrid is a brand name. Used in UnreleasedScreens. */
+"Unreleased songs and info provided by ArtistGrid. Consider donating to them." = "Piesele nelansate și informațiile sunt oferite de ArtistGrid. Dacă poți, susține-i cu o donație.";
+
+/* Placeholder in the artist search field on the unreleased music screen. Used in UnreleasedScreens. */
+"Search artists" = "Caută artiști";
+
+/* Placeholder in the song search field on an unreleased artist screen. Used in UnreleasedScreens. */
+"Search all unreleased songs" = "Caută în toate piesele nelansate";
+
+/* Shown when unreleased music could not be loaded. Used in UnreleasedScreens. */
+"Could not load unreleased music" = "Muzica nelansată nu a putut fi încărcată";
+
+/* Shown when an unreleased artist search returned nothing. Used in UnreleasedScreens. */
+"No artists found matching your search." = "Niciun artist nu corespunde căutării.";
+
+/* Shown when an unreleased song search returned nothing. Used in UnreleasedScreens. */
+"No songs found." = "Nu s-au găsit piese.";
+
+/* Shown when an unreleased project has no songs. Used in UnreleasedScreens. */
+"No tracks in this project." = "Nicio piesă în acest proiect.";
+
+/* Section title: unreleased projects of an artist. Used in UnreleasedScreens. */
+"Projects" = "Proiecte";
+
+/* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
+"More unreleased from %@" = "Mai multe piese nelansate de la %@";

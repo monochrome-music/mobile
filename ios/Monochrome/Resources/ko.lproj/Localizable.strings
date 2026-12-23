@@ -2536,3 +2536,32 @@
 /* Crossfeed strength option. Short. */
 "crossfeed.high" = "높음";
 
+/* Title of the unreleased music screen and its entry points (noun). Short. Used in UnreleasedScreens. */
+"Unreleased Music" = "미발매 음악";
+
+/* Credit shown on the unreleased music screen. ArtistGrid is a brand name. Used in UnreleasedScreens. */
+"Unreleased songs and info provided by ArtistGrid. Consider donating to them." = "미발매 곡과 정보는 ArtistGrid에서 제공해요. ArtistGrid 후원도 고려해 주세요.";
+
+/* Placeholder in the artist search field on the unreleased music screen. Used in UnreleasedScreens. */
+"Search artists" = "아티스트 검색";
+
+/* Placeholder in the song search field on an unreleased artist screen. Used in UnreleasedScreens. */
+"Search all unreleased songs" = "모든 미발매 곡 검색";
+
+/* Shown when unreleased music could not be loaded. Used in UnreleasedScreens. */
+"Could not load unreleased music" = "미발매 음악을 불러오지 못했어요";
+
+/* Shown when an unreleased artist search returned nothing. Used in UnreleasedScreens. */
+"No artists found matching your search." = "검색과 일치하는 아티스트가 없어요.";
+
+/* Shown when an unreleased song search returned nothing. Used in UnreleasedScreens. */
+"No songs found." = "곡을 찾을 수 없어요.";
+
+/* Shown when an unreleased project has no songs. Used in UnreleasedScreens. */
+"No tracks in this project." = "이 프로젝트에 곡이 없어요.";
+
+/* Section title: unreleased projects of an artist. Used in UnreleasedScreens. */
+"Projects" = "프로젝트";
+
+/* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
+"More unreleased from %@" = "%@의 다른 미발매 프로젝트";

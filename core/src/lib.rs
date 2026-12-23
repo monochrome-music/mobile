@@ -42,6 +42,7 @@ mod store;
 mod streams;
 mod sync;
 mod tags;
+mod unreleased;
 
 pub use account::*;
 pub use audio::{replay_gain_info, replay_gain_scale, ReplayGainInfo};
@@ -76,6 +77,7 @@ pub use scrobble::*;
 pub use session::*;
 pub use streams::*;
 pub use sync::{is_url, CloudSync, SyncStatus};
+pub use unreleased::*;
 
 use crate::downloads::DownloadIndex;
 use crate::http::{Ctx, DEFAULT_API_ROOT};
@@ -124,6 +126,7 @@ pub struct MonoCore {
     listener: Arc<dyn CoreListener>,
     catalog: Arc<Catalog>,
     podcasts: Arc<Podcasts>,
+    unreleased: Arc<Unreleased>,
     theme_fonts: Arc<ThemeFontsLoader>,
     session: Arc<Session>,
     streams: Arc<Streams>,
@@ -151,6 +154,7 @@ impl MonoCore {
         blocking::init(&ctx);
         let catalog = Arc::new(Catalog::new(ctx.clone()));
         let podcasts = Arc::new(Podcasts::new(ctx.clone()));
+        let unreleased = Arc::new(Unreleased::new(ctx.clone()));
         let theme_fonts = Arc::new(ThemeFontsLoader::new(ctx.clone()));
         let session = Arc::new(Session::new(ctx.clone(), challenge));
         let index = Arc::new(DownloadIndex::new(&ctx.data_dir));
@@ -158,6 +162,12 @@ impl MonoCore {
         let lyrics = LyricsApi::new(ctx.clone(), session.clone(), index.clone());
         let library = Arc::new(Library::new(ctx.file("library.json"), listener.clone()));
         let playlists = Arc::new(Playlists::new(ctx.file("playlists.json"), listener.clone()));
+        library.store.observe(Box::new(|_, b| {
+            unreleased::keep(b.liked.iter().map(|t| t.track.id.as_str()).chain(b.history.iter().map(|h| h.track.id.as_str())));
+        }));
+        playlists.store.observe(Box::new(|_, b| {
+            unreleased::keep(b.playlists.iter().flat_map(|p| p.tracks.iter()).map(|t| t.track.id.as_str()));
+        }));
         let recommendations = Arc::new(Recommendations::new(ctx.clone()));
         let account = Account::new(ctx.clone(), storage, listener.clone());
         let sync = CloudSync::new(&ctx, account.clone(), library.clone(), playlists.clone(), listener.clone());
@@ -165,7 +175,7 @@ impl MonoCore {
         let downloads = Downloads::new(ctx.clone(), session.clone(), streams.clone(), library.clone(), index, listener.clone());
         let connect = connect::Connect::new(account.clone());
         let custom_covers = Arc::new(CustomCovers::new(&ctx.data_dir, listener.clone()));
-        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers })
+        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers })
     }
 
     pub fn catalog(&self) -> Arc<Catalog> {
@@ -174,6 +184,10 @@ impl MonoCore {
 
     pub fn podcasts(&self) -> Arc<Podcasts> {
         self.podcasts.clone()
+    }
+
+    pub fn unreleased(&self) -> Arc<Unreleased> {
+        self.unreleased.clone()
     }
 
     pub fn theme_fonts(&self) -> Arc<ThemeFontsLoader> {

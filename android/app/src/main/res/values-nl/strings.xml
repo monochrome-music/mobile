@@ -1105,4 +1105,22 @@
     <string name="common_unknown_artist">Onbekende artiest</string>
     <string name="album_untitled_offline">Album</string>
     <string name="playlist_import_missing_text_header">Ontbrekende nummers uit import van %1$s:</string>
+    <string name="unreleased_title">Onuitgebrachte muziek</string>
+    <string name="unreleased_credit">Onuitgebrachte nummers en info geleverd door ArtistGrid. Overweeg hen met een donatie te steunen.</string>
+    <string name="unreleased_search_artists">Artiesten zoeken</string>
+    <string name="unreleased_search_songs">Alle onuitgebrachte nummers doorzoeken</string>
+    <string name="unreleased_load_failed">Kan onuitgebrachte muziek niet laden</string>
+    <string name="unreleased_no_artists">Geen artiesten gevonden die overeenkomen met je zoekopdracht.</string>
+    <string name="unreleased_no_songs">Geen nummers gevonden.</string>
+    <string name="unreleased_no_tracks">Geen nummers in dit project.</string>
+    <string name="unreleased_projects">Projecten</string>
+    <string name="unreleased_more_from">Meer onuitgebracht werk van %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d onuitgebracht project</item>
+        <item quantity="other">%1$d onuitgebrachte projecten</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d beschikbaar</item>
+        <item quantity="other">%1$d beschikbaar</item>
+    </plurals>
 </resources>

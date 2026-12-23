@@ -244,7 +244,7 @@ struct TrackMenuSheet: View {
             SheetAction(icon: "text.badge.plus", label: String(localized: "Add to queue")) {
                 act { player.addToQueue(track); router.showToast(String(localized: "Added to queue")) }
             }
-            if track.playable {
+            if track.playable, !isUnreleasedTrackId(track.id) {
                 SheetAction(icon: "dot.radiowaves.left.and.right", label: String(localized: "Start radio")) { act { model.startRadio([track], title: track.title, type: "track") } }
                 SheetAction(icon: "square.stack.3d.down.right", label: String(localized: "Start mix")) { act { router.open(.mix(MixIds.track(track.id))) } }
             }
@@ -254,7 +254,7 @@ struct TrackMenuSheet: View {
             if let artist = track.artists.first(where: { !$0.id.isEmpty }) {
                 SheetAction(icon: "person", label: String(localized: "Go to artist")) { act { router.open(.artist(artist.id)) } }
             }
-            ShareLink(item: "\(track.title) — \(track.artistLine)\nhttps://monochrome.st/track/\(track.id)") {
+            ShareLink(item: "\(track.title) — \(track.artistLine)\nhttps://monochrome.st/track/\(track.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_.~:"))) ?? track.id)") {
                 HStack(spacing: 18) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 19)).foregroundStyle(Mono.muted).frame(width: 24)
                     Text("Share").mono(.bodyLarge).foregroundStyle(Mono.text)

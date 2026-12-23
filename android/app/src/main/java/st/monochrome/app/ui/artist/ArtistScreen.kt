@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -31,6 +32,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,9 +58,11 @@ import kotlinx.coroutines.launch
 import st.monochrome.app.R
 import st.monochrome.app.data.ArtistPage
 import st.monochrome.app.data.CatalogApi
+import st.monochrome.app.data.UnreleasedArtist
 import st.monochrome.app.data.artistIds
 import st.monochrome.app.i18n.UiText
 import st.monochrome.app.ui.LocalMono
+import st.monochrome.app.ui.UnreleasedArtistRoute
 import st.monochrome.app.ui.components.AlbumRow
 import st.monochrome.app.ui.components.DetailScaffold
 import st.monochrome.app.ui.components.EntityMenuButton
@@ -117,6 +121,7 @@ private fun ArtistContent(page: ArtistPage, contentPadding: PaddingValues) {
     val extras = rememberArtistExtras(artist)
     val popular = rememberPopular(page)
     val similar = rememberSimilarArtists(artist)
+    val unreleased by produceState<UnreleasedArtist?>(null, artist.id) { value = runCatching { mono.container.unreleased.find(artist.name) }.getOrNull() }
     var libraryOpen by rememberSaveable { mutableStateOf(false) }
     var showBio by remember { mutableStateOf(false) }
     var showDiscography by remember { mutableStateOf(false) }
@@ -197,6 +202,11 @@ private fun ArtistContent(page: ArtistPage, contentPadding: PaddingValues) {
                 if (page.compilations.isNotEmpty()) {
                     item { SectionHeader(stringResource(R.string.artist_compilations)) }
                     item { AlbumRow(page.compilations, { mono.open(it) }, showArtist = false) }
+                }
+                unreleased?.let { u ->
+                    item(key = "unreleased") {
+                        PillButton(stringResource(R.string.unreleased_title), Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp), icon = Icons.Rounded.Album) { mono.navigate(UnreleasedArtistRoute(u.sheetId)) }
+                    }
                 }
                 similarArtists(similar, mono)
                 if (page.albums.isNotEmpty() || page.singles.isNotEmpty()) discographyButton { showDiscography = true }

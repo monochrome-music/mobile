@@ -5,9 +5,9 @@ use crate::http::Ctx;
 use crate::library::Library;
 use crate::listener::CoreListener;
 use crate::models::{StreamQuality, Track};
-use crate::podcasts::is_episode_id;
 use crate::rt::{now_ms, spawn};
 use crate::session::Session;
+use crate::unreleased::{off_catalog, safe_stem};
 use crate::store::Store;
 use crate::streams::{parse_head, StreamInfo, Streams};
 use serde::{Deserialize, Serialize};
@@ -128,7 +128,7 @@ fn stage(src: &Path, dst: &Path) -> std::io::Result<()> {
 }
 
 fn file_stem(id: &str) -> String {
-    id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect()
+    safe_stem(id)
 }
 
 fn extension(head: &[u8], format: &str) -> String {
@@ -602,7 +602,7 @@ impl Downloads {
 
     async fn resolve(&self, id: &str, quality: StreamQuality) -> Result<StreamInfo> {
         let info = self.streams.resolve_remote(id, quality.param()).await?;
-        if quality != StreamQuality::Lossless || info.lossless || info.choice.is_some() || is_episode_id(id) {
+        if quality != StreamQuality::Lossless || info.lossless || info.choice.is_some() || off_catalog(id) {
             return Ok(info);
         }
         tokio::time::sleep(LOSSLESS_RETRY).await;
@@ -620,7 +620,7 @@ impl Downloads {
             req = req.header("Range", format!("bytes={have}-"));
         }
         let mut res = req.send().await?;
-        if have == 0 && info.lossless && info.choice.is_none() && item.quality == StreamQuality::Lossless && !is_episode_id(id) && res.status().is_success() && lossy_reply(&res) {
+        if have == 0 && info.lossless && info.choice.is_none() && item.quality == StreamQuality::Lossless && !off_catalog(id) && res.status().is_success() && lossy_reply(&res) {
             tokio::time::sleep(LOSSLESS_RETRY).await;
             self.streams.forget_quality(id, item.quality.param());
             if let Ok(next) = self.streams.resolve_remote(id, item.quality.param()).await {

@@ -1066,4 +1066,20 @@
     <string name="common_unknown_artist">Không rõ nghệ sĩ</string>
     <string name="album_untitled_offline">Album</string>
     <string name="playlist_import_missing_text_header">Bài hát bị thiếu khi nhập %1$s:</string>
+    <string name="unreleased_title">Nhạc chưa phát hành</string>
+    <string name="unreleased_credit">Bài hát chưa phát hành và thông tin do ArtistGrid cung cấp. Hãy cân nhắc ủng hộ họ.</string>
+    <string name="unreleased_search_artists">Tìm nghệ sĩ</string>
+    <string name="unreleased_search_songs">Tìm tất cả bài hát chưa phát hành</string>
+    <string name="unreleased_load_failed">Không thể tải nhạc chưa phát hành</string>
+    <string name="unreleased_no_artists">Không tìm thấy nghệ sĩ nào phù hợp.</string>
+    <string name="unreleased_no_songs">Không tìm thấy bài hát nào.</string>
+    <string name="unreleased_no_tracks">Dự án này không có bài hát nào.</string>
+    <string name="unreleased_projects">Dự án</string>
+    <string name="unreleased_more_from">Nhạc chưa phát hành khác của %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="other">%1$d dự án chưa phát hành</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="other">%1$d bài khả dụng</item>
+    </plurals>
 </resources>

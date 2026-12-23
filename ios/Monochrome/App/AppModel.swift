@@ -52,6 +52,9 @@ enum Route: Hashable {
     case appearance
     case podcasts
     case podcast(String)
+    case unreleased
+    case unreleasedArtist(String)
+    case unreleasedProject(String, String)
 }
 
 enum PlayerPanel: Hashable { case art, lyrics, queue }
@@ -78,6 +81,10 @@ final class Router {
         playerExpanded = false
         if case .album(let id) = route, isPodcastShowId(id) {
             paths[tab, default: []].append(.podcast(id))
+            return
+        }
+        if case .album(let id) = route, let r = unreleasedAlbum(id) {
+            paths[tab, default: []].append(.unreleasedProject(r.sheetId, r.era))
             return
         }
         paths[tab, default: []].append(route)

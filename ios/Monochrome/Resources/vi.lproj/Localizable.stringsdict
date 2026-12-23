@@ -431,5 +431,33 @@
 			<string>Đã chuyển nguồn sau khi %lld nguồn bị lỗi</string>
 		</dict>
 	</dict>
+	<key>%lld unreleased projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld dự án chưa phát hành</string>
+		</dict>
+	</dict>
+	<key>%lld available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld bài khả dụng</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

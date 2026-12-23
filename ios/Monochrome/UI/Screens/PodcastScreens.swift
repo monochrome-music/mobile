@@ -167,11 +167,6 @@ struct PodcastsScreen: View {
     }
 }
 
-private func unique<T: Identifiable>(_ items: [T]) -> [T] {
-    var seen = Set<T.ID>()
-    return items.filter { seen.insert($0.id).inserted }
-}
-
 private struct PodcastCard: View {
     let show: PodcastShow
 
@@ -258,20 +253,24 @@ struct EpisodeRow: View {
     }
 }
 
-struct PodcastsEntry: View {
+struct BrowseEntry: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let route: Route
     @Environment(Router.self) private var router
 
     var body: some View {
-        Button { router.open(.podcasts) } label: {
+        Button { router.open(route) } label: {
             HStack(spacing: 14) {
-                Image(systemName: "mic.fill")
+                Image(systemName: icon)
                     .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(Mono.text)
                     .frame(width: 44, height: 44)
                     .background(Mono.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Podcasts").mono(.titleMedium).foregroundStyle(Mono.text)
-                    Text("Top shows, genres and episodes").mono(.bodyMedium).foregroundStyle(Mono.muted).lineLimit(1)
+                    Text(title).mono(.titleMedium).foregroundStyle(Mono.text)
+                    Text(subtitle).mono(.bodyMedium).foregroundStyle(Mono.muted).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")

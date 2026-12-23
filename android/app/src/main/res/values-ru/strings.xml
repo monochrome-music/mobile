@@ -1183,4 +1183,26 @@
     <string name="common_unknown_artist">Неизвестный исполнитель</string>
     <string name="album_untitled_offline">Альбом</string>
     <string name="playlist_import_missing_text_header">Отсутствующие песни при импорте «%1$s»:</string>
+    <string name="unreleased_title">Неизданная музыка</string>
+    <string name="unreleased_credit">Неизданные песни и информация предоставлены ArtistGrid. Поддержите их пожертвованием.</string>
+    <string name="unreleased_search_artists">Поиск исполнителей</string>
+    <string name="unreleased_search_songs">Поиск по всем неизданным песням</string>
+    <string name="unreleased_load_failed">Не удалось загрузить неизданную музыку</string>
+    <string name="unreleased_no_artists">По вашему запросу исполнители не найдены.</string>
+    <string name="unreleased_no_songs">Песни не найдены.</string>
+    <string name="unreleased_no_tracks">В этом проекте нет треков.</string>
+    <string name="unreleased_projects">Проекты</string>
+    <string name="unreleased_more_from">Ещё неизданное исполнителя %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d неизданный проект</item>
+        <item quantity="few">%1$d неизданных проекта</item>
+        <item quantity="many">%1$d неизданных проектов</item>
+        <item quantity="other">%1$d неизданного проекта</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">Доступно: %1$d</item>
+        <item quantity="few">Доступно: %1$d</item>
+        <item quantity="many">Доступно: %1$d</item>
+        <item quantity="other">Доступно: %1$d</item>
+    </plurals>
 </resources>

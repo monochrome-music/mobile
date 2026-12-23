@@ -1066,4 +1066,20 @@
     <string name="common_unknown_artist">Artis tidak diketahui</string>
     <string name="album_untitled_offline">Album</string>
     <string name="playlist_import_missing_text_header">Lagu yang hilang dari impor %1$s:</string>
+    <string name="unreleased_title">Musik Belum Dirilis</string>
+    <string name="unreleased_credit">Lagu dan info yang belum dirilis disediakan oleh ArtistGrid. Pertimbangkan untuk berdonasi kepada mereka.</string>
+    <string name="unreleased_search_artists">Cari artis</string>
+    <string name="unreleased_search_songs">Cari semua lagu yang belum dirilis</string>
+    <string name="unreleased_load_failed">Tidak dapat memuat musik yang belum dirilis</string>
+    <string name="unreleased_no_artists">Tidak ada artis yang cocok dengan pencarianmu.</string>
+    <string name="unreleased_no_songs">Lagu tidak ditemukan.</string>
+    <string name="unreleased_no_tracks">Tidak ada lagu di proyek ini.</string>
+    <string name="unreleased_projects">Proyek</string>
+    <string name="unreleased_more_from">Lagu belum dirilis lainnya dari %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="other">%1$d proyek belum dirilis</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="other">%1$d tersedia</item>
+    </plurals>
 </resources>

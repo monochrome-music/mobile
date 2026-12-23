@@ -1196,4 +1196,24 @@
     <string name="common_unknown_artist">Artista desconhecido</string>
     <string name="album_untitled_offline">Álbum</string>
     <string name="playlist_import_missing_text_header">Músicas não encontradas na importação de %1$s:</string>
+    <string name="unreleased_title">Músicas inéditas</string>
+    <string name="unreleased_credit">Músicas inéditas e informações fornecidas pelo ArtistGrid. Considere fazer uma doação a eles.</string>
+    <string name="unreleased_search_artists">Buscar artistas</string>
+    <string name="unreleased_search_songs">Buscar em todas as músicas inéditas</string>
+    <string name="unreleased_load_failed">Não foi possível carregar as músicas inéditas</string>
+    <string name="unreleased_no_artists">Nenhum artista corresponde à sua busca.</string>
+    <string name="unreleased_no_songs">Nenhuma música encontrada.</string>
+    <string name="unreleased_no_tracks">Nenhuma música neste projeto.</string>
+    <string name="unreleased_projects">Projetos</string>
+    <string name="unreleased_more_from">Mais inéditas de %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d projeto inédito</item>
+        <item quantity="many">%1$d projetos inéditos</item>
+        <item quantity="other">%1$d projetos inéditos</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d disponível</item>
+        <item quantity="many">%1$d disponíveis</item>
+        <item quantity="other">%1$d disponíveis</item>
+    </plurals>
 </resources>

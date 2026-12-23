@@ -1105,4 +1105,22 @@
     <string name="common_unknown_artist">अज्ञात कलाकार</string>
     <string name="album_untitled_offline">एल्बम</string>
     <string name="playlist_import_missing_text_header">%1$s इंपोर्ट से छूटे हुए गाने:</string>
+    <string name="unreleased_title">अप्रकाशित संगीत</string>
+    <string name="unreleased_credit">अप्रकाशित गाने और जानकारी ArtistGrid की ओर से। उन्हें दान देने के बारे में सोचें।</string>
+    <string name="unreleased_search_artists">कलाकार खोजें</string>
+    <string name="unreleased_search_songs">सभी अप्रकाशित गाने खोजें</string>
+    <string name="unreleased_load_failed">अप्रकाशित संगीत लोड नहीं हो सका</string>
+    <string name="unreleased_no_artists">आपकी खोज से मेल खाता कोई कलाकार नहीं मिला।</string>
+    <string name="unreleased_no_songs">कोई गाना नहीं मिला।</string>
+    <string name="unreleased_no_tracks">इस प्रोजेक्ट में कोई ट्रैक नहीं है।</string>
+    <string name="unreleased_projects">प्रोजेक्ट</string>
+    <string name="unreleased_more_from">%1$s का और अप्रकाशित संगीत</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d अप्रकाशित प्रोजेक्ट</item>
+        <item quantity="other">%1$d अप्रकाशित प्रोजेक्ट</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d उपलब्ध</item>
+        <item quantity="other">%1$d उपलब्ध</item>
+    </plurals>
 </resources>

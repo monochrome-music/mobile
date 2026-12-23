@@ -145,11 +145,14 @@ pub(crate) fn min_track(t: &Track, added_at: i64) -> Obj {
         "enclosureType": null,
         "enclosureLength": null
     });
-    v.as_object().cloned().unwrap_or_default()
+    let mut o = v.as_object().cloned().unwrap_or_default();
+    crate::unreleased::add_wire(&t.id, &mut o);
+    o
 }
 
 pub(crate) fn parse_track(o: &Obj, fallback: Option<&str>) -> Option<Track> {
     let id = str_of(o, "id").or_else(|| fallback.map(String::from))?;
+    crate::unreleased::note_wire(&id, o);
     let album = obj_of(o, "album");
     let mut artists = refs_from_array(o, "artists");
     if artists.is_empty() {

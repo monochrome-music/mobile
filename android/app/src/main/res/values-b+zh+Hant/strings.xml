@@ -1066,4 +1066,20 @@
     <string name="common_unknown_artist">未知藝人</string>
     <string name="album_untitled_offline">專輯</string>
     <string name="playlist_import_missing_text_header">「%1$s」匯入時找不到的歌曲：</string>
+    <string name="unreleased_title">未發行音樂</string>
+    <string name="unreleased_credit">未發行歌曲和資訊由 ArtistGrid 提供，歡迎考慮贊助他們。</string>
+    <string name="unreleased_search_artists">搜尋藝人</string>
+    <string name="unreleased_search_songs">搜尋所有未發行歌曲</string>
+    <string name="unreleased_load_failed">無法載入未發行音樂</string>
+    <string name="unreleased_no_artists">找不到符合搜尋條件的藝人。</string>
+    <string name="unreleased_no_songs">找不到歌曲。</string>
+    <string name="unreleased_no_tracks">此企劃中沒有歌曲。</string>
+    <string name="unreleased_projects">企劃</string>
+    <string name="unreleased_more_from">%1$s 的更多未發行作品</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="other">%1$d 個未發行企劃</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="other">%1$d 首可播放</item>
+    </plurals>
 </resources>

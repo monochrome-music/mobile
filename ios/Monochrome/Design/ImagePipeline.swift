@@ -127,16 +127,18 @@ struct Artwork: View {
     var radius: CGFloat = 6
     var circle = false
     var pixels: Int = 320
+    var fallback: String?
 
     @State private var image: UIImage?
     @State private var wake = 0
 
-    init(url: String?, radius: CGFloat = 6, circle: Bool = false, pixels: Int = 320) {
+    init(url: String?, radius: CGFloat = 6, circle: Bool = false, pixels: Int = 320, fallback: String? = nil) {
         let url = CoverStore.shared.display(url)
         self.url = url
         self.radius = radius
         self.circle = circle
         self.pixels = pixels
+        self.fallback = fallback
         _image = State(initialValue: url.flatMap { ImagePipeline.cached($0, pixels: pixels) })
     }
 
@@ -168,7 +170,10 @@ struct Artwork: View {
                 return
             }
             if image != nil { image = nil }
-            let img = await ImagePipeline.shared.image(url, pixels: pixels)
+            var img = await ImagePipeline.shared.image(url, pixels: pixels)
+            if img == nil, let fallback, fallback != url, !Task.isCancelled {
+                img = await ImagePipeline.shared.image(fallback, pixels: pixels)
+            }
             image = img
         }
     }

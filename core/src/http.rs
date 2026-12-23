@@ -16,11 +16,13 @@ const PROXY_SESSION: [(&str, &str); 9] = [
     ("unison.boidu.dev", "/"),
     ("unison.betterlyrics.org", "/"),
 ];
-const PROXY_OPEN: [(&str, &str); 4] = [
+const PROXY_OPEN: [(&str, &str); 6] = [
     ("api.github.com", "/repos/jaakkopasanen/AutoEq/"),
     ("api.github.com", "/repos/monochrome-music/"),
     ("raw.githubusercontent.com", "/jaakkopasanen/AutoEq/"),
     ("cdn.jsdelivr.net", "/gh/jaakkopasanen/AutoEq@"),
+    ("artists.artistgrid.cx", "/artists.csv"),
+    ("trackerapi.artistgrid.cx", "/sh/"),
 ];
 
 pub fn canonical_root(root: String) -> String {

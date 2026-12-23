@@ -291,6 +291,7 @@ private struct ArtistContent: View {
                 AlbumSection(title: String(localized: "Albums"), albums: page.albums)
                 AlbumSection(title: String(localized: "Singles & EPs"), albums: page.singles)
                 AlbumSection(title: String(localized: "Compilations"), albums: page.compilations)
+                UnreleasedArtistLink(name: artist.name)
                 SimilarArtistsSection(artist: artist)
                 if !page.albums.isEmpty || !page.singles.isEmpty { DiscographyButton(artist: artist) }
                 Color.clear.frame(height: 24)

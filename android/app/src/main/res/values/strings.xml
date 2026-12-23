@@ -2437,4 +2437,34 @@
     <string name="source_unavailable">Not available for this song</string>
     <string name="source_downloaded_note">This song plays from your download. To use another source for it, remove the download and download it again.</string>
     <string name="source_fell_back">%1$s isn\'t available for “%2$s”. Using Automatic.</string>
+    <!-- Title of the unreleased music screen and its entry points (noun). Short. -->
+    <string name="unreleased_title">Unreleased Music</string>
+    <!-- Credit shown on the unreleased music screen. ArtistGrid is a brand name. -->
+    <string name="unreleased_credit">Unreleased songs and info provided by ArtistGrid. Consider donating to them.</string>
+    <!-- Placeholder in the artist search field on the unreleased music screen. -->
+    <string name="unreleased_search_artists">Search artists</string>
+    <!-- Placeholder in the song search field on an unreleased artist screen. -->
+    <string name="unreleased_search_songs">Search all unreleased songs</string>
+    <!-- Shown when unreleased music could not be loaded. -->
+    <string name="unreleased_load_failed">Could not load unreleased music</string>
+    <!-- Shown when an unreleased artist search returned nothing. -->
+    <string name="unreleased_no_artists">No artists found matching your search.</string>
+    <!-- Shown when an unreleased song search returned nothing. -->
+    <string name="unreleased_no_songs">No songs found.</string>
+    <!-- Shown when an unreleased project has no songs. -->
+    <string name="unreleased_no_tracks">No tracks in this project.</string>
+    <!-- Section title: unreleased projects of an artist. -->
+    <string name="unreleased_projects">Projects</string>
+    <!-- Section title: other unreleased projects of the artist. The placeholder is the artist name. -->
+    <string name="unreleased_more_from">More unreleased from %1$s</string>
+    <!-- Number of unreleased projects of an artist. -->
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d unreleased project</item>
+        <item quantity="other">%1$d unreleased projects</item>
+    </plurals>
+    <!-- Number of songs that can be played in an unreleased project. Short. -->
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d available</item>
+        <item quantity="other">%1$d available</item>
+    </plurals>
 </resources>

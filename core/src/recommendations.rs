@@ -2,7 +2,7 @@ use crate::catalog::{parse_album, parse_artist, parse_track};
 use crate::http::{enc, enc_component, Ctx};
 use crate::json::{arr_of, bool_opt, content_of, long_of, objects, Obj};
 use crate::models::*;
-use crate::podcasts::is_episode_id;
+use crate::unreleased::off_catalog;
 use crate::rt::{now_ms, run_ok};
 use indexmap::IndexMap;
 use rand::seq::SliceRandom;
@@ -49,7 +49,7 @@ pub(crate) fn distinct_by<T, K: Hash + Eq>(v: impl IntoIterator<Item = T>, key: 
 }
 
 pub(crate) fn seed_ids(seeds: &[Track], max: usize) -> String {
-    let usable = seeds.iter().filter(|t| !t.id.is_empty() && !is_episode_id(&t.id));
+    let usable = seeds.iter().filter(|t| !t.id.is_empty() && !off_catalog(&t.id));
     let picked: Vec<&Track> = distinct_by(usable, |t| t.artists.first().map(|a| a.name.trim().to_lowercase()).unwrap_or_else(|| t.id.clone()));
     picked.into_iter().take(max).map(|t| t.id.as_str()).collect::<Vec<_>>().join(",")
 }
@@ -176,7 +176,7 @@ impl Recommendations {
 impl Recommendations {
     pub async fn similar_to(self: Arc<Self>, seeds: Vec<Track>, exclude: Vec<String>, limit: u32, listener: Option<Arc<dyn TrackBatchListener>>) -> Vec<Track> {
         run_ok(async move {
-            if seeds.first().is_some_and(|t| is_episode_id(&t.id)) {
+            if seeds.first().is_some_and(|t| off_catalog(&t.id)) {
                 return vec![];
             }
             let exclude: HashSet<String> = exclude.into_iter().collect();

@@ -56,6 +56,7 @@ import st.monochrome.app.data.CoverTarget
 import st.monochrome.app.data.Radio as RadioApi
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.artistLine
+import st.monochrome.app.data.isUnreleased
 import st.monochrome.app.data.byId
 import st.monochrome.app.data.cover
 import st.monochrome.app.data.likedIds
@@ -142,15 +143,15 @@ fun TrackMenuSheet(track: Track, onDismiss: () -> Unit) {
             MenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.common_add_to_queue)) {
                 act { mono.player.addToQueue(track); mono.toast(mono.str(R.string.track_menu_added_to_queue)) }
             }
-            if (track.playable) MenuItem(Icons.Rounded.Radio, stringResource(R.string.action_start_radio)) { act { mono.startRadio(listOf(track), track.title, "track") } }
-            if (track.playable) MenuItem(Icons.Rounded.AutoAwesomeMotion, stringResource(R.string.track_menu_start_mix)) { act { mono.openMix(RadioApi.trackMix(track.id)) } }
+            if (track.playable && !track.isUnreleased) MenuItem(Icons.Rounded.Radio, stringResource(R.string.action_start_radio)) { act { mono.startRadio(listOf(track), track.title, "track") } }
+            if (track.playable && !track.isUnreleased) MenuItem(Icons.Rounded.AutoAwesomeMotion, stringResource(R.string.track_menu_start_mix)) { act { mono.openMix(RadioApi.trackMix(track.id)) } }
             if (track.albumId != null) MenuItem(Icons.Rounded.Album, stringResource(R.string.track_menu_go_to_album)) { act { mono.openAlbumOf(track) } }
             if (track.artists.any { it.id.isNotEmpty() }) MenuItem(Icons.Rounded.Person, stringResource(R.string.track_menu_go_to_artist)) { act { mono.openArtistOf(track) } }
             MenuItem(Icons.Rounded.Share, stringResource(R.string.action_share)) {
                 act {
                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(android.content.Intent.EXTRA_TEXT, "${track.title} — ${track.artistLine}\nhttps://monochrome.st/track/${track.id}")
+                        putExtra(android.content.Intent.EXTRA_TEXT, "${track.title} — ${track.artistLine}\nhttps://monochrome.st/track/${android.net.Uri.encode(track.id)}")
                     }
                     context.startActivity(android.content.Intent.createChooser(send, null))
                 }

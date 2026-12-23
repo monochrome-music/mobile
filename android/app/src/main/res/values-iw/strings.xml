@@ -1144,4 +1144,24 @@
     <string name="common_unknown_artist">אמן לא ידוע</string>
     <string name="album_untitled_offline">אלבום</string>
     <string name="playlist_import_missing_text_header">שירים חסרים מהייבוא של %1$s:</string>
+    <string name="unreleased_title">מוזיקה גנוזה</string>
+    <string name="unreleased_credit">השירים הגנוזים והמידע עליהם מסופקים על ידי ArtistGrid. כדאי לשקול לתרום להם.</string>
+    <string name="unreleased_search_artists">חיפוש אמנים</string>
+    <string name="unreleased_search_songs">חיפוש בכל השירים הגנוזים</string>
+    <string name="unreleased_load_failed">לא ניתן לטעון את המוזיקה הגנוזה</string>
+    <string name="unreleased_no_artists">לא נמצאו אמנים שתואמים לחיפוש.</string>
+    <string name="unreleased_no_songs">לא נמצאו שירים.</string>
+    <string name="unreleased_no_tracks">אין שירים בפרויקט הזה.</string>
+    <string name="unreleased_projects">פרויקטים</string>
+    <string name="unreleased_more_from">עוד חומרים גנוזים של %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">פרויקט גנוז אחד</item>
+        <item quantity="two">שני פרויקטים גנוזים</item>
+        <item quantity="other">%1$d פרויקטים גנוזים</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">אחד זמין</item>
+        <item quantity="two">שניים זמינים</item>
+        <item quantity="other">%1$d זמינים</item>
+    </plurals>
 </resources>

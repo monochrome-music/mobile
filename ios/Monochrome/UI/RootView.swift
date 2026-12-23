@@ -218,6 +218,9 @@ struct TabStack: View {
         case .appearance: AppearanceScreen()
         case .podcasts: PodcastsScreen()
         case .podcast(let id): PodcastShowScreen(id: id)
+        case .unreleased: UnreleasedScreen()
+        case .unreleasedArtist(let id): UnreleasedArtistScreen(sheetId: id)
+        case .unreleasedProject(let id, let era): UnreleasedProjectScreen(sheetId: id, era: era)
         }
     }
 }

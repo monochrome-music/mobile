@@ -1261,4 +1261,30 @@
     <string name="common_unknown_artist">فنان غير معروف</string>
     <string name="album_untitled_offline">ألبوم</string>
     <string name="playlist_import_missing_text_header">الأغاني المفقودة من استيراد %1$s:</string>
+    <string name="unreleased_title">موسيقى غير منشورة</string>
+    <string name="unreleased_credit">الأغاني غير المنشورة ومعلوماتها مقدّمة من ArtistGrid. فكّر في التبرع لهم.</string>
+    <string name="unreleased_search_artists">البحث عن فنانين</string>
+    <string name="unreleased_search_songs">البحث في كل الأغاني غير المنشورة</string>
+    <string name="unreleased_load_failed">تعذّر تحميل الموسيقى غير المنشورة</string>
+    <string name="unreleased_no_artists">لم يتم العثور على فنانين يطابقون بحثك.</string>
+    <string name="unreleased_no_songs">لم يتم العثور على أغانٍ.</string>
+    <string name="unreleased_no_tracks">لا توجد أغانٍ في هذا المشروع.</string>
+    <string name="unreleased_projects">المشاريع</string>
+    <string name="unreleased_more_from">المزيد من الأعمال غير المنشورة لـ %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="zero">%1$d مشروع غير منشور</item>
+        <item quantity="one">مشروع واحد غير منشور</item>
+        <item quantity="two">مشروعان غير منشورين</item>
+        <item quantity="few">%1$d مشاريع غير منشورة</item>
+        <item quantity="many">%1$d مشروعًا غير منشور</item>
+        <item quantity="other">%1$d مشروع غير منشور</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="zero">%1$d أغنية متاحة</item>
+        <item quantity="one">أغنية واحدة متاحة</item>
+        <item quantity="two">أغنيتان متاحتان</item>
+        <item quantity="few">%1$d أغانٍ متاحة</item>
+        <item quantity="many">%1$d أغنية متاحة</item>
+        <item quantity="other">%1$d أغنية متاحة</item>
+    </plurals>
 </resources>

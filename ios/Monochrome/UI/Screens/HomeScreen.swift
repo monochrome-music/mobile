@@ -29,6 +29,7 @@ struct HomeScreen: View {
                         Chip(text: String(localized: "Explore"), selected: tab == 1) { tab = 1 }
                         if showPicks { Chip(text: String(localized: "Editor's picks"), selected: tab == 2) { tab = 2 } }
                         Chip(text: String(localized: "Podcasts"), selected: false) { router.open(.podcasts) }
+                        Chip(text: String(localized: "Unreleased Music"), selected: false) { router.open(.unreleased) }
                     }
                     .padding(.horizontal, 16)
                 }

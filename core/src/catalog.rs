@@ -64,6 +64,9 @@ impl Catalog {
         if let Some(p) = self.albums.lock().unwrap().get(id) {
             return Ok(p.clone());
         }
+        if let Some(r) = crate::unreleased::unreleased_ref(id.to_string()) {
+            return crate::unreleased::album_page(&self.ctx, &r).await;
+        }
         if let Some(real) = self.legacy_album(id).await {
             let page = Box::pin(self.album_inner(&real)).await?;
             self.albums.lock().unwrap().insert(id.to_string(), page.clone());

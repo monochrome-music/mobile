@@ -35,6 +35,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -91,6 +93,7 @@ import st.monochrome.app.data.isEmpty
 import st.monochrome.app.data.year
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.PodcastsRoute
+import st.monochrome.app.ui.UnreleasedRoute
 import st.monochrome.app.ui.components.AlbumCard
 import st.monochrome.app.ui.components.ArtistRow
 import st.monochrome.app.ui.components.Artwork
@@ -287,7 +290,8 @@ fun SearchScreen(initialQuery: String?, contentPadding: PaddingValues) {
         Box(Modifier.weight(1f)) {
             when (val r = results) {
                 null -> Column(Modifier.fillMaxSize()) {
-                    PodcastsEntry { focusManager.clearFocus(); mono.navigate(PodcastsRoute) }
+                    BrowseEntry(Icons.Rounded.Podcasts, stringResource(R.string.podcasts_title), stringResource(R.string.podcasts_entry_subtitle)) { focusManager.clearFocus(); mono.navigate(PodcastsRoute) }
+                    BrowseEntry(Icons.Rounded.Album, stringResource(R.string.unreleased_title), "ArtistGrid") { focusManager.clearFocus(); mono.navigate(UnreleasedRoute) }
                     Box(Modifier.weight(1f)) {
                         RecentSearches(lib.searches, contentPadding, onPick = { vm.query.value = it }, onRemove = mono.library::removeSearch, onClear = mono.library::clearSearches)
                     }
@@ -305,18 +309,18 @@ fun SearchScreen(initialQuery: String?, contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun PodcastsEntry(onClick: () -> Unit) {
+private fun BrowseEntry(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Mono.Raised).clickable(onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Mono.Elevated), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Podcasts, null, tint = Mono.Text)
+            Icon(icon, null, tint = Mono.Text)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.podcasts_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.podcasts_entry_subtitle), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Mono.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Mono.Muted)
     }

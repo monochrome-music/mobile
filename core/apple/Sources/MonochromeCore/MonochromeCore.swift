@@ -5370,6 +5370,8 @@ public protocol MonoCoreProtocol: AnyObject, Sendable {
     
     func themeFonts()  -> ThemeFontsLoader
     
+    func unreleased()  -> Unreleased
+    
     func blocking()  -> Blocking
     
     func convertDownloads()  -> Bool
@@ -5709,6 +5711,15 @@ open func themeFonts() -> ThemeFontsLoader  {
     return try!  FfiConverterTypeThemeFontsLoader_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_mono_core_fn_method_monocore_theme_fonts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func unreleased() -> Unreleased  {
+    return try!  FfiConverterTypeUnreleased_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_unreleased(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -8542,6 +8553,220 @@ public func FfiConverterTypeTrackBatchListener_lift(_ handle: UInt64) throws -> 
 #endif
 @Sendable public func FfiConverterTypeTrackBatchListener_lower(_ value: TrackBatchListener) -> UInt64 {
     return FfiConverterTypeTrackBatchListener.lower(value)
+}
+
+
+
+
+
+
+public protocol UnreleasedProtocol: AnyObject, Sendable {
+    
+    func artist(sheetId: String) async throws  -> UnreleasedArtistPage
+    
+    func artists() async throws  -> [UnreleasedArtist]
+    
+    func findArtist(name: String) async throws  -> UnreleasedArtist?
+    
+    func project(sheetId: String, era: String) async throws  -> UnreleasedProject
+    
+    func search(sheetId: String, query: String) async throws  -> [Track]
+    
+    func shuffle(sheetId: String) async throws  -> [Track]
+    
+}
+open class Unreleased: UnreleasedProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_mono_core_fn_clone_unreleased(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_mono_core_fn_free_unreleased(handle, $0) }
+    }
+
+    
+
+    
+open func artist(sheetId: String)async throws  -> UnreleasedArtistPage  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_artist(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(sheetId)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeUnreleasedArtistPage_lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func artists()async throws  -> [UnreleasedArtist]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_artists(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeUnreleasedArtist.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func findArtist(name: String)async throws  -> UnreleasedArtist?  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_find_artist(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(name)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterOptionTypeUnreleasedArtist.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func project(sheetId: String, era: String)async throws  -> UnreleasedProject  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_project(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(sheetId),FfiConverterString.lower(era)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeUnreleasedProject_lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func search(sheetId: String, query: String)async throws  -> [Track]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_search(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(sheetId),FfiConverterString.lower(query)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeTrack.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func shuffle(sheetId: String)async throws  -> [Track]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_unreleased_shuffle(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(sheetId)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeTrack.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleased: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = Unreleased
+
+    public static func lift(_ handle: UInt64) throws -> Unreleased {
+        return Unreleased(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: Unreleased) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Unreleased {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: Unreleased, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleased_lift(_ handle: UInt64) throws -> Unreleased {
+    return try FfiConverterTypeUnreleased.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleased_lower(_ value: Unreleased) -> UInt64 {
+    return FfiConverterTypeUnreleased.lower(value)
 }
 
 
@@ -15477,6 +15702,304 @@ public func FfiConverterTypeTrackShelf_lift(_ buf: RustBuffer) throws -> TrackSh
 }
 
 
+public struct UnreleasedArtist: Equatable, Hashable {
+    public var sheetId: String
+    public var name: String
+    public var image: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(sheetId: String, name: String, image: String?) {
+        self.sheetId = sheetId
+        self.name = name
+        self.image = image
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UnreleasedArtist: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleasedArtist: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UnreleasedArtist {
+        return
+            try UnreleasedArtist(
+                sheetId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                image: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UnreleasedArtist, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.sheetId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.image, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleasedArtist_lift(_ buf: RustBuffer) throws -> UnreleasedArtist {
+    return try FfiConverterTypeUnreleasedArtist.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleasedArtist_lower(_ value: UnreleasedArtist) -> RustBuffer {
+    return FfiConverterTypeUnreleasedArtist.lower(value)
+}
+
+
+public struct UnreleasedArtistPage: Equatable, Hashable {
+    public var artist: UnreleasedArtist
+    public var eras: [UnreleasedEra]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(artist: UnreleasedArtist, eras: [UnreleasedEra]) {
+        self.artist = artist
+        self.eras = eras
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UnreleasedArtistPage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleasedArtistPage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UnreleasedArtistPage {
+        return
+            try UnreleasedArtistPage(
+                artist: FfiConverterTypeUnreleasedArtist.read(from: &buf), 
+                eras: FfiConverterSequenceTypeUnreleasedEra.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UnreleasedArtistPage, into buf: inout [UInt8]) {
+        FfiConverterTypeUnreleasedArtist.write(value.artist, into: &buf)
+        FfiConverterSequenceTypeUnreleasedEra.write(value.eras, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleasedArtistPage_lift(_ buf: RustBuffer) throws -> UnreleasedArtistPage {
+    return try FfiConverterTypeUnreleasedArtistPage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleasedArtistPage_lower(_ value: UnreleasedArtistPage) -> RustBuffer {
+    return FfiConverterTypeUnreleasedArtistPage.lower(value)
+}
+
+
+public struct UnreleasedEra: Equatable, Hashable {
+    public var name: String
+    public var timeline: String?
+    public var description: String?
+    public var cover: String?
+    public var trackCount: UInt32
+    public var availableCount: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, timeline: String?, description: String?, cover: String?, trackCount: UInt32, availableCount: UInt32) {
+        self.name = name
+        self.timeline = timeline
+        self.description = description
+        self.cover = cover
+        self.trackCount = trackCount
+        self.availableCount = availableCount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UnreleasedEra: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleasedEra: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UnreleasedEra {
+        return
+            try UnreleasedEra(
+                name: FfiConverterString.read(from: &buf), 
+                timeline: FfiConverterOptionString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                cover: FfiConverterOptionString.read(from: &buf), 
+                trackCount: FfiConverterUInt32.read(from: &buf), 
+                availableCount: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UnreleasedEra, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.timeline, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterOptionString.write(value.cover, into: &buf)
+        FfiConverterUInt32.write(value.trackCount, into: &buf)
+        FfiConverterUInt32.write(value.availableCount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleasedEra_lift(_ buf: RustBuffer) throws -> UnreleasedEra {
+    return try FfiConverterTypeUnreleasedEra.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleasedEra_lower(_ value: UnreleasedEra) -> RustBuffer {
+    return FfiConverterTypeUnreleasedEra.lower(value)
+}
+
+
+public struct UnreleasedProject: Equatable, Hashable {
+    public var artist: UnreleasedArtist
+    public var era: UnreleasedEra
+    public var tracks: [Track]
+    public var others: [UnreleasedEra]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(artist: UnreleasedArtist, era: UnreleasedEra, tracks: [Track], others: [UnreleasedEra]) {
+        self.artist = artist
+        self.era = era
+        self.tracks = tracks
+        self.others = others
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UnreleasedProject: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleasedProject: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UnreleasedProject {
+        return
+            try UnreleasedProject(
+                artist: FfiConverterTypeUnreleasedArtist.read(from: &buf), 
+                era: FfiConverterTypeUnreleasedEra.read(from: &buf), 
+                tracks: FfiConverterSequenceTypeTrack.read(from: &buf), 
+                others: FfiConverterSequenceTypeUnreleasedEra.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UnreleasedProject, into buf: inout [UInt8]) {
+        FfiConverterTypeUnreleasedArtist.write(value.artist, into: &buf)
+        FfiConverterTypeUnreleasedEra.write(value.era, into: &buf)
+        FfiConverterSequenceTypeTrack.write(value.tracks, into: &buf)
+        FfiConverterSequenceTypeUnreleasedEra.write(value.others, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleasedProject_lift(_ buf: RustBuffer) throws -> UnreleasedProject {
+    return try FfiConverterTypeUnreleasedProject.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleasedProject_lower(_ value: UnreleasedProject) -> RustBuffer {
+    return FfiConverterTypeUnreleasedProject.lower(value)
+}
+
+
+public struct UnreleasedRef: Equatable, Hashable {
+    public var sheetId: String
+    public var era: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(sheetId: String, era: String) {
+        self.sheetId = sheetId
+        self.era = era
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UnreleasedRef: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUnreleasedRef: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UnreleasedRef {
+        return
+            try UnreleasedRef(
+                sheetId: FfiConverterString.read(from: &buf), 
+                era: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UnreleasedRef, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.sheetId, into: &buf)
+        FfiConverterString.write(value.era, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUnreleasedRef_lift(_ buf: RustBuffer) throws -> UnreleasedRef {
+    return try FfiConverterTypeUnreleasedRef.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUnreleasedRef_lower(_ value: UnreleasedRef) -> RustBuffer {
+    return FfiConverterTypeUnreleasedRef.lower(value)
+}
+
+
 public struct UserFolder: Equatable, Hashable {
     public var id: String
     public var name: String
@@ -18355,6 +18878,54 @@ fileprivate struct FfiConverterOptionTypeTrack: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeUnreleasedArtist: FfiConverterRustBuffer {
+    typealias SwiftType = UnreleasedArtist?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeUnreleasedArtist.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeUnreleasedArtist.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeUnreleasedRef: FfiConverterRustBuffer {
+    typealias SwiftType = UnreleasedRef?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeUnreleasedRef.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeUnreleasedRef.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeUserPlaylist: FfiConverterRustBuffer {
     typealias SwiftType = UserPlaylist?
 
@@ -19696,6 +20267,56 @@ fileprivate struct FfiConverterSequenceTypeTrack: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeUnreleasedArtist: FfiConverterRustBuffer {
+    typealias SwiftType = [UnreleasedArtist]
+
+    public static func write(_ value: [UnreleasedArtist], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeUnreleasedArtist.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UnreleasedArtist] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UnreleasedArtist]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeUnreleasedArtist.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeUnreleasedEra: FfiConverterRustBuffer {
+    typealias SwiftType = [UnreleasedEra]
+
+    public static func write(_ value: [UnreleasedEra], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeUnreleasedEra.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UnreleasedEra] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UnreleasedEra]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeUnreleasedEra.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeUserFolder: FfiConverterRustBuffer {
     typealias SwiftType = [UserFolder]
 
@@ -20340,6 +20961,22 @@ public func themeValidate(spec: ThemeSpec) -> ThemeSpec  {
     )
 })
 }
+public func isUnreleasedTrack(id: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_func_is_unreleased_track(
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+public func unreleasedRef(albumId: String) -> UnreleasedRef?  {
+    return try!  FfiConverterOptionTypeUnreleasedRef.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_func_unreleased_ref(
+        FfiConverterString.lower(albumId),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -20527,6 +21164,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_func_theme_validate() != 19921) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mono_core_checksum_func_is_unreleased_track() != 39970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_func_unreleased_ref() != 31369) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mono_core_checksum_method_monocore_account() != 54209) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -20588,6 +21231,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_monocore_theme_fonts() != 19542) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_unreleased() != 31298) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_monocore_blocking() != 18590) {
@@ -21407,6 +22053,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_themefontsloader_font_file() != 17732) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_artist() != 2514) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_artists() != 8006) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_find_artist() != 53665) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_project() != 25830) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_search() != 39727) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_unreleased_shuffle() != 13592) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_constructor_monocore_new() != 43088) {

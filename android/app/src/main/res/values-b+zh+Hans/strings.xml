@@ -1066,4 +1066,20 @@
     <string name="common_unknown_artist">未知艺人</string>
     <string name="album_untitled_offline">专辑</string>
     <string name="playlist_import_missing_text_header">“%1$s”导入中缺失的歌曲：</string>
+    <string name="unreleased_title">未发行音乐</string>
+    <string name="unreleased_credit">未发行歌曲及相关信息由 ArtistGrid 提供。欢迎考虑向他们捐助。</string>
+    <string name="unreleased_search_artists">搜索艺人</string>
+    <string name="unreleased_search_songs">搜索所有未发行歌曲</string>
+    <string name="unreleased_load_failed">无法加载未发行音乐</string>
+    <string name="unreleased_no_artists">未找到与搜索匹配的艺人。</string>
+    <string name="unreleased_no_songs">未找到歌曲。</string>
+    <string name="unreleased_no_tracks">此项目中没有歌曲。</string>
+    <string name="unreleased_projects">项目</string>
+    <string name="unreleased_more_from">%1$s 的更多未发行作品</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="other">%1$d 个未发行项目</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="other">%1$d 首可播放</item>
+    </plurals>
 </resources>

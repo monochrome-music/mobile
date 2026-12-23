@@ -1144,4 +1144,24 @@
     <string name="common_unknown_artist">Nezināms izpildītājs</string>
     <string name="album_untitled_offline">Albums</string>
     <string name="playlist_import_missing_text_header">Trūkstošās dziesmas no „%1$s” importēšanas:</string>
+    <string name="unreleased_title">Neizdotā mūzika</string>
+    <string name="unreleased_credit">Neizdotās dziesmas un informāciju nodrošina ArtistGrid. Apsver iespēju viņus atbalstīt ar ziedojumu.</string>
+    <string name="unreleased_search_artists">Meklēt izpildītājus</string>
+    <string name="unreleased_search_songs">Meklēt visās neizdotajās dziesmās</string>
+    <string name="unreleased_load_failed">Neizdevās ielādēt neizdoto mūziku</string>
+    <string name="unreleased_no_artists">Meklēšanai neatbilst neviens izpildītājs.</string>
+    <string name="unreleased_no_songs">Dziesmas netika atrastas.</string>
+    <string name="unreleased_no_tracks">Šajā projektā nav dziesmu.</string>
+    <string name="unreleased_projects">Projekti</string>
+    <string name="unreleased_more_from">Vēl neizdotā mūzika: %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="zero">%1$d neizdoti projekti</item>
+        <item quantity="one">%1$d neizdots projekts</item>
+        <item quantity="other">%1$d neizdoti projekti</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="zero">Pieejamas %1$d</item>
+        <item quantity="one">Pieejama %1$d</item>
+        <item quantity="other">Pieejamas %1$d</item>
+    </plurals>
 </resources>

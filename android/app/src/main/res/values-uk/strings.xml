@@ -1235,4 +1235,26 @@
     <string name="common_unknown_artist">Невідомий виконавець</string>
     <string name="album_untitled_offline">Альбом</string>
     <string name="playlist_import_missing_text_header">Відсутні пісні з імпорту «%1$s»:</string>
+    <string name="unreleased_title">Невидана музика</string>
+    <string name="unreleased_credit">Невидані пісні та інформацію надає ArtistGrid. Підтримайте їх пожертвою.</string>
+    <string name="unreleased_search_artists">Пошук виконавців</string>
+    <string name="unreleased_search_songs">Пошук серед усіх невиданих пісень</string>
+    <string name="unreleased_load_failed">Не вдалося завантажити невидану музику</string>
+    <string name="unreleased_no_artists">Не знайдено виконавців за вашим запитом.</string>
+    <string name="unreleased_no_songs">Пісень не знайдено.</string>
+    <string name="unreleased_no_tracks">У цьому проєкті немає треків.</string>
+    <string name="unreleased_projects">Проєкти</string>
+    <string name="unreleased_more_from">Ще невидане: %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d невиданий проєкт</item>
+        <item quantity="few">%1$d невидані проєкти</item>
+        <item quantity="many">%1$d невиданих проєктів</item>
+        <item quantity="other">%1$d невиданого проєкту</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">Доступно: %1$d</item>
+        <item quantity="few">Доступно: %1$d</item>
+        <item quantity="many">Доступно: %1$d</item>
+        <item quantity="other">Доступно: %1$d</item>
+    </plurals>
 </resources>

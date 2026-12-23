@@ -1066,4 +1066,20 @@
     <string name="common_unknown_artist">不明なアーティスト</string>
     <string name="album_untitled_offline">アルバム</string>
     <string name="playlist_import_missing_text_header">%1$sのインポートで見つからなかった曲：</string>
+    <string name="unreleased_title">未発表曲</string>
+    <string name="unreleased_credit">未発表曲と情報はArtistGridが提供しています。ぜひ寄付をご検討ください。</string>
+    <string name="unreleased_search_artists">アーティストを検索</string>
+    <string name="unreleased_search_songs">すべての未発表曲を検索</string>
+    <string name="unreleased_load_failed">未発表曲を読み込めませんでした</string>
+    <string name="unreleased_no_artists">検索に一致するアーティストが見つかりません。</string>
+    <string name="unreleased_no_songs">曲が見つかりません。</string>
+    <string name="unreleased_no_tracks">このプロジェクトには曲がありません。</string>
+    <string name="unreleased_projects">プロジェクト</string>
+    <string name="unreleased_more_from">%1$sの他の未発表曲</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="other">未発表プロジェクト%1$d件</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="other">%1$d曲再生可能</item>
+    </plurals>
 </resources>

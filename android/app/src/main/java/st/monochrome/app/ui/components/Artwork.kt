@@ -30,6 +30,7 @@ fun Artwork(
     radius: Dp = 6.dp,
     circle: Boolean = false,
     shape: Shape? = null,
+    fallback: String? = null,
 ) {
     val shape: Shape = shape ?: if (circle) CircleShape else MonoStyle.artShape(radius)
     Box(modifier.clip(shape).background(Mono.Raised), contentAlignment = Alignment.Center) {
@@ -43,7 +44,7 @@ fun Artwork(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
                 loading = { Box(Modifier.fillMaxSize().background(Mono.Raised)) },
-                error = { Placeholder(circle) },
+                error = { if (fallback == null || fallback == image) Placeholder(circle) else Artwork(fallback, Modifier.fillMaxSize(), shape = shape) },
             )
         }
     }

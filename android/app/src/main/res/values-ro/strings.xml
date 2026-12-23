@@ -1144,4 +1144,24 @@
     <string name="common_unknown_artist">Artist necunoscut</string>
     <string name="album_untitled_offline">Album</string>
     <string name="playlist_import_missing_text_header">Piese lipsă din importul %1$s:</string>
+    <string name="unreleased_title">Muzică nelansată</string>
+    <string name="unreleased_credit">Piesele nelansate și informațiile sunt oferite de ArtistGrid. Dacă poți, susține-i cu o donație.</string>
+    <string name="unreleased_search_artists">Caută artiști</string>
+    <string name="unreleased_search_songs">Caută în toate piesele nelansate</string>
+    <string name="unreleased_load_failed">Muzica nelansată nu a putut fi încărcată</string>
+    <string name="unreleased_no_artists">Niciun artist nu corespunde căutării.</string>
+    <string name="unreleased_no_songs">Nu s-au găsit piese.</string>
+    <string name="unreleased_no_tracks">Nicio piesă în acest proiect.</string>
+    <string name="unreleased_projects">Proiecte</string>
+    <string name="unreleased_more_from">Mai multe piese nelansate de la %1$s</string>
+    <plurals name="unreleased_project_count">
+        <item quantity="one">%1$d proiect nelansat</item>
+        <item quantity="few">%1$d proiecte nelansate</item>
+        <item quantity="other">%1$d de proiecte nelansate</item>
+    </plurals>
+    <plurals name="unreleased_available_count">
+        <item quantity="one">%1$d disponibilă</item>
+        <item quantity="few">%1$d disponibile</item>
+        <item quantity="other">%1$d disponibile</item>
+    </plurals>
 </resources>

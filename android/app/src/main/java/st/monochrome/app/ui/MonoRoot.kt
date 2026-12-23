@@ -83,6 +83,10 @@ import st.monochrome.app.R
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.cover
 import st.monochrome.app.data.isPodcastShowId
+import st.monochrome.app.data.unreleasedAlbum
+import st.monochrome.app.ui.unreleased.UnreleasedArtistScreen
+import st.monochrome.app.ui.unreleased.UnreleasedProjectScreen
+import st.monochrome.app.ui.unreleased.UnreleasedScreen
 import st.monochrome.app.playback.PlayerConnection
 import st.monochrome.app.ui.account.AccountScreen
 import st.monochrome.app.ui.account.ProfileScreen
@@ -189,7 +193,7 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
             resources = resources,
             container = container,
             player = player,
-            openAlbum = { expanded = false; nav.navigate(if (isPodcastShowId(it)) PodcastShowRoute(it) else AlbumRoute(it)) },
+            openAlbum = { expanded = false; nav.navigate(if (isPodcastShowId(it)) PodcastShowRoute(it) else unreleasedAlbum(it)?.let { r -> UnreleasedProjectRoute(r.sheetId, r.era) } ?: AlbumRoute(it)) },
             openArtist = { expanded = false; nav.navigate(ArtistRoute(it)) },
             openCollection = { nav.navigate(CollectionRoute(it)) },
             openSearch = { q -> if (q == null) selectTab(Tab.Search) else nav.navigate(SearchRoute(q)) },
@@ -307,6 +311,9 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
                 page<AppearanceRoute> { AppearanceScreen(contentPadding) }
                 page<PodcastsRoute> { PodcastsScreen(contentPadding) }
                 page<PodcastShowRoute> { PodcastShowScreen(it.toRoute<PodcastShowRoute>().id, contentPadding) }
+                page<UnreleasedRoute> { UnreleasedScreen(contentPadding) }
+                page<UnreleasedArtistRoute> { it.toRoute<UnreleasedArtistRoute>().let { r -> TrackSelectable("unreleased:${r.sheetId}") { UnreleasedArtistScreen(r.sheetId, contentPadding) } } }
+                page<UnreleasedProjectRoute> { it.toRoute<UnreleasedProjectRoute>().let { r -> TrackSelectable("unreleased:${r.sheetId}/${r.era}") { UnreleasedProjectScreen(r.sheetId, r.era, contentPadding) } } }
             }
 
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {

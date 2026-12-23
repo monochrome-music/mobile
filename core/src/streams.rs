@@ -8,6 +8,7 @@ use crate::podcasts::is_episode_id;
 use crate::rt::{now_ms, run, run_ok, spawn};
 use crate::session::Session;
 use crate::store::JsonFile;
+use crate::unreleased::{is_tracker_id, locate, off_catalog};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -448,7 +449,7 @@ impl Streams {
     }
 
     fn choosable(&self, track_id: &str) -> bool {
-        self.ctx.is_default_root() && !is_episode_id(track_id)
+        self.ctx.is_default_root() && !off_catalog(track_id)
     }
 
     fn chosen(&self, track_id: &str) -> SourceChoice {
@@ -532,7 +533,9 @@ impl Streams {
         if self.unavailable.lock().unwrap().get(&key).is_some_and(|t| *t > now_ms()) {
             return Err(no_stream(404));
         }
-        let (info, exp) = if is_episode_id(track_id) || !self.ctx.is_default_root() {
+        let (info, exp) = if is_tracker_id(track_id) {
+            (self.unreleased(track_id, quality).await?, 0)
+        } else if is_episode_id(track_id) || !self.ctx.is_default_root() {
             let s = self.session.ensure_inner(false).await;
             (self.direct(track_id, quality, &s).await?, 0)
         } else {
@@ -631,6 +634,28 @@ impl Streams {
             bitrate,
             quality: quality.into(),
             excluded: n as i32,
+            resolved_at: now_ms(),
+            choice: None,
+        })
+    }
+
+    async fn unreleased(&self, track_id: &str, quality: &str) -> Result<StreamInfo> {
+        let url = locate(&self.ctx, track_id).await?.ok_or_else(|| no_stream(404))?;
+        let res = self.ctx.http.get(&url).header("Range", "bytes=0-0").send().await?;
+        if !res.status().is_success() {
+            return Err(no_stream(res.status().as_u16()));
+        }
+        let ctype = res.headers().get("content-type").and_then(|h| h.to_str().ok()).unwrap_or_default().to_ascii_lowercase();
+        let wav = ctype.contains("wav");
+        self.plays.lock().unwrap().entry(track_id.to_string()).or_default();
+        Ok(StreamInfo {
+            url,
+            format: if wav { "wav" } else { format_of(&ctype) }.into(),
+            source: String::new(),
+            lossless: wav || ctype.contains("flac"),
+            bitrate: None,
+            quality: quality.into(),
+            excluded: 0,
             resolved_at: now_ms(),
             choice: None,
         })
