@@ -141,6 +141,7 @@ pub struct ArtistPage {
     pub albums: Vec<Album>,
     pub singles: Vec<Album>,
     pub compilations: Vec<Album>,
+    pub partial: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]

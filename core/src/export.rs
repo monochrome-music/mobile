@@ -54,7 +54,7 @@ pub(crate) fn track_tokens(t: &Track) -> HashMap<&'static str, String> {
 fn extension(format: DownloadFormat, source: &str) -> String {
     match format {
         DownloadFormat::Alac | DownloadFormat::Aac => "m4a".into(),
-        DownloadFormat::Opus => "opus".into(),
+        DownloadFormat::Opus | DownloadFormat::Opus192 | DownloadFormat::Opus160 => "opus".into(),
         DownloadFormat::Original => Path::new(source).extension().and_then(|e| e.to_str()).unwrap_or("flac").to_string(),
     }
 }

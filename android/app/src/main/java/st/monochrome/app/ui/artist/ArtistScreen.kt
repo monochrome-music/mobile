@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import st.monochrome.app.R
 import st.monochrome.app.data.ArtistPage
@@ -89,6 +90,11 @@ class ArtistViewModel(private val api: CatalogApi, private val id: String) : Vie
         _state.value = Loadable.Loading
         viewModelScope.launch {
             _state.value = runCatching { Loadable.Ready(api.artist(id)) }.getOrElse { Loadable.Failed(UiText.Res(R.string.artist_load_failed)) }
+            repeat(3) {
+                if ((_state.value as? Loadable.Ready)?.value?.partial != true) return@launch
+                delay(4_000)
+                runCatching { api.artist(id) }.onSuccess { _state.value = Loadable.Ready(it) }
+            }
         }
     }
 }

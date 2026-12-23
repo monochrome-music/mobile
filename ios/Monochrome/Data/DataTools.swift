@@ -17,6 +17,8 @@ extension DownloadFormat {
         case .alac: "Apple Lossless"
         case .aac: "AAC 256kbps"
         case .opus: "Opus 256kbps"
+        case .opus192: "Opus 192kbps"
+        case .opus160: "Opus 160kbps"
         }
     }
 
@@ -25,7 +27,7 @@ extension DownloadFormat {
         case .original: String(localized: "Original file · .flac")
         case .alac: String(localized: "Lossless · .m4a")
         case .aac: String(localized: "Lossy · .m4a")
-        case .opus: String(localized: "Lossy · .opus")
+        case .opus, .opus192, .opus160: String(localized: "Lossy · .opus")
         }
     }
 }

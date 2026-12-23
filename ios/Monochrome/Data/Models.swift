@@ -70,6 +70,7 @@ struct ArtistPage: Sendable {
     var albums: [Album]
     var singles: [Album]
     var compilations: [Album]
+    var partial = false
 }
 
 enum TopResult: Sendable {

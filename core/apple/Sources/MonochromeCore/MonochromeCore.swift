@@ -9369,16 +9369,18 @@ public struct ArtistPage: Equatable, Hashable {
     public var albums: [Album]
     public var singles: [Album]
     public var compilations: [Album]
+    public var partial: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(artist: Artist, banner: String?, topTracks: [Track], albums: [Album], singles: [Album], compilations: [Album]) {
+    public init(artist: Artist, banner: String?, topTracks: [Track], albums: [Album], singles: [Album], compilations: [Album], partial: Bool) {
         self.artist = artist
         self.banner = banner
         self.topTracks = topTracks
         self.albums = albums
         self.singles = singles
         self.compilations = compilations
+        self.partial = partial
     }
 
     
@@ -9402,7 +9404,8 @@ public struct FfiConverterTypeArtistPage: FfiConverterRustBuffer {
                 topTracks: FfiConverterSequenceTypeTrack.read(from: &buf), 
                 albums: FfiConverterSequenceTypeAlbum.read(from: &buf), 
                 singles: FfiConverterSequenceTypeAlbum.read(from: &buf), 
-                compilations: FfiConverterSequenceTypeAlbum.read(from: &buf)
+                compilations: FfiConverterSequenceTypeAlbum.read(from: &buf), 
+                partial: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -9413,6 +9416,7 @@ public struct FfiConverterTypeArtistPage: FfiConverterRustBuffer {
         FfiConverterSequenceTypeAlbum.write(value.albums, into: &buf)
         FfiConverterSequenceTypeAlbum.write(value.singles, into: &buf)
         FfiConverterSequenceTypeAlbum.write(value.compilations, into: &buf)
+        FfiConverterBool.write(value.partial, into: &buf)
     }
 }
 
@@ -17260,6 +17264,8 @@ public enum DownloadFormat: Equatable, Hashable {
     case alac
     case aac
     case opus
+    case opus192
+    case opus160
 
 
 
@@ -17289,6 +17295,10 @@ public struct FfiConverterTypeDownloadFormat: FfiConverterRustBuffer {
         
         case 4: return .opus
         
+        case 5: return .opus192
+        
+        case 6: return .opus160
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -17311,6 +17321,14 @@ public struct FfiConverterTypeDownloadFormat: FfiConverterRustBuffer {
         
         case .opus:
             writeInt(&buf, Int32(4))
+        
+        
+        case .opus192:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .opus160:
+            writeInt(&buf, Int32(6))
         
         }
     }

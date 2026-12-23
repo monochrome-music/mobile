@@ -19,14 +19,27 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import st.monochrome.core.DownloadFormat
 
+val DownloadFormat.isOpus: Boolean
+    get() = this == DownloadFormat.OPUS || this == DownloadFormat.OPUS192 || this == DownloadFormat.OPUS160
+
+val DownloadFormat.kbps: Int
+    get() = when (this) {
+        DownloadFormat.OPUS192 -> 192
+        DownloadFormat.OPUS160 -> 160
+        else -> 256
+    }
+
 object Transcoder {
-    const val BITRATE_KBPS = 256
 
     val supported: List<DownloadFormat>
         get() = buildList {
             add(DownloadFormat.ORIGINAL)
             if (hasEncoder(MediaFormat.MIMETYPE_AUDIO_AAC)) add(DownloadFormat.AAC)
-            if (Build.VERSION.SDK_INT >= 29 && hasEncoder(MediaFormat.MIMETYPE_AUDIO_OPUS)) add(DownloadFormat.OPUS)
+            if (Build.VERSION.SDK_INT >= 29 && hasEncoder(MediaFormat.MIMETYPE_AUDIO_OPUS)) {
+                add(DownloadFormat.OPUS)
+                add(DownloadFormat.OPUS192)
+                add(DownloadFormat.OPUS160)
+            }
         }
 
     private fun hasEncoder(mime: String): Boolean = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
@@ -35,7 +48,7 @@ object Transcoder {
     fun convert(src: File, dst: File, format: DownloadFormat): Boolean {
         val target = when (format) {
             DownloadFormat.AAC -> MediaFormat.MIMETYPE_AUDIO_AAC
-            DownloadFormat.OPUS -> if (Build.VERSION.SDK_INT >= 29) MediaFormat.MIMETYPE_AUDIO_OPUS else return false
+            DownloadFormat.OPUS, DownloadFormat.OPUS192, DownloadFormat.OPUS160 -> if (Build.VERSION.SDK_INT >= 29) MediaFormat.MIMETYPE_AUDIO_OPUS else return false
             else -> return false
         }
         val extractor = MediaExtractor()
@@ -81,8 +94,8 @@ object Transcoder {
                         val rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                         val channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                         if (channels !in 1..2) return false
-                        val out = if (format == DownloadFormat.OPUS) 48_000 else min(rate, 48_000)
-                        encoder = Encoder(target, out, channels, dst)
+                        val out = if (format.isOpus) 48_000 else min(rate, 48_000)
+                        encoder = Encoder(target, out, channels, format.kbps, dst)
                         resampler = Resampler(rate, out, channels)
                     }
                 } else if (o >= 0) {
@@ -142,7 +155,7 @@ object Transcoder {
 
     private const val SLACK_US = 500_000L
 
-    private class Encoder(mime: String, private val rate: Int, private val channels: Int, dst: File) {
+    private class Encoder(mime: String, private val rate: Int, private val channels: Int, kbps: Int, dst: File) {
         private val codec = MediaCodec.createEncoderByType(mime)
         private val muxer = MediaMuxer(
             dst.path,
@@ -155,7 +168,7 @@ object Transcoder {
 
         init {
             val f = MediaFormat.createAudioFormat(mime, rate, channels)
-            f.setInteger(MediaFormat.KEY_BIT_RATE, BITRATE_KBPS * 1000)
+            f.setInteger(MediaFormat.KEY_BIT_RATE, kbps * 1000)
             f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 64 * 1024)
             if (mime == MediaFormat.MIMETYPE_AUDIO_AAC) f.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
             codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)

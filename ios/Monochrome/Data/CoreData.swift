@@ -138,7 +138,7 @@ final class CoreData: MonoData, @unchecked Sendable {
         let p = try await mapped { try await self.core.catalog().artist(id: id) }
         return ArtistPage(
             artist: Artist(p.artist), banner: p.banner, topTracks: p.topTracks.map(Track.init),
-            albums: p.albums.map(Album.init), singles: p.singles.map(Album.init), compilations: p.compilations.map(Album.init)
+            albums: p.albums.map(Album.init), singles: p.singles.map(Album.init), compilations: p.compilations.map(Album.init), partial: p.partial
         )
     }
 

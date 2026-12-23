@@ -258,6 +258,11 @@ struct ArtistScreen: View {
             if case .ready = state { return }
             state = .loading
             do { state = .ready(try await model.data.artist(id)) } catch { state = .failed(String(localized: "Couldn't load this artist")) }
+            for _ in 0..<3 {
+                guard case .ready(let page) = state, page.partial else { return }
+                do { try await Task.sleep(for: .seconds(4)) } catch { return }
+                if let more = try? await model.data.artist(id) { state = .ready(more) }
+            }
         }
     }
 }

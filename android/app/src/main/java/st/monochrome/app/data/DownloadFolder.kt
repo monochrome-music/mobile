@@ -120,8 +120,8 @@ class DownloadFolder(private val context: Context, private val core: MonoCore, p
     private suspend fun transcode(item: DownloadItem, format: DownloadFormat): Boolean {
         val id = item.track.id
         val original = item.path ?: return false
-        val ext = if (format == DownloadFormat.OPUS) "opus" else "m4a"
-        val needed = item.track.durationMs * Transcoder.BITRATE_KBPS / 8 * 3 + SPARE_BYTES
+        val ext = if (format.isOpus) "opus" else "m4a"
+        val needed = item.track.durationMs * format.kbps / 8 * 3 + SPARE_BYTES
         if (minOf(context.cacheDir.usableSpace, context.filesDir.usableSpace) < needed) return false
         val out = File(scratch.apply { mkdirs() }, "${UUID.randomUUID()}.$ext")
         return try {

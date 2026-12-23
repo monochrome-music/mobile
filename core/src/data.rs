@@ -24,6 +24,8 @@ pub enum DownloadFormat {
     Alac,
     Aac,
     Opus,
+    Opus192,
+    Opus160,
 }
 
 impl DownloadFormat {
@@ -33,6 +35,8 @@ impl DownloadFormat {
             DownloadFormat::Alac => "alac",
             DownloadFormat::Aac => "aac",
             DownloadFormat::Opus => "opus",
+            DownloadFormat::Opus192 => "opus192",
+            DownloadFormat::Opus160 => "opus160",
         }
     }
 
@@ -42,6 +46,8 @@ impl DownloadFormat {
             "alac" => Some(DownloadFormat::Alac),
             "aac" => Some(DownloadFormat::Aac),
             "opus" => Some(DownloadFormat::Opus),
+            "opus192" => Some(DownloadFormat::Opus192),
+            "opus160" => Some(DownloadFormat::Opus160),
             _ => None,
         }
     }

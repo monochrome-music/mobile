@@ -74,6 +74,8 @@ private val DownloadFormat.label: String
         DownloadFormat.ALAC -> "Apple Lossless"
         DownloadFormat.AAC -> "AAC 256kbps"
         DownloadFormat.OPUS -> "Opus 256kbps"
+        DownloadFormat.OPUS192 -> "Opus 192kbps"
+        DownloadFormat.OPUS160 -> "Opus 160kbps"
     }
 
 private val DownloadFormat.detail: Int
@@ -81,7 +83,7 @@ private val DownloadFormat.detail: Int
         DownloadFormat.ORIGINAL -> R.string.data_settings_format_original_detail
         DownloadFormat.ALAC -> R.string.data_settings_format_alac_detail
         DownloadFormat.AAC -> R.string.data_settings_format_aac_detail
-        DownloadFormat.OPUS -> R.string.data_settings_format_opus_detail
+        DownloadFormat.OPUS, DownloadFormat.OPUS192, DownloadFormat.OPUS160 -> R.string.data_settings_format_opus_detail
     }
 
 private enum class Backup { Library, Settings }

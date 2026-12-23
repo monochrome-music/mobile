@@ -124,7 +124,9 @@ impl Catalog {
         }
         if let Some(real) = self.legacy_artist(id).await {
             let page = Box::pin(self.artist_inner(&real)).await?;
-            self.artists.lock().unwrap().insert(id.to_string(), page.clone());
+            if !page.partial {
+                self.artists.lock().unwrap().insert(id.to_string(), page.clone());
+            }
             return Ok(page);
         }
         let root = self.get(&format!("/artists/{}", enc(id))).await?;
@@ -144,9 +146,12 @@ impl Catalog {
             albums: by_date(releases("albums")),
             singles: by_date(releases("singles")),
             compilations: releases("compilations"),
+            partial: root.get("partial").and_then(Value::as_bool).unwrap_or(false),
             artist,
         };
-        self.artists.lock().unwrap().insert(id.to_string(), page.clone());
+        if !page.partial {
+            self.artists.lock().unwrap().insert(id.to_string(), page.clone());
+        }
         Ok(page)
     }
 
