@@ -884,6 +884,11 @@
     <string name="data_settings_convert_detail">Lossless songs you download from now on are swapped for the format above to save space. The lossless file is not kept. Songs you already have stay as they are.</string>
     <string name="data_settings_convert_pick">Pick a format other than FLAC above to turn this on.</string>
     <string name="notification_converting">Converting downloads</string>
+    <string name="data_settings_folder_template">Folder Template</string>
+    <string name="data_settings_filename_template">Filename Template</string>
+    <string name="data_settings_folder_template_tokens">Tokens: {albumTitle}, {albumArtist}, {year}. Use / for subfolders.</string>
+    <string name="data_settings_filename_template_tokens">Tokens: {discNumber}, {trackNumber}, {artist}, {title}, {album}.</string>
+    <string name="data_settings_template_note">Songs are saved as %1$s. Files you already saved keep their names.</string>
     <!-- Row title, also content description of its picker button. -->
     <string name="data_settings_cover_size_title">Cover Art Size</string>
     <!-- Row subtitle. %1$d is the image size in pixels (e.g. 640x640). -->

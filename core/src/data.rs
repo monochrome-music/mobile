@@ -1,3 +1,4 @@
+use crate::export::{FILENAME_TEMPLATE, FOLDER_TEMPLATE};
 use crate::error::{CoreError, Result};
 use crate::messages::CoreMessage;
 use crate::downloads::DownloadItem;
@@ -57,6 +58,8 @@ impl DownloadFormat {
 pub struct DataSettings {
     pub format: DownloadFormat,
     pub cover_size: i32,
+    pub folder_template: String,
+    pub filename_template: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, uniffi::Record)]
@@ -79,6 +82,10 @@ pub(crate) struct DataPrefs {
     pub cover_size: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub convert_since: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder_template: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filename_template: Option<String>,
     #[serde(default, skip_serializing_if = "Obj::is_empty")]
     pub web: Obj,
 }
@@ -101,10 +108,23 @@ impl DataPrefs {
         }
     }
 
+    pub(crate) fn folder_template(&self) -> &str {
+        self.folder_template.as_deref().unwrap_or(FOLDER_TEMPLATE)
+    }
+
+    pub(crate) fn filename_template(&self) -> &str {
+        self.filename_template.as_deref().unwrap_or(FILENAME_TEMPLATE)
+    }
+
     pub(crate) fn cover(&self) -> i32 {
         let want = self.cover_size.unwrap_or(1280);
         COVER_SIZES.iter().copied().find(|s| *s >= want).unwrap_or(1280)
     }
+}
+
+fn custom_template(v: &str, default: &str) -> Option<String> {
+    let v: String = v.trim().chars().filter(|c| !c.is_control()).take(200).collect();
+    (!v.is_empty() && v != default).then_some(v)
 }
 
 static TIDAL_IMAGE: LazyLock<Regex> =
@@ -309,6 +329,8 @@ const K_DL_QUALITY: &str = "monochrome-download-quality";
 const K_DL_LIKED: &str = "monochrome-download-liked";
 const K_FORMAT: &str = "monochrome-download-format";
 const K_COVER: &str = "monochrome-cover-art-size";
+const K_FOLDER_TEMPLATE: &str = "monochrome-folder-template";
+const K_FILENAME_TEMPLATE: &str = "monochrome-filename-template";
 const K_API: &str = "monochrome-api-root";
 
 fn as_bool(v: &Value) -> Option<bool> {
@@ -323,7 +345,24 @@ fn as_bool(v: &Value) -> Option<bool> {
 impl MonoCore {
     pub fn data_settings(&self) -> DataSettings {
         let p = DataPrefs::load(&self.ctx.data_dir);
-        DataSettings { format: p.format, cover_size: p.cover() }
+        DataSettings {
+            format: p.format,
+            cover_size: p.cover(),
+            folder_template: p.folder_template().into(),
+            filename_template: p.filename_template().into(),
+        }
+    }
+
+    pub fn set_folder_template(&self, template: String) {
+        let mut p = DataPrefs::load(&self.ctx.data_dir);
+        p.folder_template = custom_template(&template, FOLDER_TEMPLATE);
+        p.save(&self.ctx.data_dir);
+    }
+
+    pub fn set_filename_template(&self, template: String) {
+        let mut p = DataPrefs::load(&self.ctx.data_dir);
+        p.filename_template = custom_template(&template, FILENAME_TEMPLATE);
+        p.save(&self.ctx.data_dir);
     }
 
     pub fn set_download_format(&self, format: DownloadFormat) {
@@ -433,6 +472,8 @@ impl MonoCore {
         m.insert(K_DL_LIKED.into(), json!(dl.liked));
         m.insert(K_FORMAT.into(), json!(prefs.format.key()));
         m.insert(K_COVER.into(), json!(prefs.cover().to_string()));
+        m.insert(K_FOLDER_TEMPLATE.into(), json!(prefs.folder_template()));
+        m.insert(K_FILENAME_TEMPLATE.into(), json!(prefs.filename_template()));
         if !self.ctx.is_default_root() {
             m.insert(K_API.into(), json!(self.ctx.root()));
         }
@@ -478,6 +519,8 @@ impl MonoCore {
                         prefs.cover_size = Some(n as i32);
                     }
                 }
+                K_FOLDER_TEMPLATE => prefs.folder_template = v.as_str().and_then(|s| custom_template(s, FOLDER_TEMPLATE)),
+                K_FILENAME_TEMPLATE => prefs.filename_template = v.as_str().and_then(|s| custom_template(s, FILENAME_TEMPLATE)),
                 K_API => self.set_api_root(v.as_str().and_then(crate::http::normalize_root)),
                 _ => {
                     prefs.web.insert(k.clone(), v.clone());

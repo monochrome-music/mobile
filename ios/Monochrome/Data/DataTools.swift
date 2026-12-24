@@ -45,6 +45,9 @@ struct DataTools: @unchecked Sendable {
     func settings() -> DataSettings { core.dataSettings() }
     func setFormat(_ f: DownloadFormat) { core.setDownloadFormat(format: f) }
     func setCoverSize(_ s: Int32) { core.setCoverSize(size: s) }
+    func setFolderTemplate(_ t: String) { core.setFolderTemplate(template: t) }
+    func setFilenameTemplate(_ t: String) { core.setFilenameTemplate(template: t) }
+    func exportExample() -> String { core.exportExample() }
 
     func libraryBackup() throws -> URL {
         try temporary(core.exportLibraryJson(), name: "monochrome-library-\(today()).json")
@@ -76,7 +79,7 @@ struct DataTools: @unchecked Sendable {
     }
 
     func export(_ request: ExportRequest, progress: @escaping @MainActor (Double) -> Void) async throws -> [URL] {
-        let plan = core.exportPlan(trackIds: request.ids, folders: request.folders, supported: DownloadFormat.supported)
+        let plan = await core.exportPlan(trackIds: request.ids, folders: request.folders, supported: DownloadFormat.supported)
         guard !plan.isEmpty else { throw CocoaError(.fileNoSuchFile) }
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appending(path: "export/\(UUID().uuidString)", directoryHint: .isDirectory)

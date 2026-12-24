@@ -5432,7 +5432,13 @@ public protocol MonoCoreProtocol: AnyObject, Sendable {
     
     func setDownloadFormat(format: DownloadFormat) 
     
-    func exportPlan(trackIds: [String], folders: Bool, supported: [DownloadFormat])  -> [ExportFile]
+    func setFilenameTemplate(template: String) 
+    
+    func setFolderTemplate(template: String) 
+    
+    func exportExample()  -> String
+    
+    func exportPlan(trackIds: [String], folders: Bool, supported: [DownloadFormat]) async  -> [ExportFile]
     
     func tagConverted(path: String, trackId: String) async throws  -> Bool
     
@@ -5897,16 +5903,48 @@ open func setDownloadFormat(format: DownloadFormat)  {try! rustCall() {
 }
 }
     
-open func exportPlan(trackIds: [String], folders: Bool, supported: [DownloadFormat]) -> [ExportFile]  {
-    return try!  FfiConverterSequenceTypeExportFile.lift(try! rustCall() {
+open func setFilenameTemplate(template: String)  {try! rustCall() {
         uniffiCallStatus in
-    uniffi_mono_core_fn_method_monocore_export_plan(
+    uniffi_mono_core_fn_method_monocore_set_filename_template(
             self.uniffiCloneHandle(),
-        FfiConverterSequenceString.lower(trackIds),
-        FfiConverterBool.lower(folders),
-        FfiConverterSequenceTypeDownloadFormat.lower(supported),uniffiCallStatus
+        FfiConverterString.lower(template),uniffiCallStatus
+    )
+}
+}
+    
+open func setFolderTemplate(template: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_set_folder_template(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(template),uniffiCallStatus
+    )
+}
+}
+    
+open func exportExample() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_export_example(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+open func exportPlan(trackIds: [String], folders: Bool, supported: [DownloadFormat])async  -> [ExportFile]  {
+    return
+        try!  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_monocore_export_plan(
+                        self.uniffiCloneHandle(),FfiConverterSequenceString.lower(trackIds),FfiConverterBool.lower(folders),FfiConverterSequenceTypeDownloadFormat.lower(supported)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeExportFile.lift,
+            errorHandler: nil
+            
+        )
 }
     
 open func tagConverted(path: String, trackId: String)async throws  -> Bool  {
@@ -11203,12 +11241,16 @@ public func FfiConverterTypeCustomCoversState_lift(_ buf: RustBuffer) throws -> 
 public struct DataSettings: Equatable, Hashable {
     public var format: DownloadFormat
     public var coverSize: Int32
+    public var folderTemplate: String
+    public var filenameTemplate: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(format: DownloadFormat, coverSize: Int32) {
+    public init(format: DownloadFormat, coverSize: Int32, folderTemplate: String, filenameTemplate: String) {
         self.format = format
         self.coverSize = coverSize
+        self.folderTemplate = folderTemplate
+        self.filenameTemplate = filenameTemplate
     }
 
     
@@ -11228,13 +11270,17 @@ public struct FfiConverterTypeDataSettings: FfiConverterRustBuffer {
         return
             try DataSettings(
                 format: FfiConverterTypeDownloadFormat.read(from: &buf), 
-                coverSize: FfiConverterInt32.read(from: &buf)
+                coverSize: FfiConverterInt32.read(from: &buf), 
+                folderTemplate: FfiConverterString.read(from: &buf), 
+                filenameTemplate: FfiConverterString.read(from: &buf)
         )
     }
 
     public static func write(_ value: DataSettings, into buf: inout [UInt8]) {
         FfiConverterTypeDownloadFormat.write(value.format, into: &buf)
         FfiConverterInt32.write(value.coverSize, into: &buf)
+        FfiConverterString.write(value.folderTemplate, into: &buf)
+        FfiConverterString.write(value.filenameTemplate, into: &buf)
     }
 }
 
@@ -22490,7 +22536,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_method_monocore_set_download_format() != 58715) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mono_core_checksum_method_monocore_export_plan() != 8458) {
+    if (uniffi_mono_core_checksum_method_monocore_set_filename_template() != 14643) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_set_folder_template() != 50512) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_export_example() != 54375) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_export_plan() != 57766) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_monocore_tag_converted() != 9714) {

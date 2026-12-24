@@ -64,6 +64,11 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.ImeAction
+import st.monochrome.app.ui.components.MonoTextField
 import st.monochrome.app.R
 
 private val coverSizes = listOf(80, 160, 320, 640, 1280)
@@ -88,6 +93,40 @@ private val DownloadFormat.detail: Int
 
 private enum class Backup { Library, Settings }
 
+private enum class Naming { Folder, File }
+
+@Composable
+private fun TemplateDialog(title: String, tokens: String, value: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(value) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Mono.Raised,
+        titleContentColor = Mono.Text,
+        textContentColor = Mono.Muted,
+        title = { Text(title) },
+        text = {
+            Column {
+                Text(tokens, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(14.dp))
+                MonoTextField(
+                    value = text,
+                    onValueChange = { text = it.take(200) },
+                    label = title,
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.action_save), color = Mono.Text) } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { onSave("") }) { Text(stringResource(R.string.action_reset), color = Mono.Muted) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = Mono.Muted) }
+            }
+        },
+    )
+}
+
 @Composable
 fun DataSettingsScreen(contentPadding: PaddingValues) {
     val mono = LocalMono.current
@@ -103,6 +142,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
     var resetting by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var pickingCover by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf<Naming?>(null) }
     var exporting by remember { mutableStateOf<Backup?>(null) }
     var importing by remember { mutableStateOf<Backup?>(null) }
 
@@ -216,6 +256,14 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                 }
             }
         }
+        DataRow(stringResource(R.string.data_settings_folder_template), settings.folderTemplate, onClick = { naming = Naming.Folder })
+        DataRow(stringResource(R.string.data_settings_filename_template), settings.filenameTemplate, onClick = { naming = Naming.File })
+        Text(
+            stringResource(R.string.data_settings_template_note, remember(settings) { core.exportExample() }),
+            style = MaterialTheme.typography.bodySmall,
+            color = Mono.Faint,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
         DataRow(
             stringResource(R.string.data_settings_export_all_title),
             if (done.isEmpty()) stringResource(R.string.data_settings_export_all_empty) else pluralStringResource(R.plurals.data_settings_export_all_detail, done.size, done.size),
@@ -240,6 +288,21 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
             onClick = { resetting = true },
         )
         Spacer(Modifier.height(24.dp))
+    }
+
+    naming?.let { kind ->
+        val folder = kind == Naming.Folder
+        TemplateDialog(
+            stringResource(if (folder) R.string.data_settings_folder_template else R.string.data_settings_filename_template),
+            stringResource(if (folder) R.string.data_settings_folder_template_tokens else R.string.data_settings_filename_template_tokens),
+            if (folder) settings.folderTemplate else settings.filenameTemplate,
+            onSave = {
+                naming = null
+                if (folder) core.setFolderTemplate(it) else core.setFilenameTemplate(it)
+                settings = core.dataSettings()
+            },
+            onDismiss = { naming = null },
+        )
     }
 
     if (resetting) ConfirmDialog(

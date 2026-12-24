@@ -85,6 +85,7 @@ private struct SmallButton: View {
 }
 
 private enum BackupKind { case library, settings }
+private enum NamingKind { case folder, file }
 
 struct ExportFiles: Identifiable {
     let id = UUID()
@@ -97,11 +98,14 @@ struct DataSettingsScreen: View {
     @Environment(DownloadStore.self) private var downloads
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
-    @State private var settings = DataSettings(format: .original, coverSize: 1280)
+    @State private var settings = DataSettings(format: .original, coverSize: 1280, folderTemplate: "", filenameTemplate: "")
     @State private var cacheBytes = -1
     @State private var importing: BackupKind?
     @State private var files: ExportFiles?
     @State private var resetting = false
+    @State private var naming: NamingKind?
+    @State private var template = ""
+    @State private var example = ""
     @State private var busy = false
 
     var body: some View {
@@ -141,6 +145,12 @@ struct DataSettingsScreen: View {
                     }
                     .accessibilityLabel("Cover Art Size")
                 }
+                DataRow(title: String(localized: "Folder Template"), subtitle: settings.folderTemplate, action: { edit(.folder) })
+                DataRow(title: String(localized: "Filename Template"), subtitle: settings.filenameTemplate, action: { edit(.file) })
+                Text("Songs are exported as \(example)")
+                    .mono(.bodySmall).foregroundStyle(Mono.faint)
+                    .padding(.horizontal, 20).padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 DataRow(title: String(localized: "Export all downloads"), subtitle: downloads.done.isEmpty ? String(localized: "No downloaded songs yet") : String(localized: "Save \(downloads.done.count) songs to Files, one folder per album")) {
                     if !downloads.done.isEmpty {
                         SmallButton(title: "Export") { router.export = ExportRequest(ids: downloads.done.map(\.id), folders: true) }
@@ -162,6 +172,7 @@ struct DataSettingsScreen: View {
         .disabled(busy)
         .task {
             if let tools = DataTools(model.data) { settings = tools.settings() }
+            refreshExample()
             await measure()
         }
         .fileImporter(isPresented: Binding(get: { importing != nil }, set: { if !$0 { importing = nil } }), allowedContentTypes: [.json]) { result in
@@ -176,6 +187,20 @@ struct DataSettingsScreen: View {
                 if saved { router.showToast(f.done) }
             }
             .ignoresSafeArea()
+        }
+        .alert(naming == .folder ? "Folder Template" : "Filename Template", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } }), presenting: naming) { kind in
+            TextField("", text: $template)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            Button("Cancel", role: .cancel) {}
+            Button("Reset") { setTemplate(kind, "") }
+            Button("Save") { setTemplate(kind, template) }
+        } message: { kind in
+            if kind == .folder {
+                Text("Tokens: {albumTitle}, {albumArtist}, {year}. Use / for subfolders.")
+            } else {
+                Text("Tokens: {discNumber}, {trackNumber}, {artist}, {title}, {album}.")
+            }
         }
         .alert("Reset Local Data", isPresented: $resetting) {
             Button("Cancel", role: .cancel) {}
@@ -193,6 +218,22 @@ struct DataSettingsScreen: View {
     private func setCover(_ s: Int32) {
         DataTools(model.data)?.setCoverSize(s)
         settings.coverSize = s
+    }
+
+    private func edit(_ kind: NamingKind) {
+        template = kind == .folder ? settings.folderTemplate : settings.filenameTemplate
+        naming = kind
+    }
+
+    private func setTemplate(_ kind: NamingKind, _ value: String) {
+        guard let tools = DataTools(model.data) else { return }
+        if kind == .folder { tools.setFolderTemplate(value) } else { tools.setFilenameTemplate(value) }
+        settings = tools.settings()
+        refreshExample()
+    }
+
+    private func refreshExample() {
+        example = DataTools(model.data)?.exportExample() ?? ""
     }
 
     private func measure() async {
@@ -223,6 +264,7 @@ struct DataSettingsScreen: View {
             do {
                 _ = try tools.importSettings(url)
                 settings = tools.settings()
+                refreshExample()
                 router.showToast(String(localized: "Settings imported successfully!"))
             } catch {
                 router.showToast(String(localized: "Failed to import settings. Please check the file format."))
@@ -245,6 +287,7 @@ struct DataSettingsScreen: View {
         Task {
             await tools.reset()
             settings = tools.settings()
+            refreshExample()
             await measure()
             busy = false
             router.showToast(String(localized: "Local data reset"))
