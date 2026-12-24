@@ -197,6 +197,8 @@ struct SettingsScreen: View {
                 GroupTitle(title: "Advanced")
                 SettingRow(title: String(localized: "API URL"), subtitle: library.apiRoot.map { $0.replacingOccurrences(of: "https://", with: "") } ?? String(localized: "Default")) { editingAPI = true }
                 GroupDivider()
+                UpdatesGroup()
+                GroupDivider()
                 GroupTitle(title: "About")
                 SettingRow(title: "Monochrome", subtitle: String(localized: "Version \(version) · monochrome.st")) { openURL(URL(string: "https://monochrome.st")!) }
                 SettingRow(title: String(localized: "Support Monochrome"), subtitle: String(localized: "Monochrome is free and runs on donations.")) { openURL(URL(string: "https://monochrome.st/donate")!) }
@@ -224,6 +226,31 @@ struct SettingsScreen: View {
         let id = Bundle.main.preferredLocalizations.first ?? "en"
         let name = Locale.current.localizedString(forIdentifier: id) ?? id
         return name.prefix(1).uppercased(with: Locale.current) + name.dropFirst()
+    }
+}
+
+private struct UpdatesGroup: View {
+    @Bindable private var updater = Updater.shared
+
+    var body: some View {
+        GroupTitle(title: "Updates")
+        SettingRow(title: String(localized: "Current version"), subtitle: Updater.current)
+        SettingRow(title: String(localized: "Check for updates"), subtitle: status) { Task { await updater.check() } }
+            .disabled(updater.state == .checking)
+        SettingRow(title: String(localized: "Automatically check for updates"), subtitle: String(localized: "Check when the app opens, at most every 6 hours"), action: { updater.auto.toggle() }) {
+            Toggle("", isOn: $updater.auto)
+                .labelsHidden().toggleStyle(MonoToggleStyle())
+        }
+    }
+
+    private var status: String {
+        switch updater.state {
+        case .idle: String(localized: "Look for a newer version on GitHub")
+        case .checking: String(localized: "Checking…")
+        case .upToDate: String(localized: "You're on the latest version")
+        case .failed: String(localized: "Couldn't check for updates. Check your connection and try again.")
+        case .available(let r): String(localized: "Version \(r.version) is available")
+        }
     }
 }
 

@@ -28,6 +28,37 @@ final class TourTests: XCTestCase {
         _ = app.staticTexts["Top result"].waitForExistence(timeout: 15)
     }
 
+    func testUpdateBanner() {
+        app.launchArguments = ["-updates.checked", "0", "-updates.skipped", "none"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Update available"].waitForExistence(timeout: 20))
+        shot("update_banner")
+        app.buttons["Later"].tap()
+        XCTAssertTrue(app.staticTexts["Update available"].waitForNonExistence(timeout: 5))
+        app.buttons["gearshape"].firstMatch.tap()
+        let row = label("Check for updates")
+        for _ in 0..<12 where !row.isHittable { app.swipeUp() }
+        shot("update_settings")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Update available"].waitForExistence(timeout: 20))
+        shot("update_settings_found")
+        for store in ["AltStore", "SideStore", "Feather"] {
+            if !app.staticTexts["Update available"].exists { row.tap(); _ = app.staticTexts["Update available"].waitForExistence(timeout: 20) }
+            app.buttons["Update"].firstMatch.tap()
+            let choice = app.buttons[store].firstMatch
+            guard choice.waitForExistence(timeout: 5) else { continue }
+            shot("update_menu", wait: 0.6)
+            choice.tap()
+            let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+            if ask.waitForExistence(timeout: 3) { ask.tap() }
+            let other = XCUIApplication(bundleIdentifier: "test.fake.\(store.lowercased())")
+            let got = other.staticTexts["got"]
+            XCTAssertTrue(got.waitForExistence(timeout: 10), store)
+            print("LINK", store, got.label)
+            app.activate()
+        }
+    }
+
     func testExplore() {
         app.launch()
         shot("home")

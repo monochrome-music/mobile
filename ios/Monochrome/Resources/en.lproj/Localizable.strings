@@ -3151,3 +3151,45 @@
 
 /* Button on a playlist: change the order of its songs. Short verb. */
 "Reorder" = "Reorder";
+
+/* Settings section title: app updates. */
+"Updates" = "Updates";
+
+/* Settings row title: the installed app version. */
+"Current version" = "Current version";
+
+/* Settings row title: look for a new version now. */
+"Check for updates" = "Check for updates";
+
+/* Subtitle of "Check for updates" before any check has run. GitHub is a website name. */
+"Look for a newer version on GitHub" = "Look for a newer version on GitHub";
+
+/* Subtitle of "Check for updates" when no newer version exists. */
+"You're on the latest version" = "You're on the latest version";
+
+/* Error when the update check could not reach GitHub. */
+"Couldn't check for updates. Check your connection and try again." = "Couldn't check for updates. Check your connection and try again.";
+
+/* Subtitle of "Check for updates" when a newer version exists. %@ is the version number, e.g. 0.2.35. */
+"Version %@ is available" = "Version %@ is available";
+
+/* Settings toggle title. */
+"Automatically check for updates" = "Automatically check for updates";
+
+/* Settings toggle subtitle for automatic update checks. */
+"Check when the app opens, at most every 6 hours" = "Check when the app opens, at most every 6 hours";
+
+/* Title of the update banner. */
+"Update available" = "Update available";
+
+/* Line under the update banner title. First %@ is the new version, second %@ is the installed version. */
+"Version %@ · you have %@" = "Version %1$@ · you have %2$@";
+
+/* Button: update the app. Short. */
+"Update" = "Update";
+
+/* Button: hides the update banner for now. Short. */
+"Later" = "Later";
+
+/* Button: don't show the update banner again for this version. */
+"Skip this version" = "Skip this version";

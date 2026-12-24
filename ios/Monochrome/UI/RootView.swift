@@ -42,6 +42,7 @@ struct RootView: View {
                 }
 
                 VStack(spacing: 0) {
+                    UpdateBanner()
                     OfflineBanner()
                         .padding(.bottom, 10)
                         .animation(.spring(ratio: 0.9, stiffness: 300), value: model.downloads.offline)
@@ -154,6 +155,7 @@ private struct BottomOverlays: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            UpdateBanner()
             OfflineBanner()
                 .padding(.bottom, 10)
                 .animation(.spring(ratio: 0.9, stiffness: 300), value: model.downloads.offline)
