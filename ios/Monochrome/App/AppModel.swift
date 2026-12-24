@@ -153,7 +153,7 @@ final class AppModel {
         account = AccountStore(data: data)
         downloads = DownloadStore(data: data)
         player = PlayerEngine(data: data, library: library, downloads: downloads)
-        devices = DeviceConnect(data: data, player: player, router: router)
+        devices = DeviceConnect(data: data, library: library, player: player, router: router)
         MenuStore.shared.attach(data)
         CoverStore.shared.attach(data)
         data.connect { [weak self] in self?.handle($0) }

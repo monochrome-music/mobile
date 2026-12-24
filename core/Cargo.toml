@@ -26,6 +26,7 @@ indexmap = "2"
 tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "__rustls-tls"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1"
+rust_cast = { version = "0.21", features = ["thread_safe"] }
 
 [workspace]
 members = ["uniffi-bindgen"]

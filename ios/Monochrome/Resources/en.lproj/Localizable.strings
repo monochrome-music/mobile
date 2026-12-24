@@ -472,6 +472,30 @@
 /* Button: move playback from the remote device to this device. Short. Used in DevicesSheet. */
 "Play here" = "Play here";
 
+/* Status under a TV or speaker while the app is connecting to it. Short. Used in DevicesSheet. */
+"Connecting…" = "Connecting…";
+
+/* Device list entry for the phone being held, shown while music plays on a TV or speaker. Short. Used in DevicesSheet. */
+"This iPhone" = "This iPhone";
+
+/* Devices sheet hint when no Chromecast and no other devices were found. Used in DevicesSheet. */
+"Looking for Chromecasts on your Wi-Fi. You can also open Monochrome on another device signed in to the same account." = "Looking for Chromecasts on your Wi-Fi. You can also open Monochrome on another device signed in to the same account.";
+
+/* Devices sheet hint when the Local Network permission is off. "Local Network" is the name of the iOS setting. Used in DevicesSheet. */
+"Allow Local Network for Monochrome in the Settings app to find Chromecasts." = "Allow Local Network for Monochrome in the Settings app to find Chromecasts.";
+
+/* Toast: the TV or speaker did not answer; %@ is its name. Used in DeviceConnect. */
+"Couldn't connect to %@" = "Couldn't connect to %@";
+
+/* Toast: the connection to the TV or speaker was lost; %@ is its name. Used in DeviceConnect. */
+"Lost the connection to %@" = "Lost the connection to %@";
+
+/* Toast: the TV or speaker could not play the songs; %@ is its name. Used in DeviceConnect. */
+"%@ couldn't play this" = "%@ couldn't play this";
+
+/* Toast: the user picked a TV or speaker but no song is loaded. Used in DeviceConnect. */
+"Play a song first, then pick a device" = "Play a song first, then pick a device";
+
 /* Full player header label above the album/playlist name the music comes from. All caps in English. Short. Used in FullPlayer. */
 "PLAYING FROM" = "PLAYING FROM";
 

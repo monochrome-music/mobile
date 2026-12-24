@@ -9,7 +9,7 @@ final class ScrobbleHook {
 
     @ObservationIgnored let core: Scrobbler
     private(set) var state: ScrobbleState
-    @ObservationIgnored private var last: (UUID, Bool)?
+    @ObservationIgnored private var last: (String, Bool)?
 
     private init() {
         let dir = URL.applicationSupportDirectory.appending(path: "core", directoryHint: .isDirectory)
@@ -22,14 +22,18 @@ final class ScrobbleHook {
     func refresh() { state = core.state() }
 
     func update(_ item: QueueItem?, playing: Bool) {
-        guard let item else {
+        playback(item.map { MonochromeCore.Track($0.track) }, session: item?.id.uuidString ?? "", playing: playing)
+    }
+
+    func playback(_ track: MonochromeCore.Track?, session: String, playing: Bool) {
+        guard let track else {
             if last != nil { core.playback(track: nil, session: "", playing: false) }
             last = nil
             return
         }
-        if let last, last.0 == item.id, last.1 == playing { return }
-        last = (item.id, playing)
-        core.playback(track: MonochromeCore.Track(item.track), session: item.id.uuidString, playing: playing)
+        if let last, last.0 == session, last.1 == playing { return }
+        last = (session, playing)
+        core.playback(track: track, session: session, playing: playing)
     }
 
     func liked(_ track: Track, _ liked: Bool) {

@@ -50,6 +50,8 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: Monochrome looks for Chromecasts on your Wi-Fi so you can play music on them.
+        NSBonjourServices: [_googlecast._tcp]
         CFBundleURLTypes:
           - CFBundleURLName: st.monochrome.auth
             CFBundleURLSchemes: [monochrome]

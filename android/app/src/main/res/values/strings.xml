@@ -1367,6 +1367,32 @@
     <string name="devices_empty_hint">Open Monochrome on another device signed in to the same account to play there.</string>
     <!-- Button: moves playback from the other device to this phone. Short. -->
     <string name="devices_play_here">Play here</string>
+    <!-- Status under a TV or speaker while the app is connecting to it. Short. -->
+    <string name="cast_connecting">Connecting…</string>
+    <!-- Device list entry for the phone being held, shown while music plays on a TV or speaker. Short. -->
+    <string name="cast_this_phone">This phone</string>
+    <!-- Row in the device list: asks for permission to look for Chromecast devices. Short. -->
+    <string name="cast_find">Find TVs and speakers</string>
+    <!-- Text under "Find TVs and speakers". -->
+    <string name="cast_find_hint">Play on a Chromecast on your Wi-Fi. Android will ask for permission first.</string>
+    <!-- Text under "Find TVs and speakers" after the permission was denied. -->
+    <string name="cast_find_denied">Allow nearby devices for Monochrome in Android settings to find them.</string>
+    <!-- Hint shown when no Chromecast and no other devices were found. -->
+    <string name="cast_empty_hint">Looking for Chromecasts on your Wi-Fi. You can also open Monochrome on another device signed in to the same account.</string>
+    <!-- Content description of the volume slider for the TV or speaker. Short. -->
+    <string name="cast_volume">Volume</string>
+    <!-- Notification button: stops playing on the TV or speaker. Short. -->
+    <string name="cast_stop">Stop</string>
+    <!-- Toast: the TV or speaker did not answer. %1$s is its name. -->
+    <string name="cast_unreachable">Couldn\'t connect to %1$s</string>
+    <!-- Toast: the connection to the TV or speaker was lost. %1$s is its name. -->
+    <string name="cast_lost">Lost the connection to %1$s</string>
+    <!-- Toast: the TV or speaker could not play the songs. %1$s is its name. -->
+    <string name="cast_failed">%1$s couldn\'t play this</string>
+    <!-- Toast: the user picked a TV or speaker but no song is loaded. -->
+    <string name="cast_nothing_playing">Play a song first, then pick a device</string>
+    <!-- Name of the Android notification channel for playing on a TV or speaker. Short. -->
+    <string name="notification_channel_casting">Playing on another device</string>
 
     <!-- Queue section header for songs the user added to the queue. -->
     <string name="queue_next_in_queue">Next in queue</string>
