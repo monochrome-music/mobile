@@ -51,6 +51,7 @@
                 <data android:pathPrefix="/userplaylist/" />
                 <data android:pathPrefix="/mix/" />
                 <data android:pathPrefix="/user/" />
+                <data android:pathPrefix="/join/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -64,6 +65,7 @@
                 <data android:host="userplaylist" />
                 <data android:host="mix" />
                 <data android:host="user" />
+                <data android:host="join" />
                 <data android:host="scrobble-callback" />
             </intent-filter>
         </activity>

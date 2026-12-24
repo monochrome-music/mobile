@@ -79,7 +79,7 @@ extension ImportFormat {
     }
 }
 
-private extension MonoError {
+extension MonoError {
     init(_ e: CoreError) {
         switch e {
         case .SessionRequired: self = .session

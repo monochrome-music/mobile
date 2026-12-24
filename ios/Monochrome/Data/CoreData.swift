@@ -94,7 +94,7 @@ final class CoreData: MonoData, @unchecked Sendable {
             pl.updatePlaylist(id: id, name: name, description: description, cover: cover, isPublic: isPublic)
         case .setPublic(let id, let on): pl.setPublic(id: id, isPublic: on)
         case .deletePlaylist(let id): pl.delete(id: id)
-        case .removeAt(let id, let i): pl.removeAt(id: id, index: Int32(i))
+        case .removeTrack(let id, let track, let i): pl.removeTrack(id: id, trackId: track, index: Int32(i))
         case .setOrder(let id, let tracks): pl.setOrder(id: id, tracks: tracks.map(MonochromeCore.SavedTrack.init))
         case .togglePin(let id): pl.togglePin(id: id)
         case let .updateFolder(id, name, cover): pl.updateFolder(id: id, name: name, cover: cover)
@@ -123,6 +123,8 @@ final class CoreData: MonoData, @unchecked Sendable {
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int {
         Int(core.playlists().addTracks(id: playlistId, tracks: tracks.map(MonochromeCore.Track.init)))
     }
+
+    var shared: SharedPlaylists { core.shared() }
 
     func smartCount(_ rules: SmartRules) async -> Int? {
         let smart = core.smart()
@@ -473,7 +475,7 @@ extension UserPlaylist {
     init(_ p: MonochromeCore.UserPlaylist) {
         self.init(
             id: p.id, name: p.name, tracks: p.tracks.map(SavedTrack.init), cover: p.cover, description: p.description,
-            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic, smart: p.smart
+            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic, smart: p.smart, shared: p.shared
         )
     }
 }

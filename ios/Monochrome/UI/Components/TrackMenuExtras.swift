@@ -20,7 +20,7 @@ struct TrackMenuExtras: View {
             SheetAction(icon: "info.circle", label: String(localized: "Track info")) { info = true }
             if let slot, library.playlist(slot.id)?.tracks[safe: slot.index]?.track.id == track.id {
                 SheetAction(icon: "minus.circle", label: String(localized: "Remove from playlist")) {
-                    library.removeAt(slot.id, slot.index)
+                    library.removeTrack(slot.id, track.id, at: slot.index)
                     router.showToast(String(localized: "Removed from playlist"))
                     dismiss()
                 }

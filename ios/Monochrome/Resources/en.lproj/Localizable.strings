@@ -3004,3 +3004,126 @@
 
 /* Smart playlist editor. Used in SmartPlaylistEditor. */
 "Random, changes daily" = "Random, changes daily";
+
+/* Stands in for a member without a display name. */
+"Someone" = "Someone";
+
+/* Screen reader label for the small picture next to a song. %@ is a person's name. */
+"Added by %@" = "Added by %@";
+
+/* Text field label: the display name others will see. */
+"Your name" = "Your name";
+
+/* Hint under the "Your name" field. */
+"Others in the playlist see this. It also becomes the display name on your profile." = "Others in the playlist see this. It also becomes the display name on your profile.";
+
+/* Sheet intro above the invite button. */
+"Turn this into a shared playlist and invite people with a link." = "Turn this into a shared playlist and invite people with a link.";
+
+/* Sheet point: what people who join can do. */
+"Everyone who joins can add, remove and reorder songs. You keep control of the name, cover and who's in it." = "Everyone who joins can add, remove and reorder songs. You keep control of the name, cover and who's in it.";
+
+/* Sheet point: what people in the playlist see about each other. */
+"People in the playlist see each other's display name and who added each song. Emails stay private." = "People in the playlist see each other's display name and who added each song. Emails stay private.";
+
+/* Sheet point: edits need an internet connection. */
+"Changes show up for everyone right away. You need to be online to make them." = "Changes show up for everyone right away. You need to be online to make them.";
+
+/* Sheet text when signed out. Keep "Monochrome" untranslated. */
+"You need a Monochrome account to share playlists." = "You need a Monochrome account to share playlists.";
+
+/* Button: turns the playlist into a shared one and makes its invite link. */
+"Create invite link" = "Create invite link";
+
+/* Menu item and button: leave someone else's shared playlist. */
+"Leave playlist" = "Leave playlist";
+
+/* Tag next to yourself in the member list. */
+"You" = "You";
+
+/* Tag next to the playlist owner. */
+"Owner" = "Owner";
+
+/* Button: copy the invite link. Short. */
+"Copy" = "Copy";
+
+/* Hint under the invite link. */
+"Anyone with this link can join until you reset it or turn it off." = "Anyone with this link can join until you reset it or turn it off.";
+
+/* Button: replace the invite link with a new one. Short. */
+"Reset link" = "Reset link";
+
+/* Shown after replacing the invite link. */
+"The old link no longer works" = "The old link no longer works";
+
+/* Shown when the owner turned the invite link off. */
+"The invite link is off. Nobody new can join." = "The invite link is off. Nobody new can join.";
+
+/* Button: make an invite link again. */
+"Turn on invite link" = "Turn on invite link";
+
+/* Title when an invite link is no longer valid. */
+"This invite link doesn't work" = "This invite link doesn't work";
+
+/* Body when an invite link is no longer valid. */
+"It may have been reset or turned off. Ask for a new one." = "It may have been reset or turned off. Ask for a new one.";
+
+/* Invite: who sent it. %@ is a person's name. */
+"%@ invited you to a shared playlist" = "%@ invited you to a shared playlist";
+
+/* Invite when the owner has no name. */
+"You're invited to a shared playlist" = "You're invited to a shared playlist";
+
+/* Invite: what joining does. */
+"Once you join, you can add, remove and reorder songs. Others in it see your display name." = "Once you join, you can add, remove and reorder songs. Others in it see your display name.";
+
+/* Button on an invite when signed out. */
+"Sign in to join" = "Sign in to join";
+
+/* Button: accept the invite. */
+"Join playlist" = "Join playlist";
+
+/* Confirmation dialog button. Short. */
+"Leave" = "Leave";
+
+/* Toast after leaving a shared playlist. */
+"You left the playlist" = "You left the playlist";
+
+/* Confirmation dialog title for leaving a shared playlist. */
+"Leave playlist?" = "Leave playlist?";
+
+/* Playlist subtitle: a playlist several people edit together. */
+"Shared playlist" = "Shared playlist";
+
+/* Button on your own playlist: turn it into a playlist other people can edit too. Short verb. */
+"Collaborate" = "Collaborate";
+
+/* Button on a shared playlist: opens the member list. */
+"People" = "People";
+
+/* Error when changing a shared playlist without being signed in. */
+"Sign in to use shared playlists" = "Sign in to use shared playlists";
+
+/* Error when a member tries something only the playlist owner may do. */
+"Only the owner can do that" = "Only the owner can do that";
+
+/* Error when a shared playlist can't be changed without internet. */
+"You need to be online to change a shared playlist" = "You need to be online to change a shared playlist";
+
+/* Sheet title. %@ is the playlist name. */
+"Collaborate on %@" = "Collaborate on %@";
+
+/* Shared playlists. Used in Collaborate. */
+"They lose the playlist, and the invite link changes so they can't use the old one. Songs they added stay." = "They lose the playlist, and the invite link changes so they can't use the old one. Songs they added stay.";
+
+/* Shared playlists. Used in Collaborate. */
+"\"%@\" disappears from your library. Songs you added stay for the others." = "\"%@\" disappears from your library. Songs you added stay for the others.";
+
+/* Button: share the invite link. Short. */
+"Send link" = "Send link";
+
+/* Shared playlists. Used in Collaborate. */
+"\"%@\" will be deleted for everyone in it." = "\"%@\" will be deleted for everyone in it.";
+
+/* Button on a playlist: change the order of its songs. Short verb. */
+"Reorder" = "Reorder";

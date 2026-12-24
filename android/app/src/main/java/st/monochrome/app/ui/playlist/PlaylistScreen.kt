@@ -38,6 +38,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -75,7 +77,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import st.monochrome.app.data.PlaylistSlot
 import st.monochrome.app.data.SavedTrack
 import st.monochrome.app.data.UserPlaylist
 import st.monochrome.app.data.artistLine
@@ -96,14 +97,12 @@ import st.monochrome.app.ui.mix.RadioMixButtons
 import st.monochrome.app.ui.mix.startRadio
 import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.MessageState
-import st.monochrome.app.ui.components.PlaylistSlotProvider
-import st.monochrome.app.ui.components.TrackRow
 import st.monochrome.app.ui.components.formatLongDuration
 import st.monochrome.app.ui.theme.LocalAccent
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.app.ui.theme.rememberAccent
 
-private enum class Ask { None, Edit, Rules, Delete, Share, Login }
+private enum class Ask { None, Edit, Rules, Delete, Share, Login, People }
 
 @Composable
 fun PlaylistScreen(id: String, contentPadding: PaddingValues) {
@@ -173,6 +172,8 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val smart = playlist.smart
     val manual = editable && smart == null
+    val shared = playlist.shared
+    val mine = shared == null || shared.owner
     val scope = rememberCoroutineScope()
     val tools = rememberPlaylistTools(playlist, manual)
     val export = rememberPlaylistExport(playlist)
@@ -221,7 +222,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (editable) {
                             Icon(
-                                if (playlist.isPublic) Icons.Rounded.Public else Icons.Rounded.Lock,
+                                if (shared != null) Icons.Rounded.Group else if (playlist.isPublic) Icons.Rounded.Public else Icons.Rounded.Lock,
                                 null,
                                 tint = Mono.Muted,
                                 modifier = Modifier.size(14.dp),
@@ -230,7 +231,11 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                         }
                         Text(
                             buildList {
-                                if (editable) add(if (playlist.isPublic) stringResource(R.string.playlist_public) else stringResource(R.string.playlist_private))
+                                if (shared != null) {
+                                    add(stringResource(R.string.collab_label))
+                                    add(pluralStringResource(R.plurals.collab_people, shared.members.size, shared.members.size))
+                                }
+                                if (editable && (shared == null || playlist.isPublic)) add(if (playlist.isPublic) stringResource(R.string.playlist_public) else stringResource(R.string.playlist_private))
                                 add(pluralStringResource(R.plurals.common_song_count, tracks.size, tracks.size))
                                 if (playlist.durationMs > 0) add(formatLongDuration(playlist.durationMs))
                             }.joinToString(" · "),
@@ -251,7 +256,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                             IconButton(onClick = {
                                 ask = when {
                                     account == null -> Ask.Login
-                                    !playlist.isPublic -> Ask.Share
+                                    !playlist.isPublic -> if (shared == null) Ask.Share else Ask.People
                                     else -> Ask.None.also { share() }
                                 }
                             }) { Icon(Icons.Rounded.Share, stringResource(R.string.action_share), tint = Mono.Muted) }
@@ -259,7 +264,12 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                 var more by remember { mutableStateOf(false) }
                                 IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) }
                                 DropdownMenu(more, onDismissRequest = { more = false }, containerColor = Mono.Raised) {
-                                    DropdownMenuItem(
+                                    if (manual) DropdownMenuItem(
+                                        text = { Text(stringResource(if (shared == null) R.string.collab_action else if (mine) R.string.collab_people_and_link else R.string.collab_people_only)) },
+                                        leadingIcon = { Icon(Icons.Rounded.GroupAdd, null, tint = Mono.Muted) },
+                                        onClick = { more = false; ask = Ask.People },
+                                    )
+                                    if (mine) DropdownMenuItem(
                                         text = { Text(stringResource(R.string.playlist_edit_details)) },
                                         leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = Mono.Muted) },
                                         onClick = { more = false; ask = Ask.Edit },
@@ -281,7 +291,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                     )
                                     if (tracks.isNotEmpty()) PlaylistExportItems { more = false; export(it) }
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.playlist_delete)) },
+                                        text = { Text(stringResource(if (mine) R.string.playlist_delete else R.string.collab_leave)) },
                                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Mono.Muted) },
                                         onClick = { more = false; ask = Ask.Delete },
                                     )
@@ -350,17 +360,11 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                             )
                         },
                         onRemove = {
-                            order.removeAll { it.key == r.key }
-                            commit()
+                            mono.playlists.removeTrack(playlist.id, r.item.track.id, rows.indexOfFirst { it.key == r.key })
                         },
                     )
                 }
             } else {
-                itemsIndexed(rows, key = { _, r -> r.key }) { i, r ->
-                    PlaylistSlotProvider(if (editable) PlaylistSlot(playlist.id, i) else null) {
-                        TrackRow(r.item.track, onClick = { mono.player.play(tracks, i, from = playlist.name) })
-                    }
-                }
                 playlistTrackItems(tools, playlist, manual, mono)
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
@@ -377,13 +381,17 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
             scope.launch { mono.playlists.editSmart(playlist.id, name, rules) }
         }
         Ask.Delete -> ConfirmDialog(
-            stringResource(R.string.playlist_delete_title),
-            stringResource(R.string.playlist_delete_body, playlist.name),
-            stringResource(R.string.action_delete),
+            stringResource(if (mine) R.string.playlist_delete_title else R.string.collab_leave_title),
+            when {
+                shared == null -> stringResource(R.string.playlist_delete_body, playlist.name)
+                mine -> stringResource(R.string.collab_delete_body, playlist.name)
+                else -> stringResource(R.string.collab_leave_body, playlist.name)
+            },
+            stringResource(if (mine) R.string.action_delete else R.string.collab_leave_confirm),
             onConfirm = {
                 ask = Ask.None
                 mono.playlists.delete(playlist.id)
-                mono.toast(mono.str(R.string.playlist_deleted))
+                mono.toast(mono.str(if (mine) R.string.playlist_deleted else R.string.collab_left))
                 mono.back()
             },
             onDismiss = { ask = Ask.None },
@@ -410,6 +418,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
             },
             onDismiss = { ask = Ask.None },
         )
+        Ask.People -> CollaborateSheet(playlist, onLeave = { ask = Ask.Delete }, onDismiss = { ask = Ask.None })
         Ask.None -> {}
     }
 }

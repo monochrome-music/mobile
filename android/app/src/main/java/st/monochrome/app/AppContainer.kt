@@ -75,6 +75,7 @@ class AppContainer(private val context: Context) {
     val account = Account(core.account(), bridge.user, bridge.profile, bridge.messages, bridge.authEvents)
     val profiles = Profiles(core.account(), core)
     val playlists = Playlists(core.playlists(), core.smart(), bridge.playlists.flow)
+    val shared = core.shared()
     val sync = CloudSync(core.sync(), bridge.sync)
     val home = HomeFeed(core.home(), bridge)
     val downloads = Downloads(context, core.downloads(), bridge.downloads.flow, bridge.progress)

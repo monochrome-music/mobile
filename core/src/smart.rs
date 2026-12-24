@@ -488,7 +488,7 @@ mod tests {
         assert_eq!(now.tracks.len(), 2);
         assert_eq!(now.updated_at, p.updated_at);
         assert_eq!(playlists.add_tracks(p.id.clone(), vec![track("9")]), 0);
-        playlists.remove_at(p.id.clone(), 0);
+        playlists.remove_track(p.id.clone(), "1".into(), 0);
         playlists.set_order(p.id.clone(), vec![]);
         assert_eq!(playlists.get().by_id(&p.id).unwrap().tracks.len(), 2);
         smart.edit(p.id.clone(), "None".into(), rules(&[("liked", "is", "false")], "all", "title"));

@@ -253,6 +253,7 @@ pub(crate) fn parse_playlist(o: &Obj, key: &str) -> UserPlaylist {
         updated_at: if updated > 0 { updated } else { created },
         is_public: bool_of(o, "isPublic") || bool_of(o, "is_public"),
         smart: obj_of(o, "smart").and_then(crate::smart::parse_rules),
+        shared: None,
     }
 }
 
@@ -447,6 +448,7 @@ pub(crate) fn parse_public(o: &Obj) -> UserPlaylist {
         updated_at: ts(get_or(o, "updated", "updatedAt")),
         is_public: true,
         smart: None,
+        shared: None,
     }
 }
 
@@ -577,6 +579,7 @@ impl Inner {
 
     fn build_playlists(&self, list: &[UserPlaylist]) -> Obj {
         list.iter()
+            .filter(|p| p.shared.is_none())
             .map(|p| {
                 let raw = self.raw_playlists.get(&p.id);
                 let v = match raw {
@@ -906,7 +909,10 @@ impl CloudSync {
             Some(LibraryState { liked, albums, artists, history, saved, ..cur.clone() })
         });
         self.playlists.sync_update(|cur| {
-            let mut v = merge_keyed(cur, &cloud_playlists, &meta.playlists, |p| p.id.clone(), merge_playlist);
+            let (shared, own): (Vec<_>, Vec<_>) = cur.iter().cloned().partition(|p| p.shared.is_some());
+            let mut v = merge_keyed(&own, &cloud_playlists, &meta.playlists, |p| p.id.clone(), merge_playlist);
+            v.retain(|p| shared.iter().all(|s| s.id != p.id));
+            v.extend(shared);
             for t in v.iter_mut().flat_map(|p| &mut p.tracks) {
                 add_date(t);
             }

@@ -55,8 +55,14 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         vm.container.sync.refreshIfStale()
         vm.container.connect.reconnect()
+        vm.container.shared.setActive(true)
         vm.container.updater.onResume()
         vm.container.updater.checkIfDue()
+    }
+
+    override fun onStop() {
+        vm.container.shared.setActive(false)
+        super.onStop()
     }
 
     private fun handle(intent: Intent?) {

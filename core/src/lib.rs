@@ -38,6 +38,7 @@ mod recommendations;
 mod rt;
 mod scrobble;
 mod session;
+mod shared;
 mod smart;
 mod store;
 mod streams;
@@ -76,6 +77,7 @@ pub use profile::*;
 pub use recommendations::*;
 pub use scrobble::*;
 pub use session::*;
+pub use shared::{InvitePreview, PlaylistMember, SharedInfo, SharedPlaylists};
 pub use smart::*;
 pub use streams::*;
 pub use sync::{is_url, CloudSync, SyncStatus};
@@ -143,6 +145,7 @@ pub struct MonoCore {
     connect: Arc<connect::Connect>,
     custom_covers: Arc<CustomCovers>,
     smart: Arc<SmartPlaylists>,
+    shared: Arc<SharedPlaylists>,
 }
 
 #[uniffi::export]
@@ -174,12 +177,13 @@ impl MonoCore {
         let recommendations = Arc::new(Recommendations::new(ctx.clone()));
         let account = Account::new(ctx.clone(), storage, listener.clone());
         let sync = CloudSync::new(&ctx, account.clone(), library.clone(), playlists.clone(), listener.clone());
+        let shared = SharedPlaylists::new(account.clone(), playlists.clone());
         let home = Arc::new(Home::new(recommendations.clone(), library.clone(), playlists.clone(), listener.clone()));
         let downloads = Downloads::new(ctx.clone(), session.clone(), streams.clone(), library.clone(), index, listener.clone());
         let connect = connect::Connect::new(account.clone());
         let custom_covers = Arc::new(CustomCovers::new(&ctx.data_dir, listener.clone()));
         let smart = Arc::new(SmartPlaylists::new(ctx.file("listening.json"), library.clone(), playlists.clone()));
-        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers, smart })
+        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers, smart, shared })
     }
 
     pub fn catalog(&self) -> Arc<Catalog> {
@@ -220,6 +224,10 @@ impl MonoCore {
 
     pub fn smart(&self) -> Arc<SmartPlaylists> {
         self.smart.clone()
+    }
+
+    pub fn shared(&self) -> Arc<SharedPlaylists> {
+        self.shared.clone()
     }
 
     pub fn recommendations(&self) -> Arc<Recommendations> {

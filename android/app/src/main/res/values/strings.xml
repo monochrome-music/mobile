@@ -2406,6 +2406,12 @@
     <string name="core_scrobble_auth_incomplete">Authorization was not completed</string>
     <!-- Scrobbling error when the entered ListenBrainz token is rejected. Keep "ListenBrainz". -->
     <string name="core_invalid_listenbrainz_token">Invalid ListenBrainz token</string>
+    <!-- Error when changing a shared playlist without being signed in. -->
+    <string name="core_shared_sign_in">Sign in to use shared playlists</string>
+    <!-- Error when a member tries something only the playlist owner may do. -->
+    <string name="core_shared_owner_only">Only the owner can do that</string>
+    <!-- Error when a shared playlist can\'t be changed without internet. -->
+    <string name="core_shared_offline">You need to be online to change a shared playlist</string>
 
     <!-- Title of an auto-generated mix based on a song or artist. %1$s is the song title or artist name. -->
     <string name="mix_title_seeded">%1$s Mix</string>
@@ -2569,4 +2575,89 @@
         <item quantity="one">%1$d available</item>
         <item quantity="other">%1$d available</item>
     </plurals>
+    <!-- Menu item on your own playlist: turn it into a playlist other people can edit too. Short verb. -->
+    <string name="collab_action">Collaborate</string>
+    <!-- Menu item for the owner of a shared playlist: opens the member list and invite link. -->
+    <string name="collab_people_and_link">People and invite link</string>
+    <!-- Menu item for members of a shared playlist: opens the member list. -->
+    <string name="collab_people_only">People</string>
+    <!-- Playlist subtitle: a playlist several people edit together. -->
+    <string name="collab_label">Shared playlist</string>
+    <!-- Number of people in a shared playlist, e.g. "3 people". -->
+    <plurals name="collab_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <!-- Sheet title. %1$s is the playlist name. -->
+    <string name="collab_title">Collaborate on %1$s</string>
+    <!-- Sheet intro above the invite button. -->
+    <string name="collab_intro">Turn this into a shared playlist and invite people with a link.</string>
+    <!-- Sheet point: what people who join can do. -->
+    <string name="collab_point_edit">Everyone who joins can add, remove and reorder songs. You keep control of the name, cover and who\'s in it.</string>
+    <!-- Sheet point: what people in the playlist see about each other. -->
+    <string name="collab_point_seen">People in the playlist see each other\'s display name and who added each song. Emails stay private.</string>
+    <!-- Sheet point: edits need an internet connection. -->
+    <string name="collab_point_online">Changes show up for everyone right away. You need to be online to make them.</string>
+    <!-- Button: turns the playlist into a shared one and makes its invite link. -->
+    <string name="collab_start">Create invite link</string>
+    <!-- Sheet text when signed out. Keep "Monochrome" untranslated. -->
+    <string name="collab_sign_in">You need a Monochrome account to share playlists.</string>
+    <!-- Hint under the invite link. -->
+    <string name="collab_link_hint">Anyone with this link can join until you reset it or turn it off.</string>
+    <!-- Shown when the owner turned the invite link off. -->
+    <string name="collab_link_off">The invite link is off. Nobody new can join.</string>
+    <!-- Button: send the invite link with the system share menu. Short. -->
+    <string name="collab_send_link">Send link</string>
+    <!-- Button: copy the invite link. Short. -->
+    <string name="collab_copy_link">Copy</string>
+    <!-- Button: replace the invite link with a new one. Short. -->
+    <string name="collab_reset_link">Reset link</string>
+    <!-- Button: stop the invite link from working. Short. -->
+    <string name="collab_turn_off">Turn off</string>
+    <!-- Button: make an invite link again. -->
+    <string name="collab_turn_on">Turn on invite link</string>
+    <!-- Toast after replacing the invite link. -->
+    <string name="collab_link_reset">The old link no longer works</string>
+    <!-- Tag next to the playlist owner. -->
+    <string name="collab_owner">Owner</string>
+    <!-- Tag next to yourself in the member list. -->
+    <string name="collab_you">You</string>
+    <!-- Stands in for a member without a display name. -->
+    <string name="collab_unnamed">Someone</string>
+    <!-- Text field label: the display name others will see. -->
+    <string name="collab_your_name">Your name</string>
+    <!-- Hint under the "Your name" field. -->
+    <string name="collab_your_name_hint">Others in the playlist see this. It also becomes the display name on your profile.</string>
+    <!-- Confirmation dialog title. %1$s is a person\'s name. -->
+    <string name="collab_remove_title">Remove %1$s?</string>
+    <!-- Confirmation dialog body for removing a person from a shared playlist. -->
+    <string name="collab_remove_body">They lose the playlist, and the invite link changes so they can\'t use the old one. Songs they added stay.</string>
+    <!-- Menu item and button: leave someone else\'s shared playlist. -->
+    <string name="collab_leave">Leave playlist</string>
+    <!-- Confirmation dialog title for leaving a shared playlist. -->
+    <string name="collab_leave_title">Leave playlist?</string>
+    <!-- Confirmation dialog body. %1$s is the playlist name. -->
+    <string name="collab_leave_body">"\"%1$s\" disappears from your library. Songs you added stay for the others."</string>
+    <!-- Confirmation dialog button. Short. -->
+    <string name="collab_leave_confirm">Leave</string>
+    <!-- Toast after leaving a shared playlist. -->
+    <string name="collab_left">You left the playlist</string>
+    <!-- Confirmation dialog body when the owner deletes a shared playlist. %1$s is the playlist name. -->
+    <string name="collab_delete_body">"\"%1$s\" will be deleted for everyone in it."</string>
+    <!-- Screen reader label for the small picture next to a song. %1$s is a person\'s name. -->
+    <string name="collab_added_by">Added by %1$s</string>
+    <!-- Invite: who sent it. %1$s is a person\'s name. -->
+    <string name="collab_invited_by">%1$s invited you to a shared playlist</string>
+    <!-- Invite when the owner has no name. -->
+    <string name="collab_invited">You\'re invited to a shared playlist</string>
+    <!-- Invite: what joining does. -->
+    <string name="collab_join_hint">Once you join, you can add, remove and reorder songs. Others in it see your display name.</string>
+    <!-- Button: accept the invite. -->
+    <string name="collab_join">Join playlist</string>
+    <!-- Button on an invite when signed out. -->
+    <string name="collab_join_sign_in">Sign in to join</string>
+    <!-- Title when an invite link is no longer valid. -->
+    <string name="collab_invalid_title">This invite link doesn\'t work</string>
+    <!-- Body when an invite link is no longer valid. -->
+    <string name="collab_invalid_body">It may have been reset or turned off. Ask for a new one.</string>
 </resources>

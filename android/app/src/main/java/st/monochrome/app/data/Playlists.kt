@@ -45,7 +45,7 @@ class Playlists internal constructor(private val core: CorePlaylists, private va
 
     fun addTracks(id: String, tracks: List<Track>): Int = core.addTracks(id, tracks)
 
-    fun removeAt(id: String, index: Int) = core.removeAt(id, index)
+    fun removeTrack(id: String, trackId: String, index: Int) = core.removeTrack(id, trackId, index)
 
     fun setOrder(id: String, tracks: List<SavedTrack>) = core.setOrder(id, tracks)
 

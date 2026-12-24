@@ -1,7 +1,7 @@
 use crate::error::{CoreError, Result};
 use crate::messages::CoreMessage;
 use crate::downloads::DownloadItem;
-use crate::json::{double_of, obj_of, str_of, Obj};
+use crate::json::{bool_of, double_of, obj_of, str_of, Obj};
 use crate::library::{saved_subtitle, ItemRef, LibraryState, SavedAlbum, SavedArtist, SavedTrack};
 use crate::models::*;
 use crate::playlists::{UserFolder, UserPlaylist};
@@ -238,7 +238,10 @@ pub(crate) fn parse_library(json: &str) -> Result<ParsedLibrary> {
     let playlists = get("user_playlists")
         .iter()
         .filter_map(|o| {
-            let id = str_of(o, "id")?;
+            let mut id = str_of(o, "id")?;
+            if bool_of(o, "shared") || obj_of(o, "shared").is_some() {
+                id = format!("copy-{id}");
+            }
             let mut p = parse_playlist(o, &id);
             if p.created_at == 0 {
                 p.created_at = now;
@@ -251,6 +254,14 @@ pub(crate) fn parse_library(json: &str) -> Result<ParsedLibrary> {
         .collect();
     let folders = get("user_folders").iter().filter_map(|o| str_of(o, "id").map(|id| parse_folder(o, &id))).collect();
     Ok(ParsedLibrary { liked, albums, artists, saved, history, playlists, folders })
+}
+
+fn backup_playlist(p: &UserPlaylist) -> Value {
+    let mut o = build_playlist(p, None, |t| min_track(&t.track, t.at));
+    if p.shared.is_some() {
+        o.insert("shared".into(), Value::Bool(true));
+    }
+    Value::Object(o)
 }
 
 pub(crate) fn library_json(lib: &LibraryState, playlists: &[UserPlaylist], folders: &[UserFolder]) -> Value {
@@ -270,7 +281,7 @@ pub(crate) fn library_json(lib: &LibraryState, playlists: &[UserPlaylist], folde
         "favorites_playlists": lib.saved.iter().filter(|r| r.kind != "mix").map(|r| Value::Object(min_saved(r))).collect::<Vec<_>>(),
         "favorites_mixes": lib.saved.iter().filter(|r| r.kind == "mix").map(|r| Value::Object(min_saved(r))).collect::<Vec<_>>(),
         "history_tracks": history,
-        "user_playlists": playlists.iter().map(|p| Value::Object(build_playlist(p, None, |t| min_track(&t.track, t.at)))).collect::<Vec<_>>(),
+        "user_playlists": playlists.iter().map(backup_playlist).collect::<Vec<_>>(),
         "user_folders": folders.iter().map(|f| Value::Object(build_folder(f, None))).collect::<Vec<_>>(),
     })
 }
@@ -384,7 +395,7 @@ impl MonoCore {
                 let mut map: IndexMap<String, UserPlaylist> = s.playlists.iter().map(|p| (p.id.clone(), p.clone())).collect();
                 for p in playlists {
                     match map.get(&p.id) {
-                        Some(cur) if cur.updated_at > p.updated_at => {}
+                        Some(cur) if cur.shared.is_some() || cur.updated_at > p.updated_at => {}
                         _ => {
                             map.insert(p.id.clone(), p);
                         }
@@ -533,7 +544,7 @@ mod tests {
             saved: vec![ItemRef { kind: "mix".into(), id: "m".into(), title: "Mix".into(), subtitle: "Sub".into(), artwork: None, at: 3, count: 0, owner: None }],
             ..Default::default()
         };
-        let pl = UserPlaylist { id: "p".into(), name: "P".into(), tracks: vec![SavedTrack { track: track("3"), at: 1 }], cover: None, description: String::new(), created_at: 1, updated_at: 2, is_public: false, smart: None };
+        let pl = UserPlaylist { id: "p".into(), name: "P".into(), tracks: vec![SavedTrack { track: track("3"), at: 1 }], cover: None, description: String::new(), created_at: 1, updated_at: 2, is_public: false, smart: None, shared: None };
         let v = library_json(&lib, &[pl], &[]);
         assert_eq!(v["history_tracks"][0]["timestamp"], json!(7));
         assert_eq!(v["favorites_tracks"][0]["duration"], json!(200));

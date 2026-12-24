@@ -466,7 +466,7 @@ struct PlaylistScreen: View {
 }
 
 private enum Ask: Identifiable {
-    case edit, rules, delete, share, login
+    case edit, rules, delete, share, login, people
     var id: Self { self }
 }
 
@@ -488,6 +488,7 @@ private struct PlaylistContent: View {
     @State private var sharing = false
     private let rowHeight: CGFloat = 56
     private var manual: Bool { editable && playlist.smart == nil }
+    private var mine: Bool { playlist.shared?.owner ?? true }
 
     init(playlist: UserPlaylist, editable: Bool) {
         self.playlist = playlist
@@ -506,8 +507,8 @@ private struct PlaylistContent: View {
                 if reorder && manual {
                     ForEach(order) { r in
                         EditRow(item: r.item, onRemove: {
-                            withAnimation(.spring(ratio: 0.9, stiffness: 500)) { order.removeAll { $0.id == r.id } }
-                            commit()
+                            guard let i = order.firstIndex(where: { $0.id == r.id }) else { return }
+                            library.removeTrack(playlist.id, r.item.track.id, at: i)
                         }, handle: handle(r.id))
                         .frame(height: rowHeight)
                         .background(dragging == r.id ? Mono.elevated : .clear)
@@ -540,15 +541,14 @@ private struct PlaylistContent: View {
                 Task { await library.editSmart(playlist.id, name: name, rules: rules) }
             }
         }
-        .alert(alertTitle, isPresented: Binding(get: { ask != nil && ask != .edit && ask != .rules }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
+        .sheet(isPresented: Binding(get: { ask == .people }, set: { if !$0, ask == .people { ask = nil } })) {
+            CollaborateSheet(playlist: playlist, onLeave: remove)
+        }
+        .alert(alertTitle, isPresented: Binding(get: { ask != nil && ask != .edit && ask != .rules && ask != .people }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
             Button("Cancel", role: .cancel) {}
             switch a {
             case .delete:
-                Button("Delete", role: .destructive) {
-                    library.deletePlaylist(playlist.id)
-                    router.showToast(String(localized: "Playlist deleted"))
-                    router.back()
-                }
+                Button(mine ? String(localized: "Delete") : String(localized: "Leave", comment: "Confirmation dialog button. Short."), role: .destructive, action: remove)
             case .share:
                 Button("Make public") {
                     library.setPublic(playlist.id, true)
@@ -556,14 +556,17 @@ private struct PlaylistContent: View {
                 }
             case .login:
                 Button("Sign in") { router.open(.login) }
-            case .edit, .rules: EmptyView()
+            case .edit, .rules, .people: EmptyView()
             }
         } message: { a in
             switch a {
-            case .delete: Text("\"\(playlist.name)\" will be removed from all your devices.")
+            case .delete:
+                if playlist.shared == nil { Text("\"\(playlist.name)\" will be removed from all your devices.") }
+                else if mine { Text("\"\(playlist.name)\" will be deleted for everyone in it.") }
+                else { Text("\"\(playlist.name)\" disappears from your library. Songs you added stay for the others.") }
             case .share: Text("Only public playlists can be opened from a link. Anyone with the link will be able to view it.")
             case .login: Text("Playlists are shared from your Monochrome account. Sign in so the link works for others.")
-            case .edit, .rules: EmptyView()
+            case .edit, .rules, .people: EmptyView()
             }
         }
         .sheet(isPresented: $sharing) {
@@ -572,9 +575,16 @@ private struct PlaylistContent: View {
         }
     }
 
+    private func remove() {
+        let toast = mine ? String(localized: "Playlist deleted") : String(localized: "You left the playlist", comment: "Toast after leaving a shared playlist.")
+        library.deletePlaylist(playlist.id)
+        router.showToast(toast)
+        router.back()
+    }
+
     private var alertTitle: String {
         switch ask {
-        case .delete: String(localized: "Delete playlist?")
+        case .delete: mine ? String(localized: "Delete playlist?") : String(localized: "Leave playlist?", comment: "Confirmation dialog title for leaving a shared playlist.")
         case .share: String(localized: "Make playlist public?")
         case .login: String(localized: "Sign in to share")
         default: ""
@@ -595,16 +605,23 @@ private struct PlaylistContent: View {
             }
             HStack(spacing: 5) {
                 if editable {
-                    Image(systemName: playlist.isPublic ? "globe" : "lock.fill").font(.system(size: 12)).foregroundStyle(Mono.muted)
+                    Image(systemName: playlist.shared != nil ? "person.2.fill" : playlist.isPublic ? "globe" : "lock.fill").font(.system(size: 12)).foregroundStyle(Mono.muted)
                 }
-                Text([editable ? (playlist.isPublic ? String(localized: "Public") : String(localized: "Private")) : nil, songCount(tracks.count), playlist.durationMs > 0 ? formatTotalDuration(playlist.durationMs) : nil].compactMap { $0 }.joined(separator: " · "))
+                Text([
+                    playlist.shared == nil ? nil : String(localized: "Shared playlist", comment: "Playlist subtitle: a playlist several people edit together."),
+                    playlist.shared.map { peopleCount($0.members.count) },
+                    editable && (playlist.shared == nil || playlist.isPublic) ? (playlist.isPublic ? String(localized: "Public") : String(localized: "Private")) : nil,
+                    songCount(tracks.count), playlist.durationMs > 0 ? formatTotalDuration(playlist.durationMs) : nil].compactMap { $0 }.joined(separator: " · "))
                     .mono(.bodyMedium).foregroundStyle(Mono.muted)
             }
             .padding(.top, 8)
             HStack(spacing: 0) {
                 if editable {
                     IconButton(icon: pinned ? "pin.fill" : "pin", size: 19, color: pinned ? Mono.text : Mono.muted) { library.togglePin(playlist.id) }
-                    IconButton(icon: "pencil", size: 19, color: Mono.muted) { ask = .edit }
+                    if manual {
+                        IconButton(icon: playlist.shared == nil ? "person.badge.plus" : "person.2", size: 19, color: Mono.muted) { ask = .people }
+                            .accessibilityLabel(playlist.shared == nil ? String(localized: "Collaborate", comment: "Button on your own playlist: turn it into a playlist other people can edit too. Short verb.") : String(localized: "People", comment: "Button on a shared playlist: opens the member list."))
+                    }
                     if let smart = playlist.smart, smartSupported(rules: smart) {
                         IconButton(icon: "slider.horizontal.3", size: 19, color: Mono.muted) { ask = .rules }
                             .accessibilityLabel("Edit rules")
@@ -614,12 +631,21 @@ private struct PlaylistContent: View {
                             order = keyed(playlist.tracks)
                             withAnimation(.spring(ratio: 0.9, stiffness: 400)) { reorder.toggle() }
                         }
+                        .accessibilityLabel(reorder ? String(localized: "Done") : String(localized: "Reorder", comment: "Button on a playlist: change the order of its songs. Short verb."))
                     }
                     IconButton(icon: "square.and.arrow.up", size: 19, color: Mono.muted) {
-                        if account.user == nil { ask = .login } else if !playlist.isPublic { ask = .share } else { sharing = true }
+                        if account.user == nil { ask = .login } else if !playlist.isPublic { ask = playlist.shared == nil ? .share : .people } else { sharing = true }
                     }
-                    IconButton(icon: "trash", size: 19, color: Mono.muted) { ask = .delete }
                     DownloadButton(tracks: tracks, size: 21, frame: 44, tint: accent)
+                    Menu {
+                        if mine { Button { ask = .edit } label: { Label("Edit playlist", systemImage: "pencil") } }
+                        Button(role: .destructive) { ask = .delete } label: {
+                            if mine { Label("Delete", systemImage: "trash") } else { Label("Leave playlist", systemImage: "rectangle.portrait.and.arrow.right") }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Mono.muted).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("More options")
                 } else {
                     let saved = library.isSaved(ref: playlist.id)
                     Button {

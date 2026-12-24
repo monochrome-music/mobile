@@ -1,4 +1,5 @@
 import Foundation
+import class MonochromeCore.SharedPlaylists
 import struct MonochromeCore.SmartRules
 
 struct Dated<Value: Codable & Hashable & Sendable>: Codable, Hashable, Sendable {
@@ -142,7 +143,7 @@ enum LibraryCommand: Sendable {
     case updatePlaylist(id: String, name: String, description: String, cover: String?, isPublic: Bool)
     case setPublic(String, Bool)
     case deletePlaylist(String)
-    case removeAt(String, Int)
+    case removeTrack(String, String, Int)
     case setOrder(String, [SavedTrack])
     case togglePin(String)
     case updateFolder(id: String, name: String, cover: String?)
@@ -174,6 +175,7 @@ protocol MonoData: AnyObject, Sendable {
     func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist]
     func createFolder(name: String, cover: String?, albums: Bool) -> UserFolder
     func addTracks(_ tracks: [Track], to playlistId: String) -> Int
+    var shared: SharedPlaylists { get }
     func smartCount(_ rules: SmartRules) async -> Int?
     func createSmart(name: String, rules: SmartRules) async -> UserPlaylist
     func editSmart(_ id: String, name: String, rules: SmartRules) async

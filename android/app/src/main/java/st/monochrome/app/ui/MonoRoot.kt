@@ -104,6 +104,7 @@ import st.monochrome.app.ui.mix.MixScreen
 import st.monochrome.app.ui.player.FullPlayer
 import st.monochrome.app.ui.player.MiniPlayer
 import st.monochrome.app.ui.playlist.AddToPlaylistSheet
+import st.monochrome.app.ui.playlist.JoinSheet
 import st.monochrome.app.ui.playlist.PlaylistScreen
 import st.monochrome.app.ui.podcast.PodcastShowScreen
 import st.monochrome.app.ui.podcast.PodcastsScreen
@@ -233,6 +234,8 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
             container.openPlaylist.value = null
         }
     }
+    var invite by rememberSaveable { mutableStateOf<String?>(null) }
+    var inviteWaiting by rememberSaveable { mutableStateOf(false) }
     val link by container.menu.links.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
         when (val l = link) {
@@ -244,6 +247,10 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
             is LinkTarget.UserPlaylist -> actions.openPlaylist(l.id)
             is LinkTarget.Mix -> actions.openMix(l.id)
             is LinkTarget.User -> actions.openProfile(l.name)
+            is LinkTarget.Join -> {
+                invite = l.code
+                inviteWaiting = false
+            }
         }
         container.menu.links.value = null
     }
@@ -260,9 +267,12 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
         container.account.events.collect { e ->
             val here = nav.currentDestination
             when (e) {
-                is AuthEvent.SignedIn -> if (!e.restored && here?.hasRoute<LoginRoute>() == true) {
-                    actions.toast(actions.str(R.string.root_signed_in))
-                    nav.popBackStack()
+                is AuthEvent.SignedIn -> {
+                    inviteWaiting = false
+                    if (!e.restored && here?.hasRoute<LoginRoute>() == true) {
+                        actions.toast(actions.str(R.string.root_signed_in))
+                        nav.popBackStack()
+                    }
                 }
                 is AuthEvent.SignedOut -> {
                     if (e.expired) actions.toast(actions.str(R.string.root_session_expired))
@@ -363,6 +373,9 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
 
             menuTrack?.let { TrackMenuSheet(it) { menuTrack = null } }
             addTracks?.let { AddToPlaylistSheet(it) { addTracks = null } }
+            invite?.takeIf { !inviteWaiting }?.let {
+                JoinSheet(it, onSignIn = { inviteWaiting = true; actions.openLogin() }, onDismiss = { invite = null })
+            }
         }
     }
 }

@@ -70,6 +70,8 @@ final class Router {
     var trackMenu: Track?
     var addToPlaylist: [Track]?
     var export: ExportRequest?
+    var invite: Invite?
+    @ObservationIgnored var waitingInvite: String?
     var searchFocusToken = 0
     @ObservationIgnored private var toastTask: Task<Void, Never>?
 
@@ -181,6 +183,13 @@ final class AppModel {
             router.showToast(String(localized: "\(source.label) isn't available for “\(title)”. Using Automatic.", comment: "Toast when the source chosen for a song fails. First %@ is Source 1, 2 or 3; second %@ is the song title."))
         case .auth(let e, let c):
             account.apply(e, c)
+            if case .signedIn = e, let code = router.waitingInvite {
+                router.waitingInvite = nil
+                Task {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    router.invite = Invite(id: code)
+                }
+            }
             switch e {
             case .signedIn(restored: false): router.showToast((c.profile?.displayName ?? c.user?.name).map { String(localized: "Signed in as \($0)") } ?? String(localized: "Signed in"))
             case .signedOut(expired: false): router.showToast(String(localized: "Signed out"))

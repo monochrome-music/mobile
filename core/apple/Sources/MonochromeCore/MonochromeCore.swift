@@ -5396,6 +5396,8 @@ public protocol MonoCoreProtocol: AnyObject, Sendable {
     
     func setApiRoot(root: String?) 
     
+    func shared()  -> SharedPlaylists
+    
     func smart()  -> SmartPlaylists
     
     func streams()  -> Streams
@@ -5721,6 +5723,15 @@ open func setApiRoot(root: String?)  {try! rustCall() {
         FfiConverterOptionString.lower(root),uniffiCallStatus
     )
 }
+}
+    
+open func shared() -> SharedPlaylists  {
+    return try!  FfiConverterTypeSharedPlaylists_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_shared(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
 open func smart() -> SmartPlaylists  {
@@ -6549,7 +6560,7 @@ public protocol PlaylistsProtocol: AnyObject, Sendable {
     
     func moveToFolder(playlistId: String, folderId: String?) 
     
-    func removeAt(id: String, index: Int32) 
+    func removeTrack(id: String, trackId: String, index: Int32) 
     
     func revision()  -> UInt64
     
@@ -6726,11 +6737,12 @@ open func moveToFolder(playlistId: String, folderId: String?)  {try! rustCall() 
 }
 }
     
-open func removeAt(id: String, index: Int32)  {try! rustCall() {
+open func removeTrack(id: String, trackId: String, index: Int32)  {try! rustCall() {
         uniffiCallStatus in
-    uniffi_mono_core_fn_method_playlists_remove_at(
+    uniffi_mono_core_fn_method_playlists_remove_track(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
+        FfiConverterString.lower(trackId),
         FfiConverterInt32.lower(index),uniffiCallStatus
     )
 }
@@ -7982,6 +7994,231 @@ public func FfiConverterTypeSession_lift(_ handle: UInt64) throws -> Session {
 #endif
 @Sendable public func FfiConverterTypeSession_lower(_ value: Session) -> UInt64 {
     return FfiConverterTypeSession.lower(value)
+}
+
+
+
+
+
+
+public protocol SharedPlaylistsProtocol: AnyObject, Sendable {
+    
+    func create(id: String, displayName: String?) async throws 
+    
+    func join(code: String, displayName: String?) async throws  -> String
+    
+    func needsName() async throws  -> Bool
+    
+    func preview(code: String) async throws  -> InvitePreview?
+    
+    func removeMember(id: String, member: String) async throws 
+    
+    func setActive(active: Bool) 
+    
+    func setInvite(id: String, on: Bool) async throws 
+    
+}
+open class SharedPlaylists: SharedPlaylistsProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_mono_core_fn_clone_sharedplaylists(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_mono_core_fn_free_sharedplaylists(handle, $0) }
+    }
+
+    
+
+    
+open func create(id: String, displayName: String?)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_create(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id),FfiConverterOptionString.lower(displayName)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_void,
+            completeFunc: ffi_mono_core_rust_future_complete_void,
+            freeFunc: ffi_mono_core_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func join(code: String, displayName: String?)async throws  -> String  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_join(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(code),FfiConverterOptionString.lower(displayName)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterString.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func needsName()async throws  -> Bool  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_needs_name(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_i8,
+            completeFunc: ffi_mono_core_rust_future_complete_i8,
+            freeFunc: ffi_mono_core_rust_future_free_i8,
+            liftFunc: FfiConverterBool.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func preview(code: String)async throws  -> InvitePreview?  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_preview(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(code)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterOptionTypeInvitePreview.lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func removeMember(id: String, member: String)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_remove_member(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id),FfiConverterString.lower(member)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_void,
+            completeFunc: ffi_mono_core_rust_future_complete_void,
+            freeFunc: ffi_mono_core_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func setActive(active: Bool)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_sharedplaylists_set_active(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(active),uniffiCallStatus
+    )
+}
+}
+    
+open func setInvite(id: String, on: Bool)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_sharedplaylists_set_invite(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id),FfiConverterBool.lower(on)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_void,
+            completeFunc: ffi_mono_core_rust_future_complete_void,
+            freeFunc: ffi_mono_core_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSharedPlaylists: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = SharedPlaylists
+
+    public static func lift(_ handle: UInt64) throws -> SharedPlaylists {
+        return SharedPlaylists(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: SharedPlaylists) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SharedPlaylists {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SharedPlaylists, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSharedPlaylists_lift(_ handle: UInt64) throws -> SharedPlaylists {
+    return try FfiConverterTypeSharedPlaylists.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSharedPlaylists_lower(_ value: SharedPlaylists) -> UInt64 {
+    return FfiConverterTypeSharedPlaylists.lower(value)
 }
 
 
@@ -12531,6 +12768,84 @@ public func FfiConverterTypeImportedPlaylist_lift(_ buf: RustBuffer) throws -> I
 }
 
 
+public struct InvitePreview: Equatable, Hashable {
+    public var id: String?
+    public var name: String
+    public var description: String
+    public var cover: String?
+    public var ownerName: String?
+    public var needsName: Bool
+    public var trackCount: Int32
+    public var memberCount: Int32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String?, name: String, description: String, cover: String?, ownerName: String?, needsName: Bool, trackCount: Int32, memberCount: Int32) {
+        self.id = id
+        self.name = name
+        self.description = description
+        self.cover = cover
+        self.ownerName = ownerName
+        self.needsName = needsName
+        self.trackCount = trackCount
+        self.memberCount = memberCount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension InvitePreview: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvitePreview: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvitePreview {
+        return
+            try InvitePreview(
+                id: FfiConverterOptionString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                description: FfiConverterString.read(from: &buf), 
+                cover: FfiConverterOptionString.read(from: &buf), 
+                ownerName: FfiConverterOptionString.read(from: &buf), 
+                needsName: FfiConverterBool.read(from: &buf), 
+                trackCount: FfiConverterInt32.read(from: &buf), 
+                memberCount: FfiConverterInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InvitePreview, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.description, into: &buf)
+        FfiConverterOptionString.write(value.cover, into: &buf)
+        FfiConverterOptionString.write(value.ownerName, into: &buf)
+        FfiConverterBool.write(value.needsName, into: &buf)
+        FfiConverterInt32.write(value.trackCount, into: &buf)
+        FfiConverterInt32.write(value.memberCount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvitePreview_lift(_ buf: RustBuffer) throws -> InvitePreview {
+    return try FfiConverterTypeInvitePreview.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeInvitePreview_lower(_ value: InvitePreview) -> RustBuffer {
+    return FfiConverterTypeInvitePreview.lower(value)
+}
+
+
 public struct ItemRef: Equatable, Hashable {
     public var kind: String
     public var id: String
@@ -13596,6 +13911,72 @@ public func FfiConverterTypePinnedItem_lift(_ buf: RustBuffer) throws -> PinnedI
 #endif
 @Sendable public func FfiConverterTypePinnedItem_lower(_ value: PinnedItem) -> RustBuffer {
     return FfiConverterTypePinnedItem.lower(value)
+}
+
+
+public struct PlaylistMember: Equatable, Hashable {
+    public var id: String
+    public var owner: Bool
+    public var you: Bool
+    public var name: String?
+    public var avatar: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, owner: Bool, you: Bool, name: String?, avatar: String?) {
+        self.id = id
+        self.owner = owner
+        self.you = you
+        self.name = name
+        self.avatar = avatar
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PlaylistMember: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePlaylistMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PlaylistMember {
+        return
+            try PlaylistMember(
+                id: FfiConverterString.read(from: &buf), 
+                owner: FfiConverterBool.read(from: &buf), 
+                you: FfiConverterBool.read(from: &buf), 
+                name: FfiConverterOptionString.read(from: &buf), 
+                avatar: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PlaylistMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterBool.write(value.owner, into: &buf)
+        FfiConverterBool.write(value.you, into: &buf)
+        FfiConverterOptionString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.avatar, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePlaylistMember_lift(_ buf: RustBuffer) throws -> PlaylistMember {
+    return try FfiConverterTypePlaylistMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePlaylistMember_lower(_ value: PlaylistMember) -> RustBuffer {
+    return FfiConverterTypePlaylistMember.lower(value)
 }
 
 
@@ -14870,6 +15251,76 @@ public func FfiConverterTypeSearchResults_lift(_ buf: RustBuffer) throws -> Sear
 #endif
 @Sendable public func FfiConverterTypeSearchResults_lower(_ value: SearchResults) -> RustBuffer {
     return FfiConverterTypeSearchResults.lower(value)
+}
+
+
+public struct SharedInfo: Equatable, Hashable {
+    public var account: String
+    public var owner: Bool
+    public var rev: Int64
+    public var invite: String?
+    public var members: [PlaylistMember]
+    public var addedBy: [String: String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(account: String, owner: Bool, rev: Int64, invite: String?, members: [PlaylistMember], addedBy: [String: String]) {
+        self.account = account
+        self.owner = owner
+        self.rev = rev
+        self.invite = invite
+        self.members = members
+        self.addedBy = addedBy
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SharedInfo: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSharedInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SharedInfo {
+        return
+            try SharedInfo(
+                account: FfiConverterString.read(from: &buf), 
+                owner: FfiConverterBool.read(from: &buf), 
+                rev: FfiConverterInt64.read(from: &buf), 
+                invite: FfiConverterOptionString.read(from: &buf), 
+                members: FfiConverterSequenceTypePlaylistMember.read(from: &buf), 
+                addedBy: FfiConverterDictionaryStringString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SharedInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.account, into: &buf)
+        FfiConverterBool.write(value.owner, into: &buf)
+        FfiConverterInt64.write(value.rev, into: &buf)
+        FfiConverterOptionString.write(value.invite, into: &buf)
+        FfiConverterSequenceTypePlaylistMember.write(value.members, into: &buf)
+        FfiConverterDictionaryStringString.write(value.addedBy, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSharedInfo_lift(_ buf: RustBuffer) throws -> SharedInfo {
+    return try FfiConverterTypeSharedInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSharedInfo_lower(_ value: SharedInfo) -> RustBuffer {
+    return FfiConverterTypeSharedInfo.lower(value)
 }
 
 
@@ -16499,10 +16950,11 @@ public struct UserPlaylist: Equatable, Hashable {
     public var updatedAt: Int64
     public var isPublic: Bool
     public var smart: SmartRules?
+    public var shared: SharedInfo?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, tracks: [SavedTrack] = [], cover: String? = nil, description: String = "", createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0), isPublic: Bool = false, smart: SmartRules? = nil) {
+    public init(id: String, name: String, tracks: [SavedTrack] = [], cover: String? = nil, description: String = "", createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0), isPublic: Bool = false, smart: SmartRules? = nil, shared: SharedInfo? = nil) {
         self.id = id
         self.name = name
         self.tracks = tracks
@@ -16512,6 +16964,7 @@ public struct UserPlaylist: Equatable, Hashable {
         self.updatedAt = updatedAt
         self.isPublic = isPublic
         self.smart = smart
+        self.shared = shared
     }
 
     
@@ -16538,7 +16991,8 @@ public struct FfiConverterTypeUserPlaylist: FfiConverterRustBuffer {
                 createdAt: FfiConverterInt64.read(from: &buf), 
                 updatedAt: FfiConverterInt64.read(from: &buf), 
                 isPublic: FfiConverterBool.read(from: &buf), 
-                smart: FfiConverterOptionTypeSmartRules.read(from: &buf)
+                smart: FfiConverterOptionTypeSmartRules.read(from: &buf), 
+                shared: FfiConverterOptionTypeSharedInfo.read(from: &buf)
         )
     }
 
@@ -16552,6 +17006,7 @@ public struct FfiConverterTypeUserPlaylist: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.updatedAt, into: &buf)
         FfiConverterBool.write(value.isPublic, into: &buf)
         FfiConverterOptionTypeSmartRules.write(value.smart, into: &buf)
+        FfiConverterOptionTypeSharedInfo.write(value.shared, into: &buf)
     }
 }
 
@@ -17145,6 +17600,9 @@ public enum CoreMessage: Equatable, Hashable {
     case invalidTargetCurve
     case scrobbleAuthIncomplete
     case invalidListenBrainzToken
+    case sharedSignIn
+    case sharedOwnerOnly
+    case sharedOffline
 
 
 
@@ -17248,6 +17706,12 @@ public struct FfiConverterTypeCoreMessage: FfiConverterRustBuffer {
         case 36: return .scrobbleAuthIncomplete
         
         case 37: return .invalidListenBrainzToken
+        
+        case 38: return .sharedSignIn
+        
+        case 39: return .sharedOwnerOnly
+        
+        case 40: return .sharedOffline
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -17413,6 +17877,18 @@ public struct FfiConverterTypeCoreMessage: FfiConverterRustBuffer {
         
         case .invalidListenBrainzToken:
             writeInt(&buf, Int32(37))
+        
+        
+        case .sharedSignIn:
+            writeInt(&buf, Int32(38))
+        
+        
+        case .sharedOwnerOnly:
+            writeInt(&buf, Int32(39))
+        
+        
+        case .sharedOffline:
+            writeInt(&buf, Int32(40))
         
         }
     }
@@ -18087,6 +18563,8 @@ public enum LinkTarget: Equatable, Hashable {
     )
     case user(name: String
     )
+    case join(code: String
+    )
 
 
 
@@ -18127,6 +18605,9 @@ public struct FfiConverterTypeLinkTarget: FfiConverterRustBuffer {
         )
         
         case 7: return .user(name: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 8: return .join(code: try FfiConverterString.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -18170,6 +18651,11 @@ public struct FfiConverterTypeLinkTarget: FfiConverterRustBuffer {
         case let .user(name):
             writeInt(&buf, Int32(7))
             FfiConverterString.write(name, into: &buf)
+            
+        
+        case let .join(code):
+            writeInt(&buf, Int32(8))
+            FfiConverterString.write(code, into: &buf)
             
         }
     }
@@ -19164,6 +19650,30 @@ fileprivate struct FfiConverterOptionTypeHeadphoneEntry: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeInvitePreview: FfiConverterRustBuffer {
+    typealias SwiftType = InvitePreview?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeInvitePreview.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeInvitePreview.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeLyrics: FfiConverterRustBuffer {
     typealias SwiftType = Lyrics?
 
@@ -19300,6 +19810,30 @@ fileprivate struct FfiConverterOptionTypeReplayGainInfo: FfiConverterRustBuffer 
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeReplayGainInfo.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSharedInfo: FfiConverterRustBuffer {
+    typealias SwiftType = SharedInfo?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSharedInfo.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSharedInfo.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -20484,6 +21018,31 @@ fileprivate struct FfiConverterSequenceTypePinnedItem: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePinnedItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePlaylistMember: FfiConverterRustBuffer {
+    typealias SwiftType = [PlaylistMember]
+
+    public static func write(_ value: [PlaylistMember], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePlaylistMember.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PlaylistMember] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PlaylistMember]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePlaylistMember.read(from: &buf))
         }
         return seq
     }
@@ -21877,6 +22436,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_method_monocore_set_api_root() != 61717) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mono_core_checksum_method_monocore_shared() != 37435) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mono_core_checksum_method_monocore_smart() != 44238) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -22525,7 +23087,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_method_playlists_move_to_folder() != 20241) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mono_core_checksum_method_playlists_remove_at() != 55577) {
+    if (uniffi_mono_core_checksum_method_playlists_remove_track() != 56459) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_playlists_revision() != 49617) {
@@ -22655,6 +23217,27 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_session_retry() != 21527) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_create() != 34040) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_join() != 43243) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_needs_name() != 22772) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_preview() != 53343) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_remove_member() != 43444) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_set_active() != 46572) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_sharedplaylists_set_invite() != 60368) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_smartplaylists_count() != 16481) {

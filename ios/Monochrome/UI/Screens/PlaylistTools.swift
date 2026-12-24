@@ -26,6 +26,7 @@ struct PlaylistTracks: View {
                 HStack(spacing: 0) {
                     TrackRow(track: saved[i].track) { player.play(tracks, start: pos, from: playlist.name) }
                     .environment(\.playlistSlot, editable ? PlaylistSlot(id: playlist.id, index: i) : nil)
+                    AddedBy(playlist: playlist, trackId: saved[i].track.id)
                     IconButton(icon: "minus.circle", size: 18, color: Mono.muted, frame: 40) { remove(i) }
                         .accessibilityLabel("Remove from playlist")
                         .padding(.trailing, 6)
@@ -146,7 +147,7 @@ struct PlaylistTracks: View {
 
     private func remove(_ index: Int) {
         guard index < playlist.tracks.count else { return }
-        library.removeAt(playlist.id, index)
+        library.removeTrack(playlist.id, playlist.tracks[index].track.id, at: index)
         router.showToast(String(localized: "Removed from playlist"))
     }
 

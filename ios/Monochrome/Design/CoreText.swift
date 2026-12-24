@@ -60,6 +60,12 @@ func coreText(_ text: String) -> String {
         return String(localized: "Download failed (\(Int(code)))", comment: "Download error. %lld is the HTTP status code.")
     case .downloadUnsupported:
         return String(localized: "This stream can't be downloaded", comment: "Download error when the song's stream format cannot be saved.")
+    case .sharedSignIn:
+        return String(localized: "Sign in to use shared playlists", comment: "Error when changing a shared playlist without being signed in.")
+    case .sharedOwnerOnly:
+        return String(localized: "Only the owner can do that", comment: "Error when a member tries something only the playlist owner may do.")
+    case .sharedOffline:
+        return String(localized: "You need to be online to change a shared playlist", comment: "Error when a shared playlist can't be changed without internet.")
     case .usernameEmpty:
         return String(localized: "Username cannot be empty", comment: "Profile editor error when the username field is empty.")
     case .libraryImportFailed:

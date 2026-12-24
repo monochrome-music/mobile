@@ -37,6 +37,9 @@ pub enum CoreMessage {
     InvalidTargetCurve,
     ScrobbleAuthIncomplete,
     InvalidListenBrainzToken,
+    SharedSignIn,
+    SharedOwnerOnly,
+    SharedOffline,
 }
 
 const FIXED: &[CoreMessage] = &[
@@ -68,6 +71,9 @@ const FIXED: &[CoreMessage] = &[
     CoreMessage::InvalidTargetCurve,
     CoreMessage::ScrobbleAuthIncomplete,
     CoreMessage::InvalidListenBrainzToken,
+    CoreMessage::SharedSignIn,
+    CoreMessage::SharedOwnerOnly,
+    CoreMessage::SharedOffline,
 ];
 
 impl CoreMessage {
@@ -111,6 +117,9 @@ impl CoreMessage {
             InvalidTargetCurve => "Invalid target curve".into(),
             ScrobbleAuthIncomplete => "Authorization was not completed".into(),
             InvalidListenBrainzToken => "Invalid ListenBrainz token".into(),
+            SharedSignIn => "Sign in to use shared playlists".into(),
+            SharedOwnerOnly => "Only the owner can do that".into(),
+            SharedOffline => "You need to be online to change a shared playlist".into(),
         }
     }
 

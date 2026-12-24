@@ -1125,6 +1125,7 @@ mod tests {
             updated_at: 0,
             is_public: false,
             smart: None,
+            shared: None,
         };
         let csv = playlist_csv(&pl, &HashMap::new());
         let lines: Vec<&str> = csv.lines().collect();

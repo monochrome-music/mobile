@@ -49,6 +49,9 @@ fun coreText(text: String): UiText = when (val m = runCatching { coreMessage(tex
     is CoreMessage.InvalidTargetCurve -> UiText.Res(R.string.core_invalid_target_curve)
     is CoreMessage.ScrobbleAuthIncomplete -> UiText.Res(R.string.core_scrobble_auth_incomplete)
     is CoreMessage.InvalidListenBrainzToken -> UiText.Res(R.string.core_invalid_listenbrainz_token)
+    is CoreMessage.SharedSignIn -> UiText.Res(R.string.core_shared_sign_in)
+    is CoreMessage.SharedOwnerOnly -> UiText.Res(R.string.core_shared_owner_only)
+    is CoreMessage.SharedOffline -> UiText.Res(R.string.core_shared_offline)
 }
 
 fun Resources.coreString(text: String): String = coreText(text).resolve(this)

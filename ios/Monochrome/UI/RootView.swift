@@ -23,6 +23,7 @@ struct RootView: View {
         .sheet(item: Binding(get: { router.addToPlaylist.map(TrackBatch.init) }, set: { router.addToPlaylist = $0?.tracks })) { batch in
             AddToPlaylistSheet(tracks: batch.tracks)
         }
+        .sheet(item: $router.invite) { JoinSheet(code: $0.id) }
         .exportHost()
         .onChange(of: shown) { _, active in if !active { router.playerExpanded = false } }
         .task(id: (devices.remoteTrack ?? player.currentTrack)?.cover) { await model.updateAccent(for: (devices.remoteTrack ?? player.currentTrack)?.cover) }

@@ -50,7 +50,7 @@ final class LibraryStore {
     private func run(_ c: LibraryCommand) {
         data.perform(c)
         switch c {
-        case .updatePlaylist, .setPublic, .deletePlaylist, .removeAt, .setOrder, .togglePin, .updateFolder, .deleteFolder, .moveToFolder, .addToFolder, .setFolderAlbums:
+        case .updatePlaylist, .setPublic, .deletePlaylist, .removeTrack, .setOrder, .togglePin, .updateFolder, .deleteFolder, .moveToFolder, .addToFolder, .setFolderAlbums:
             refreshPlaylists()
         default:
             let (lib, r) = data.library()
@@ -58,7 +58,7 @@ final class LibraryStore {
         }
     }
 
-    private func refreshPlaylists() {
+    func refreshPlaylists() {
         let (pl, r) = data.playlists()
         apply(pl, revision: r)
     }
@@ -180,7 +180,7 @@ final class LibraryStore {
         return n
     }
 
-    func removeAt(_ id: String, _ index: Int) { run(.removeAt(id, index)) }
+    func removeTrack(_ id: String, _ trackId: String, at index: Int) { run(.removeTrack(id, trackId, index)) }
     func setOrder(_ id: String, _ tracks: [SavedTrack]) { run(.setOrder(id, tracks)) }
     func togglePin(_ id: String) { run(.togglePin(id)) }
 }

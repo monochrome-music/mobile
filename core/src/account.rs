@@ -10,7 +10,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tokio::sync::watch;
 
-pub const ACCOUNT_BASE: &str = "https://api.monochrome.st";
+pub const ACCOUNT_BASE: &str = match option_env!("MONO_ACCOUNT_BASE") {
+    Some(base) => base,
+    None => "https://api.monochrome.st",
+};
 const VAULT_KEY: &str = "account";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]

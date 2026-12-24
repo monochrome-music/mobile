@@ -182,8 +182,9 @@ fun LazyListScope.playlistTrackItems(tools: PlaylistTools, playlist: UserPlaylis
             PlaylistSlotProvider(if (editable) PlaylistSlot(playlist.id, i) else null) {
                 TrackRow(saved[i].track, onClick = { mono.player.play(list, pos, from = playlist.name) }, modifier = Modifier.weight(1f))
             }
+            if (editable) AddedBy(playlist, saved[i].track.id)
             if (editable) IconButton(onClick = {
-                mono.playlists.removeAt(playlist.id, i)
+                mono.playlists.removeTrack(playlist.id, saved[i].track.id, i)
                 mono.toast(mono.str(R.string.playlist_removed))
             }) { Icon(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.playlist_remove_track), tint = Mono.Muted) }
         }

@@ -126,9 +126,9 @@ fun TrackMenuExtras(track: Track, onDismiss: () -> Unit) {
         onDismiss()
     }
     MenuRow(Icons.Rounded.Info, stringResource(R.string.menu_track_info)) { info = true }
-    if (slot != null && playlists.playlists.firstOrNull { it.id == slot.id }?.tracks?.getOrNull(slot.index)?.track?.id == track.id) {
+    if (slot != null && playlists.playlists.firstOrNull { it.id == slot.id }?.tracks?.any { it.track.id == track.id } == true) {
         MenuRow(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.menu_remove_from_playlist)) {
-            mono.playlists.removeAt(slot.id, slot.index)
+            mono.playlists.removeTrack(slot.id, track.id, slot.index)
             mono.toast(mono.str(R.string.menu_removed_from_playlist))
             onDismiss()
         }

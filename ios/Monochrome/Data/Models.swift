@@ -1,4 +1,5 @@
 import Foundation
+import struct MonochromeCore.SharedInfo
 import struct MonochromeCore.SmartRules
 
 struct ArtistRef: Codable, Hashable, Sendable {
@@ -209,6 +210,7 @@ struct UserPlaylist: Hashable, Identifiable, Sendable {
     var updatedAt: Date
     var isPublic: Bool = false
     var smart: SmartRules?
+    var shared: SharedInfo?
 
     var images: [String] {
         var seen = Set<String>()
