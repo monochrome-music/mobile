@@ -16,6 +16,9 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import st.monochrome.app.ui.components.PressButton
 import st.monochrome.app.ui.components.glass
+import st.monochrome.app.ui.components.glassTouch
+import st.monochrome.app.ui.components.rememberGlassTouch
+import st.monochrome.app.ui.components.swell
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -91,6 +94,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
     val color = if (glass) Mono.Text else Color.White
     val muted = if (glass) Mono.Muted else Color.White.copy(alpha = 0.7f)
     val expand by rememberUpdatedState(onExpand)
+    val touch = rememberGlassTouch()
     val side = when (style) {
         PlayerStyle.Docked -> 0.dp
         PlayerStyle.Minimal -> 16.dp
@@ -101,7 +105,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
         modifier.padding(horizontal = side).fillMaxWidth().height(if (glass) 50.dp else if (minimal) 46.dp else 60.dp)
             .offset { IntOffset((drag.value.x * 0.25f).roundToInt(), (minOf(0f, drag.value.y) * 0.25f).roundToInt()) }
             .monoGlow(shape, accent)
-            .then(if (glass) Modifier.glass(shape) else Modifier.clip(shape).background(accent.darken(0.78f)))
+            .then(if (glass) Modifier.swell(touch).glassTouch(touch).glass(shape, touch) else Modifier.clip(shape).background(accent.darken(0.78f)))
             .pointerInput(rtl) {
                 var total = Offset.Zero
                 fun settle() = scope.launch { drag.animateTo(Offset.Zero, spring(dampingRatio = 0.8f, stiffness = 500f)) }

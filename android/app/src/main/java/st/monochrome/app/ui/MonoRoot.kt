@@ -11,6 +11,10 @@ import androidx.compose.ui.semantics.Role
 import st.monochrome.app.ui.components.LocalGlassSource
 import st.monochrome.app.ui.components.glass
 import st.monochrome.app.ui.components.glassSource
+import st.monochrome.app.ui.components.GlassTabs
+import st.monochrome.app.ui.components.glassTouch
+import st.monochrome.app.ui.components.rememberGlassTouch
+import st.monochrome.app.ui.components.swell
 import st.monochrome.app.ui.theme.MonoStyle
 import st.monochrome.app.ui.theme.PlayerStyle
 import android.Manifest
@@ -409,24 +413,17 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
 private fun FloatingBar(current: Tab, onSelect: (Tab) -> Unit) {
     val lit = Mono.Text.copy(alpha = 0.14f)
     Row(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.weight(1f).fillMaxHeight().glass(CircleShape).padding(4.dp)) {
-            listOf(Tab.Home, Tab.Library).forEach { t ->
-                val on by animateColorAsState(if (t == current) lit else lit.copy(alpha = 0f), tween(220), label = "tab")
-                val label = stringResource(t.label)
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(on)
-                        .selectable(t == current, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(t) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(t.selectedIcon, null, tint = Mono.Text, modifier = Modifier.size(26.dp))
-                    Text(label, style = MaterialTheme.typography.labelSmall, color = Mono.Text, maxLines = 1)
-                }
+        val tabs = listOf(Tab.Home, Tab.Library)
+        GlassTabs(tabs.size, tabs.indexOf(current), { onSelect(tabs[it]) }, Modifier.weight(1f).fillMaxHeight()) { i ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(tabs[i].selectedIcon, null, tint = Mono.Text, modifier = Modifier.size(26.dp))
+                Text(stringResource(tabs[i].label), style = MaterialTheme.typography.labelSmall, color = Mono.Text, maxLines = 1)
             }
         }
+        val touch = rememberGlassTouch()
         val on by animateColorAsState(if (current == Tab.Search) lit else lit.copy(alpha = 0f), tween(220), label = "search")
         Box(
-            Modifier.size(62.dp).glass(CircleShape).padding(4.dp).clip(CircleShape).background(on)
+            Modifier.size(62.dp).swell(touch).glassTouch(touch).glass(CircleShape, touch).padding(4.dp).clip(CircleShape).background(on)
                 .selectable(current == Tab.Search, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(Tab.Search) },
             contentAlignment = Alignment.Center,
         ) {

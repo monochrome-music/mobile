@@ -50,6 +50,7 @@ fun UInt.color() = Color(0xFF000000.toInt() or toInt())
 object Appearance {
     val FONT_SCALES = 0.85f..1.3f
     const val CUSTOM = "custom"
+    const val DEFAULT_FONT = "Inter"
     const val MAX_SAVED = 50
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -147,13 +148,13 @@ object Appearance {
         val s = spec
         val loader = fontLoader
         fontJob?.cancel()
-        if (s == null || loader == null) {
+        if (loader == null) {
             bodyFont = null
             displayFont = null
             return
         }
-        val body = s.fonts.body
-        val display = s.fonts.display.ifBlank { body }
+        val body = s?.fonts?.body ?: DEFAULT_FONT
+        val display = s?.fonts?.display.orEmpty().ifBlank { body }
         bodyFont = families[body]
         displayFont = families[display]
         fontJob = scope.launch {
@@ -166,7 +167,7 @@ object Appearance {
     private suspend fun family(loader: ThemeFontsLoader, name: String): FontFamily? {
         if (name.isBlank()) return null
         families[name]?.let { return it }
-        val fonts = listOf(400 to FontWeight.Normal, 500 to FontWeight.Medium, 700 to FontWeight.Bold).mapNotNull { (w, weight) ->
+        val fonts = listOf(400 to FontWeight.Normal, 500 to FontWeight.Medium, 600 to FontWeight.SemiBold, 700 to FontWeight.Bold, 800 to FontWeight.ExtraBold).mapNotNull { (w, weight) ->
             val path = runCatching { loader.fontFile(name, w.toUInt()) }.getOrNull() ?: return@mapNotNull null
             withContext(Dispatchers.IO) { runCatching { Font(File(path), weight) }.getOrNull() }
         }

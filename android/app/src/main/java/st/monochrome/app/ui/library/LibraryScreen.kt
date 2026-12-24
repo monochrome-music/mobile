@@ -56,6 +56,10 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,6 +107,13 @@ fun LibraryScreen(contentPadding: PaddingValues) {
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
     val pager = rememberPagerState { Tabs.size }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(pager) {
+        snapshotFlow { !pager.isScrollInProgress && pager.currentPageOffsetFraction != 0f }.collectLatest { stuck ->
+            if (!stuck) return@collectLatest
+            delay(120)
+            scope.launch { pager.animateScrollToPage(pager.currentPage) }
+        }
+    }
     val accent = LocalAccent.current
 
     folderId?.let { id ->
