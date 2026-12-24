@@ -17,9 +17,12 @@ pub(crate) struct TagSet {
     pub album: Option<String>,
     pub album_artist: Option<String>,
     pub track_number: Option<i32>,
+    pub track_total: Option<i32>,
     pub disc_number: Option<i32>,
     pub date: Option<String>,
     pub isrc: Option<String>,
+    pub label: Option<String>,
+    pub copyright: Option<String>,
     pub explicit: bool,
     pub extra: Vec<(String, String)>,
     pub cover: Option<Cover>,
@@ -43,9 +46,12 @@ impl TagSet {
             ("ALBUM", self.album.clone()),
             ("ALBUMARTIST", self.album_artist.clone()),
             ("TRACKNUMBER", self.track_number.filter(|n| *n > 0).map(|n| n.to_string())),
+            ("TRACKTOTAL", self.track_total.filter(|n| *n > 0).map(|n| n.to_string())),
             ("DISCNUMBER", self.disc_number.filter(|n| *n > 0).map(|n| n.to_string())),
             ("DATE", self.date.clone()),
             ("ISRC", self.isrc.clone()),
+            ("LABEL", self.label.clone()),
+            ("COPYRIGHT", self.copyright.clone()),
         ];
         out.extend(fields.into_iter().filter_map(|(k, v)| v.filter(|s| !s.is_empty()).map(|v| (k.to_string(), v))));
         if self.explicit {
@@ -68,8 +74,14 @@ pub(crate) fn write_tags(path: &Path, tags: &TagSet) -> io::Result<bool> {
     let mut head = [0u8; 12];
     let n = File::open(path)?.read(&mut head)?;
     let head = &head[..n];
-    if head.starts_with(b"fLaC") || head.starts_with(b"ID3") {
+    if head.starts_with(b"ID3") {
+        return Ok(flac(path, tags)? || mp3(path, tags)?);
+    }
+    if head.starts_with(b"fLaC") {
         return flac(path, tags);
+    }
+    if mpeg_audio(head) {
+        return mp3(path, tags);
     }
     if head.len() >= 8 && &head[4..8] == b"ftyp" {
         return mp4(path, tags);
@@ -205,6 +217,120 @@ fn flac(path: &Path, tags: &TagSet) -> io::Result<bool> {
     finish(&tmp, path, w)
 }
 
+fn mpeg_audio(b: &[u8]) -> bool {
+    b.len() >= 2 && b[0] == 0xff && b[1] & 0xe0 == 0xe0 && b[1] & 0x06 == 0x02
+}
+
+fn syncsafe(n: usize) -> [u8; 4] {
+    [(n >> 21) as u8 & 0x7f, (n >> 14) as u8 & 0x7f, (n >> 7) as u8 & 0x7f, n as u8 & 0x7f]
+}
+
+fn id3_frame(kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
+    let mut b = kind.to_vec();
+    b.extend(syncsafe(body.len()));
+    b.extend([0, 0]);
+    b.extend(body);
+    b
+}
+
+fn id3_frames(tag: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {
+    let mut out = Vec::new();
+    if tag.len() < 10 || !matches!(tag[3], 3 | 4) || tag[5] & 0xc0 != 0 {
+        return out;
+    }
+    let mut b = &tag[10..];
+    while b.len() > 10 && b[..4].iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) {
+        let shift = if tag[3] == 4 { 7 } else { 8 };
+        let size = b[4..8].iter().fold(0usize, |a, c| (a << shift) | *c as usize);
+        if size > b.len() - 10 {
+            break;
+        }
+        let kind: [u8; 4] = b[..4].try_into().unwrap();
+        if b[8..10] == [0, 0] && size > 0 {
+            out.push((if &kind == b"TYER" { *b"TDRC" } else { kind }, b[10..10 + size].to_vec()));
+        }
+        b = &b[10 + size..];
+    }
+    out
+}
+
+fn id3(tags: &TagSet, old: &[([u8; 4], Vec<u8>)]) -> Vec<u8> {
+    let track = tags.track_number.filter(|n| *n > 0).map(|n| match tags.track_total.filter(|t| *t > 0) {
+        Some(t) => format!("{n}/{t}"),
+        None => n.to_string(),
+    });
+    let fields = [
+        (b"TIT2", Some(tags.title.clone())),
+        (b"TPE1", tags.artist()),
+        (b"TALB", tags.album.clone()),
+        (b"TPE2", tags.album_artist.clone()),
+        (b"TRCK", track),
+        (b"TPOS", tags.disc_number.filter(|n| *n > 0).map(|n| n.to_string())),
+        (b"TDRC", tags.date.clone()),
+        (b"TSRC", tags.isrc.clone()),
+        (b"TPUB", tags.label.clone()),
+        (b"TCOP", tags.copyright.clone()),
+    ];
+    let mut frames = Vec::new();
+    let mut written: Vec<[u8; 4]> = Vec::new();
+    for (kind, v) in fields {
+        if let Some(v) = v.filter(|s| !s.is_empty()) {
+            written.push(*kind);
+            frames.extend(id3_frame(kind, &[b"\x03", v.as_bytes()].concat()));
+        }
+    }
+    let advisory = tags.explicit.then(|| ("ITUNESADVISORY".to_string(), "1".to_string()));
+    for (k, v) in tags.extra.iter().cloned().chain(advisory).filter(|(_, v)| !v.is_empty()) {
+        frames.extend(id3_frame(b"TXXX", &[b"\x03", k.as_bytes(), b"\0", v.as_bytes()].concat()));
+    }
+    if let Some(c) = &tags.cover {
+        frames.extend(id3_frame(b"APIC", &[b"\0", c.mime.as_bytes(), b"\0\x03\0", &c.data].concat()));
+        written.push(*b"APIC");
+    }
+    for (kind, body) in old {
+        let known = matches!(kind, b"COMM" | b"USLT" | b"APIC") || (kind[0] == b'T' && !matches!(kind, b"TXXX" | b"TLEN" | b"TSIZ" | b"TDAT" | b"TIME" | b"TRDA" | b"TORY"));
+        if known && !written.contains(kind) {
+            frames.extend(id3_frame(kind, body));
+        }
+    }
+    let mut b = b"ID3\x04\0\0".to_vec();
+    b.extend(syncsafe(frames.len()));
+    b.extend(frames);
+    b
+}
+
+fn mp3(path: &Path, tags: &TagSet) -> io::Result<bool> {
+    let mut r = BufReader::new(File::open(path)?);
+    let mut head = [0u8; 10];
+    r.read_exact(&mut head)?;
+    let start = if head.starts_with(b"ID3") {
+        let size = head[6..10].iter().fold(0u64, |acc, b| (acc << 7) | (*b & 0x7f) as u64);
+        10 + size + if head[5] & 0x10 != 0 { 10 } else { 0 }
+    } else {
+        0
+    };
+    let mut old = Vec::new();
+    if start > 0 && start <= 1 << 25 {
+        r.seek(SeekFrom::Start(0))?;
+        r.by_ref().take(start).read_to_end(&mut old)?;
+    }
+    r.seek(SeekFrom::Start(start))?;
+    let mut sync = [0u8; 2];
+    if r.read_exact(&mut sync).is_err() || !mpeg_audio(&sync) {
+        return Ok(false);
+    }
+    let tag = id3(tags, &id3_frames(&old));
+    if tag.len() >= 1 << 28 {
+        return Ok(false);
+    }
+    let tmp = temp_path(path);
+    let mut w = BufWriter::new(File::create(&tmp)?);
+    w.write_all(&tag)?;
+    w.write_all(&sync)?;
+    io::copy(&mut r, &mut w)?;
+    finish(&tmp, path, w)
+}
+
 struct BoxRef {
     kind: [u8; 4],
     start: u64,
@@ -292,7 +418,8 @@ fn ilst(tags: &TagSet) -> Vec<u8> {
     }
     if let Some(n) = tags.track_number.filter(|n| *n > 0) {
         let n = (n as u16).to_be_bytes();
-        items.extend(mp4_box(b"trkn", &data_atom(0, &[0, 0, n[0], n[1], 0, 0, 0, 0])));
+        let t = (tags.track_total.unwrap_or(0).max(0) as u16).to_be_bytes();
+        items.extend(mp4_box(b"trkn", &data_atom(0, &[0, 0, n[0], n[1], t[0], t[1], 0, 0])));
     }
     if let Some(n) = tags.disc_number.filter(|n| *n > 0) {
         let n = (n as u16).to_be_bytes();
@@ -301,7 +428,13 @@ fn ilst(tags: &TagSet) -> Vec<u8> {
     if tags.explicit {
         items.extend(mp4_box(b"rtng", &data_atom(21, &[1])));
     }
+    if let Some(c) = tags.copyright.as_deref().filter(|s| !s.is_empty()) {
+        items.extend(text_item(b"cprt", c));
+    }
     items.extend(text_item(b"\xa9too", VENDOR));
+    if let Some(l) = tags.label.as_deref().filter(|s| !s.is_empty()) {
+        items.extend(free_item("LABEL", l));
+    }
     if let Some(i) = tags.isrc.as_deref().filter(|s| !s.is_empty()) {
         items.extend(free_item("ISRC", i));
     }
@@ -659,6 +792,28 @@ mod tests {
         assert!(!s.contains("TITLE=Old"));
         assert_eq!(out[4] & 0x7f, 0);
         assert!(out.windows(4).any(|w| w == b"\x06\x00\x00\x2f"));
+    }
+
+    #[test]
+    fn mp3_replaces_tags_and_keeps_audio() {
+        let audio = b"\xff\xfb\x90\x64AUDIOFRAMES";
+        let old = id3(&TagSet { title: "Old".into(), date: Some("2012".into()), ..Default::default() }, &[(*b"TCON", b"\x03Genre".to_vec())]);
+        for file in [audio.to_vec(), [&old[..], audio].concat()] {
+            let p = tmp("a.mp3", &file);
+            assert!(write_tags(&p, &TagSet { track_total: Some(12), date: Some("1993-02-22".into()), ..tags() }).unwrap());
+            let out = std::fs::read(&p).unwrap();
+            let size = out[6..10].iter().fold(0usize, |a, b| (a << 7) | *b as usize);
+            assert_eq!(&out[10 + size..], audio);
+            let s = String::from_utf8_lossy(&out);
+            assert!(s.contains("Song") && s.contains("A, B") && s.contains("3/12") && s.contains("1993-02-22") && !s.contains("Old"));
+        }
+        let p = tmp("c.mp3", &[&old[..], audio].concat());
+        assert!(write_tags(&p, &tags()).unwrap());
+        let out = std::fs::read(&p).unwrap();
+        let s = String::from_utf8_lossy(&out);
+        assert!(s.contains("Genre") && s.contains("2012") && !s.contains("Old"));
+        assert!(!write_tags(&tmp("a.aac", b"\xff\xf1\x50\x80AUDIOFRAMES"), &tags()).unwrap());
+        assert!(!write_tags(&tmp("b.aac", &[&old[..], b"\xff\xf1\x50\x80AUDIO"].concat()), &tags()).unwrap());
     }
 
     #[test]

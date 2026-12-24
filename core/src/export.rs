@@ -118,16 +118,24 @@ pub(crate) fn sized_cover(url: &str, size: i32) -> String {
     }
 }
 
-fn tag_set(t: &Track, cover: Option<Vec<u8>>) -> TagSet {
+fn tag_set(t: &Track, album: Option<&AlbumPage>, cover: Option<Vec<u8>>) -> TagSet {
+    let release = album.map(|p| &p.album);
+    let text = |v: Option<&String>| v.filter(|s| !s.trim().is_empty()).cloned();
+    let album_artist = release.map(|a| a.artists.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ")).filter(|s| !s.is_empty());
+    let found = album.and_then(|p| p.tracks.iter().find(|x| x.id == t.id));
+    let single_disc = album.is_some_and(|p| p.tracks.iter().all(|x| x.disc_number.unwrap_or(1) <= 1));
     TagSet {
         title: t.title.clone(),
         artists: t.artists.iter().map(|a| a.name.clone()).collect(),
-        album: t.album_title.clone(),
-        album_artist: None,
-        track_number: t.track_number,
-        disc_number: t.disc_number,
-        date: None,
-        isrc: t.isrc.clone(),
+        album: text(t.album_title.as_ref()).or_else(|| text(release.map(|a| &a.title))),
+        album_artist: album_artist.or_else(|| t.artists.first().map(|a| a.name.clone())),
+        track_number: t.track_number.or(found.and_then(|x| x.track_number)),
+        track_total: album.filter(|_| single_disc).map(|p| p.tracks.len() as i32),
+        disc_number: t.disc_number.or(found.and_then(|x| x.disc_number)),
+        date: text(release.and_then(|a| a.release_date.as_ref())).or_else(|| text(t.release_date.as_ref())),
+        isrc: text(t.isrc.as_ref()).or_else(|| text(found.and_then(|x| x.isrc.as_ref()))),
+        label: text(release.and_then(|a| a.label.as_ref())),
+        copyright: text(album.and_then(|p| p.copyright.as_ref())),
         explicit: t.explicit,
         extra: [("TIDAL_TRACK_ID", Some(t.id.clone())), ("TIDAL_ALBUM_ID", t.album_id.clone())]
             .into_iter()
@@ -224,7 +232,11 @@ impl MonoCore {
         if need_cover && cover.is_none() && item.track.artwork.is_some() {
             return Ok(false);
         }
-        let tags = tag_set(&item.track, cover);
+        let album = match item.track.album_id.as_deref() {
+            Some(id) => tokio::time::timeout(ALBUM_WAIT, self.catalog.album_inner(id)).await.ok().and_then(|p| p.ok()),
+            None => None,
+        };
+        let tags = tag_set(&item.track, album.as_ref(), cover);
         tokio::task::spawn_blocking(move || write_tags(Path::new(&path), &tags))
             .await
             .map_err(|e| CoreError::Internal(e.to_string()))?
@@ -277,6 +289,30 @@ mod tests {
         assert_eq!(p[0].folder, "Back_ In Black - AC_DC");
         let single = plan(&items[..1], false, DownloadFormat::Original, &DataPrefs::default());
         assert_eq!((single[0].folder.as_str(), single[0].name.as_str()), ("", "01 - AC_DC - A.flac"));
+    }
+
+    #[test]
+    fn tags_use_the_album() {
+        let t = track(3, "Hells Bells");
+        let bare = tag_set(&t, None, None);
+        assert_eq!((bare.album_artist.as_deref(), bare.date), (Some("AC/DC"), None));
+        let album = Album {
+            id: "9".into(),
+            title: "Back: In Black".into(),
+            artists: vec![ArtistRef { id: "1".into(), name: "AC/DC".into() }, ArtistRef { id: "2".into(), name: "Guest".into() }],
+            artwork: None,
+            release_date: Some("1980-07-25".into()),
+            release_type: None,
+            explicit: false,
+            label: Some("Label".into()),
+            track_count: None,
+        };
+        let other = Track { isrc: Some("USX".into()), ..t.clone() };
+        let page = AlbumPage { album, tracks: vec![other, track(4, "Other")], copyright: Some("(P) 1980".into()) };
+        let full = tag_set(&t, Some(&page), None);
+        assert_eq!(full.album_artist.as_deref(), Some("AC/DC, Guest"));
+        assert_eq!((full.date.as_deref(), full.track_total, full.isrc.as_deref()), (Some("1980-07-25"), Some(2), Some("USX")));
+        assert_eq!((full.label.as_deref(), full.copyright.as_deref()), (Some("Label"), Some("(P) 1980")));
     }
 
     #[test]
