@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
@@ -74,6 +75,7 @@ import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -111,13 +113,13 @@ fun Modifier.glassSource(source: GlassSource): Modifier = if (!glassSupported) t
     drawLayer(source.layer)
 }
 
-private class SteadyClock(private val source: MonotonicFrameClock) : MonotonicFrameClock {
+class SteadyClock(private val source: MonotonicFrameClock, private val most: Long = 24_000_000L) : MonotonicFrameClock {
     private var last = 0L
     private var steady = 0L
 
     override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = source.withFrameNanos { now ->
         if (now != last) {
-            steady += (now - last).coerceIn(0L, 24_000_000L)
+            steady += (now - last).coerceIn(0L, most)
             last = now
         }
         onFrame(steady)
@@ -144,20 +146,20 @@ class GlassTouch(private val scope: CoroutineScope) {
         at = where
         since = SystemClock.uptimeMillis()
         job?.cancel()
-        job = scope.launch { spring.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
+        job = scope.launch { spring.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 760f)) }
     }
 
     fun move(where: Offset) {
         at = where
     }
 
-    fun up() {
-        val rest = (130 - (SystemClock.uptimeMillis() - since)).coerceAtLeast(0)
+    fun up(least: Long = 130) {
+        val rest = (least - (SystemClock.uptimeMillis() - since)).coerceAtLeast(0)
         val rising = job
         job = scope.launch {
             delay(rest)
             rising?.cancel()
-            spring.animateTo(0f, spring(dampingRatio = 1f, stiffness = 260f, visibilityThreshold = 0.002f))
+            spring.animateTo(0f, spring(dampingRatio = 1f, stiffness = 340f, visibilityThreshold = 0.002f))
         }
     }
 }
@@ -269,6 +271,31 @@ private class Cells(val count: Int) {
     }
 }
 
+private class Jelly(private val scope: CoroutineScope, private val speed: () -> Float) {
+    private var job: Job? = null
+    var value by mutableFloatStateOf(0f)
+        private set
+
+    fun wake() {
+        if (job?.isActive == true) return
+        job = scope.launch {
+            var last = withFrameNanos { it }
+            var rate = 0f
+            var still = 0
+            while (still < 12) {
+                val now = withFrameNanos { it }
+                val dt = (now - last) / 1_000_000_000f
+                last = now
+                val goal = (abs(speed()) * 0.12f).coerceAtMost(1f)
+                rate += (900f * (goal - value) - 27f * rate) * dt
+                value += rate * dt
+                still = if (goal < 0.01f && abs(value) < 0.004f && abs(rate) < 0.05f) still + 1 else 0
+            }
+            value = 0f
+        }
+    }
+}
+
 @Composable
 fun GlassTabs(
     count: Int,
@@ -286,12 +313,20 @@ fun GlassTabs(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val select by rememberUpdatedState(onSelect)
     val now by rememberUpdatedState(selected)
-    val whole = rememberGraphicsLayer()
-    val warp = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { Warp() }.getOrNull() else null }
+    val source = LocalGlassSource.current
+    val plate = rememberGraphicsLayer()
+    val icons = rememberGraphicsLayer()
+    val held = rememberGraphicsLayer()
+    val drop = remember(source, buttons) { if (source != null && !buttons && glassSupported) drop() else null }
+    val jelly = remember { Jelly(scope) { spot.velocity } }
+    var at by remember { mutableStateOf(Offset.Zero) }
     val lit = Mono.Text.copy(alpha = 0.14f)
     val cells = remember(count) { Cells(count) }
     var laid by remember { mutableIntStateOf(0) }
-    val settle: (Float) -> Unit = { to -> scope.launch { spot.animateTo(to, spring(dampingRatio = 0.88f, stiffness = 420f)) } }
+    val settle: (Float) -> Unit = { to ->
+        jelly.wake()
+        scope.launch { spot.animateTo(to, spring(dampingRatio = 0.9f, stiffness = 440f)) }
+    }
     LaunchedEffect(selected) {
         if (selected < 0) return@LaunchedEffect
         settle(selected.toFloat())
@@ -305,16 +340,16 @@ fun GlassTabs(
     fun DrawScope.pill(): Rect {
         laid
         scroll?.value
-        val pad = 4.dp.toPx()
         val cell = cells.at(spot.value) ?: return Rect.Zero
-        val stretch = (abs(spot.velocity) * 0.012f).coerceAtMost(0.12f)
-        val wide = cell.y * (1f + stretch)
-        val tall = (size.height - pad * 2) * (1f - stretch * 0.5f)
+        val p = if (buttons) 0f else touch.press
+        val soft = jelly.value * p.coerceIn(0f, 1f)
+        val wide = (cell.y + size.height * 0.3f * p) * (1f - 0.22f * soft)
+        val tall = (size.height - 8.dp.toPx() + (size.height * 0.19f + 8.dp.toPx()) * p) * (1f + 0.09f * soft)
         return Rect(Offset(cell.x - wide / 2, (size.height - tall) / 2), Size(wide, tall))
     }
 
     Box(
-        modifier.swell(touch, if (warp != null) 0.dp else 12.dp).pointerInput(count, scroll) {
+        modifier.swell(touch, 12.dp).pointerInput(count, scroll) {
             awaitEachGesture {
                 val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val tapped = cells.hit(first.position.x)
@@ -347,6 +382,7 @@ fun GlassTabs(
                             continue
                         }
                         touch.move(change.position)
+                        if (dragged) jelly.wake()
                         if (dragged) scope.launch { spot.animateTo(cells.place(change.position.x), spring(dampingRatio = 0.8f, stiffness = 1200f)) }
                         change.consume()
                     }
@@ -354,28 +390,51 @@ fun GlassTabs(
                     soon?.cancel()
                     if (goal >= 0 && !pressed) press()
                     if (pressed) {
-                        touch.up()
+                        touch.up(if (goal >= 0 && !buttons && abs(spot.value - goal) > 0.3f) 230 else 130)
                         settle((if (goal >= 0) goal else if (now >= 0) now else tapped).toFloat())
                     }
                 }
                 if (goal >= 0) select(goal)
             }
-        }.drawWithContent {
-            if (warp == null || touch.press <= 0.002f) return@drawWithContent drawContent()
-            val room = 24.dp.roundToPx()
-            whole.renderEffect = warp.effect(size, room.toFloat(), 8.dp.toPx(), touch)
-            whole.topLeft = IntOffset(-room, -room)
-            whole.record(size = IntSize(size.width.roundToInt() + room * 2, size.height.roundToInt() + room * 2)) {
-                translate(room.toFloat(), room.toFloat()) { this@drawWithContent.drawContent() }
+        }.onGloballyPositioned { at = it.positionInRoot() }.drawWithContent {
+            drawContent()
+            val p = touch.press
+            if (drop == null || source == null || p <= 0.002f) return@drawWithContent
+            val r = pill()
+            if (r.width <= 0f) return@drawWithContent
+            val room = 30.dp.toPx()
+            val from = Offset(r.left - room, r.top - room)
+            held.renderEffect = drop.effect(r.size, room, density, p.coerceIn(0f, 1f))
+            held.alpha = (p * 3f).coerceAtMost(1f)
+            held.topLeft = IntOffset(from.x.roundToInt(), from.y.roundToInt())
+            held.record(size = IntSize((r.width + room * 2).roundToInt(), (r.height + room * 2).roundToInt())) {
+                translate(-from.x, -from.y) {
+                    translate(source.at.x - at.x, source.at.y - at.y) { drawLayer(source.layer) }
+                    drawLayer(plate)
+                    drawRoundRect(lit.copy(alpha = lit.alpha * 0.4f), r.topLeft, r.size, CornerRadius(r.height / 2))
+                    scale(1f + 0.12f * p, r.center) { drawLayer(icons) }
+                }
             }
-            drawLayer(whole)
+            drawLayer(held)
         },
     ) {
         Box(
-            Modifier.fillMaxSize().glass(CircleShape, touch).drawBehind {
+            Modifier.fillMaxSize().drawWithContent {
+                if (drop == null) return@drawWithContent drawContent()
+                plate.record { this@drawWithContent.drawContent() }
+                drawLayer(plate)
+            }.glass(CircleShape, touch),
+        )
+        Box(
+            Modifier.fillMaxSize().drawBehind {
                 val r = pill()
-                val a = maxOf(shown.value, touch.press.coerceIn(0f, 1f))
+                val p = touch.press.coerceIn(0f, 1f)
+                val a = maxOf(shown.value, p) * if (drop == null) 1f else 1f - p
                 drawRoundRect(lit.copy(alpha = lit.alpha * a), r.topLeft, r.size, CornerRadius(r.height / 2))
+            }.drawWithContent {
+                if (drop == null) return@drawWithContent drawContent()
+                icons.record { this@drawWithContent.drawContent() }
+                drawLayer(icons)
             },
         ) {
             Row(
@@ -483,28 +542,60 @@ private class ShaderLens : Lens {
     }
 }
 
-private const val WARP = """
+private const val DROP = """
 uniform shader content;
-uniform float2 finger;
-uniform float reach;
-uniform float more;
+uniform float2 size;
+uniform float room;
+uniform float dp;
+uniform float lift;
+
+float carry(float slope, float height, float index) {
+    float incidence = atan(slope);
+    return height * tan(incidence - asin(sin(incidence) / index));
+}
 
 half4 main(float2 at) {
-    float2 d = at - finger;
-    return content.eval(finger + d * (1.0 - more * exp(-d.x * d.x / (reach * reach))));
+    float2 mid = size * 0.5;
+    float round = min(mid.x, mid.y);
+    float2 from = at - room - mid;
+    float2 off = from - clamp(from, round - mid, mid - round);
+    float far = length(off);
+    float2 n = far > 0.001 ? off / far : float2(0.0, -1.0);
+    float depth = round - far;
+    float inside = clamp(depth + 0.5, 0.0, 1.0);
+    if (inside <= 0.0) return half4(0.0);
+    float u = 1.0 - clamp(depth / (17.0 * dp), 0.004, 1.0);
+    float body = max(1.0 - u * u * u * u, 0.0001);
+    float height = 24.0 * dp * lift * (0.6 + 0.4 * pow(body, 0.25));
+    float slope = u * u * u / pow(body, 0.75);
+    half3 seen = half3(
+        content.eval(at + n * carry(slope, height, 1.38)).r,
+        content.eval(at + n * carry(slope, height, 1.50)).g,
+        content.eval(at + n * carry(slope, height, 1.66)).b);
+    float facing = abs(dot(n, float2(-0.5145, -0.8575)));
+    float edge = 1.0 - smoothstep(0.4 * dp, 1.5 * dp, depth);
+    seen += half3(edge * (0.22 + 0.4 * facing * facing) * lift);
+    return half4(clamp(seen, 0.0, 1.0), 1.0) * half(inside);
 }
 """
 
-@RequiresApi(33)
-private class Warp {
-    private val shader = RuntimeShader(WARP)
+private interface Drop {
+    fun effect(size: Size, room: Float, density: Float, lift: Float): RenderEffect
+}
 
-    fun effect(size: Size, room: Float, bulge: Float, touch: GlassTouch): RenderEffect {
-        val half = size.height / 2
-        val end = minOf(half, size.width / 2)
-        shader.setFloatUniform("finger", room + touch.at.x.coerceIn(end, size.width - end), room + half)
-        shader.setFloatUniform("reach", size.height * 1.4f)
-        shader.setFloatUniform("more", bulge / (half + bulge) * touch.press)
+private val dropped: Drop? by lazy(LazyThreadSafetyMode.NONE) { if (Build.VERSION.SDK_INT >= 33) runCatching { ShaderDrop() }.getOrNull() else null }
+
+private fun drop(): Drop? = dropped
+
+@RequiresApi(33)
+private class ShaderDrop : Drop {
+    private val shader = RuntimeShader(DROP)
+
+    override fun effect(size: Size, room: Float, density: Float, lift: Float): RenderEffect {
+        shader.setFloatUniform("size", size.width, size.height)
+        shader.setFloatUniform("room", room)
+        shader.setFloatUniform("dp", density)
+        shader.setFloatUniform("lift", lift)
         return AndroidRenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
     }
 }

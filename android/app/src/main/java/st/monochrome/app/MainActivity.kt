@@ -9,6 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import androidx.compose.runtime.MonotonicFrameClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.AndroidViewModel
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 import st.monochrome.app.data.ScrobbleHook
 import st.monochrome.app.playback.PlayerConnection
 import st.monochrome.app.ui.MonoRoot
+import st.monochrome.app.ui.components.SteadyClock
 import st.monochrome.app.ui.theme.MonoTheme
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -39,7 +43,8 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         handle(intent)
-        setContent {
+        val clock = SteadyClock(AndroidUiDispatcher.CurrentThread[MonotonicFrameClock]!!, 34_000_000L)
+        setContent(window.decorView.createLifecycleAwareWindowRecomposer(clock, lifecycle)) {
             MonoTheme {
                 MonoRoot(vm.container, vm.player, vm.openPlayer)
             }

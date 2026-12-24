@@ -25,8 +25,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -308,19 +313,19 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
     val backdrop = rememberGlassSource()
     val contentPadding = PaddingValues(bottom = bottomPad)
 
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val side = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     CompositionLocalProvider(LocalMono provides actions, LocalAccent provides accent, LocalGlassSource provides backdrop) {
         Box(Modifier.fillMaxSize().background(Mono.Black)) {
             NavHost(
                 nav,
                 startDestination = HomeRoute,
                 modifier = Modifier.fillMaxSize().glassSource(backdrop),
-                enterTransition = { fadeIn(tween(220)) },
-                exitTransition = { fadeOut(tween(180)) },
-                popEnterTransition = { fadeIn(tween(220)) },
-                popExitTransition = { fadeOut(tween(180)) },
-                predictivePopEnterTransition = { EnterTransition.None },
-                predictivePopExitTransition = { slideOutHorizontally { if (rtl) -it else it } },
+                enterTransition = { if (betweenTabs()) fadeIn(tween(200, 60)) + scaleIn(tween(260, 60), 0.985f) else slideInHorizontally(slide) { it * side } },
+                exitTransition = { if (betweenTabs()) fadeOut(tween(110)) else slideOutHorizontally(slide) { -it * side * 3 / 10 } + fadeOut(tween(320), 0.45f) },
+                popEnterTransition = { if (betweenTabs()) fadeIn(tween(200, 60)) + scaleIn(tween(260, 60), 0.985f) else slideInHorizontally(slide) { -it * side * 3 / 10 } + fadeIn(tween(320), 0.45f) },
+                popExitTransition = { if (betweenTabs()) fadeOut(tween(110)) else slideOutHorizontally(slide) { it * side } },
+                predictivePopEnterTransition = { if (betweenTabs()) fadeIn() else slideInHorizontally { -it * side * 3 / 10 } + fadeIn(initialAlpha = 0.45f) },
+                predictivePopExitTransition = { if (betweenTabs()) fadeOut() else slideOutHorizontally { it * side } },
             ) {
                 page<HomeRoute> { HomeScreen(contentPadding) }
                 page<SearchRoute> { TrackSelectable("search") { SearchScreen(it.toRoute<SearchRoute>().query, contentPadding) } }
@@ -407,6 +412,12 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
             }
         }
     }
+}
+
+private val slide = spring(1f, 340f, IntOffset.VisibilityThreshold)
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = listOf(initialState, targetState).all { e ->
+    e.destination.run { hasRoute<HomeRoute>() || hasRoute<LibraryRoute>() || hasRoute<SearchRoute>() }
 }
 
 @Composable
