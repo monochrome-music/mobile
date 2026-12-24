@@ -1,5 +1,8 @@
 package st.monochrome.app.ui.player
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material.icons.outlined.Speaker
+import st.monochrome.app.ui.components.PressButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -69,13 +72,13 @@ private fun deviceIcon(kind: String): ImageVector = when (kind) {
 }
 
 @Composable
-fun DevicesButton(tint: Color = Color.White) {
+fun DevicesButton(tint: Color = Color.White, size: Dp = 48.dp) {
     val mono = LocalMono.current
     val status by mono.player.connect.status.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     val remote = status.remote != null
-    IconButton(onClick = { open = true }) {
-        Icon(Icons.Rounded.Devices, stringResource(R.string.devices_button), tint = if (remote) LocalAccent.current.brighten() else tint.copy(alpha = if (status.devices.size > 1) 1f else 0.55f))
+    PressButton(onClick = { open = true }, size = size) {
+        Icon(Icons.Outlined.Speaker, stringResource(R.string.devices_button), tint = if (remote) LocalAccent.current.brighten() else tint.copy(alpha = if (status.devices.size > 1) 1f else 0.55f))
     }
     if (open) DevicesSheet { open = false }
 }

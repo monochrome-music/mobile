@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.player
 
+import androidx.compose.material.icons.outlined.Bedtime
 import android.content.res.Resources
 import android.os.SystemClock
 import androidx.compose.ui.platform.LocalResources
@@ -149,7 +150,7 @@ fun PlaybackQuickControls() {
         }
         Indicator(sleep.active, Modifier.clickable { sleepSheet = true }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer), tint = tint(sleep.active), modifier = Modifier.size(22.dp))
+                Icon(if (sleep.active) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime, stringResource(R.string.player_sleep_timer), tint = tint(sleep.active), modifier = Modifier.size(22.dp))
                 (if (sleep.atTrackEnd) stringResource(R.string.player_sleep_end_badge) else sleepRemaining(sleep, now))?.let {
                     Spacer(Modifier.width(5.dp))
                     Text(it, style = MaterialTheme.typography.labelMedium, color = tint(true))

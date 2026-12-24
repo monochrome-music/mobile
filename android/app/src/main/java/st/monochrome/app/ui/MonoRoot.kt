@@ -1,5 +1,18 @@
 package st.monochrome.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.semantics.Role
+import st.monochrome.app.ui.components.LocalGlassSource
+import st.monochrome.app.ui.components.glass
+import st.monochrome.app.ui.components.glassSource
+import st.monochrome.app.ui.theme.MonoStyle
+import st.monochrome.app.ui.theme.PlayerStyle
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -36,9 +49,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -126,7 +137,7 @@ import st.monochrome.core.LinkTarget
 private enum class Tab(@StringRes val label: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
     Home(R.string.tab_home, Icons.Outlined.Home, Icons.Rounded.Home),
     Search(R.string.tab_search, Icons.Rounded.Search, Icons.Rounded.Search),
-    Library(R.string.tab_library, Icons.Outlined.LibraryMusic, Icons.Rounded.LibraryMusic),
+    Library(R.string.tab_library, Icons.AutoMirrored.Rounded.QueueMusic, Icons.AutoMirrored.Rounded.QueueMusic),
 }
 
 @Composable
@@ -284,15 +295,22 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
     }
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomPad = navInset + 64.dp + if (playerState.active) 76.dp else 24.dp
+    val floating = MonoStyle.player == PlayerStyle.Floating
+    val bottomPad = navInset + when {
+        floating -> 8.dp + 62.dp + (if (playerState.active) 58.dp else 0.dp) + 16.dp
+        playerState.active -> 140.dp
+        else -> 88.dp
+    }
+    val backdrop = rememberGraphicsLayer()
     val contentPadding = PaddingValues(bottom = bottomPad)
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    CompositionLocalProvider(LocalMono provides actions, LocalAccent provides accent) {
+    CompositionLocalProvider(LocalMono provides actions, LocalAccent provides accent, LocalGlassSource provides backdrop) {
         Box(Modifier.fillMaxSize().background(Mono.Black)) {
             NavHost(
                 nav,
                 startDestination = HomeRoute,
+                modifier = Modifier.fillMaxSize().glassSource(backdrop),
                 enterTransition = { fadeIn(tween(220)) },
                 exitTransition = { fadeOut(tween(180)) },
                 popEnterTransition = { fadeIn(tween(220)) },
@@ -341,7 +359,14 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
                             .clip(RoundedCornerShape(10.dp)).background(Mono.Text).padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }
-                Column(Modifier.fillMaxWidth()) {
+                if (floating) Column(
+                    Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Mono.Black.copy(alpha = 0.7f))))
+                        .navigationBarsPadding().padding(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (playerState.active) MiniPlayer(onExpand = { expanded = true })
+                    FloatingBar(tab, ::selectTab)
+                } else Column(Modifier.fillMaxWidth()) {
                     Box(
                         Modifier.fillMaxWidth().background(
                             Brush.verticalGradient(listOf(Color.Transparent, Mono.Black.copy(alpha = 0.85f))),
@@ -381,6 +406,36 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
 }
 
 @Composable
+private fun FloatingBar(current: Tab, onSelect: (Tab) -> Unit) {
+    val lit = Mono.Text.copy(alpha = 0.14f)
+    Row(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.weight(1f).fillMaxHeight().glass(CircleShape).padding(4.dp)) {
+            listOf(Tab.Home, Tab.Library).forEach { t ->
+                val on by animateColorAsState(if (t == current) lit else lit.copy(alpha = 0f), tween(220), label = "tab")
+                val label = stringResource(t.label)
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(on)
+                        .selectable(t == current, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(t) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(t.selectedIcon, null, tint = Mono.Text, modifier = Modifier.size(26.dp))
+                    Text(label, style = MaterialTheme.typography.labelSmall, color = Mono.Text, maxLines = 1)
+                }
+            }
+        }
+        val on by animateColorAsState(if (current == Tab.Search) lit else lit.copy(alpha = 0f), tween(220), label = "search")
+        Box(
+            Modifier.size(62.dp).glass(CircleShape).padding(4.dp).clip(CircleShape).background(on)
+                .selectable(current == Tab.Search, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(Tab.Search) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Tab.Search.selectedIcon, stringResource(Tab.Search.label), tint = Mono.Text, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+@Composable
 private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
     Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
         Tab.entries.forEach { t ->
@@ -391,7 +446,7 @@ private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
                     indication = null,
                 ) { onSelect(t) },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                verticalArrangement = Arrangement.Center,
             ) {
                 val label = stringResource(t.label)
                 Icon(

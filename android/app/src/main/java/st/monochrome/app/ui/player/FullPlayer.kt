@@ -1,5 +1,10 @@
 package st.monochrome.app.ui.player
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
+import st.monochrome.app.ui.components.PressButton
 import st.monochrome.app.data.cover
 import st.monochrome.app.data.labelRes
 import st.monochrome.app.ui.theme.monoShadow
@@ -58,23 +63,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -205,6 +205,11 @@ fun FullPlayer(onCollapse: () -> Unit) {
                     else drag.animateTo(0f, spring(stiffness = 500f))
                 },
             )
+            .graphicsLayer {
+                val r = (drag.value / 24.dp.toPx()).coerceIn(0f, 1f) * 28.dp.toPx()
+                clip = r > 0f
+                shape = RoundedCornerShape(topStart = r, topEnd = r)
+            }
             .background(Color.Black),
     ) {
         AnimatedBackdrop(track.cover, accent, state.isPlaying)
@@ -247,14 +252,14 @@ fun FullPlayer(onCollapse: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ToggleIcon(Icons.Rounded.Lyrics, stringResource(R.string.player_lyrics), panel == Panel.Lyrics) {
+                ToggleIcon(LyricsBubble, stringResource(R.string.player_lyrics), panel == Panel.Lyrics) {
                     panel = if (panel == Panel.Lyrics) Panel.Art else Panel.Lyrics
                 }
                 Spacer(Modifier.weight(1f))
                 PlaybackQuickControls()
                 Spacer(Modifier.weight(1f))
                 DevicesButton()
-                ToggleIcon(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.player_queue), panel == Panel.Queue) {
+                ToggleIcon(Icons.AutoMirrored.Rounded.FormatListBulleted, stringResource(R.string.player_queue), panel == Panel.Queue) {
                     panel = if (panel == Panel.Queue) Panel.Art else Panel.Queue
                 }
             }
@@ -268,7 +273,7 @@ private fun TopBar(track: Track, state: PlayerState, onCollapse: () -> Unit) {
     val radio by mono.container.radio.state.collectAsStateWithLifecycle()
     val radioLoading by mono.container.radio.loading.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onCollapse) {
+        PressButton(onClick = onCollapse, pressed = 0.88f, circle = GlassCircle) {
             Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_close), tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Column(
@@ -291,7 +296,7 @@ private fun TopBar(track: Track, state: PlayerState, onCollapse: () -> Unit) {
             )
             if (radioLoading) RadioLoadingLabel()
         }
-        IconButton(onClick = { mono.showTrackMenu(track) }) {
+        PressButton(onClick = { mono.showTrackMenu(track) }, pressed = 0.88f, circle = GlassCircle) {
             Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.action_more), tint = Color.White)
         }
     }
@@ -395,6 +400,8 @@ private fun ArtPanel(track: Track, state: PlayerState, s: Shared, modifier: Modi
     }
 }
 
+private val GlassCircle = Color.White.copy(alpha = 0.12f)
+
 private val artRadius get() = MonoStyle.playerArtRadius(10.dp)
 private val artShape get() = RoundedCornerShape(artRadius)
 
@@ -449,6 +456,13 @@ private fun TitleRow(track: Track, s: Shared) {
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (track.explicit) ExplicitBadge()
+                val downloads by mono.downloads.state.collectAsStateWithLifecycle()
+                if (downloads.byId[track.id]?.done == true) Icon(
+                    Icons.Rounded.DownloadForOffline,
+                    stringResource(R.string.player_downloaded),
+                    tint = Color.White.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(end = 5.dp).size(16.dp),
+                )
                 Text(
                     track.artistLine,
                     style = MaterialTheme.typography.bodyLarge,
@@ -469,7 +483,7 @@ private fun LikeButton(track: Track, modifier: Modifier = Modifier) {
     val lib by mono.library.state.collectAsStateWithLifecycle()
     val liked = track.id in lib.likedIds
     val pop by animateFloatAsState(if (liked) 1f else 0.9f, spring(dampingRatio = 0.35f, stiffness = 600f), label = "like")
-    IconButton(onClick = { mono.library.toggleLike(track) }, modifier = modifier) {
+    PressButton(onClick = { mono.library.toggleLike(track) }, modifier = modifier) {
         Icon(
             if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
             stringResource(if (liked) R.string.player_unlike else R.string.player_like),
@@ -500,12 +514,7 @@ private fun Progress() {
                 value = withContext(Dispatchers.IO) { runCatching { st.monochrome.core.probeFile(path) }.getOrNull() }
             }
             if (d == null) QualityBadge(t.id, state.isPlaying)
-            else Row(
-                Modifier.clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.DownloadForOffline, stringResource(R.string.player_downloaded), tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(12.dp))
-                Spacer(Modifier.width(4.dp))
+            else Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 3.dp)) {
                 Text(
                     local?.takeIf { d.lossless && it.lossless }?.let { badgeLabel(it, LocalResources.current) } ?: if (d.lossless) "FLAC" else listOfNotNull(d.format.uppercase().ifEmpty { null }, d.bitrate?.toString()).joinToString(" ").ifEmpty { stringResource(R.string.player_offline_badge) },
                     style = MaterialTheme.typography.labelSmall,
@@ -646,45 +655,47 @@ private fun probeRows(p: StreamProbe, excluded: Int, choice: SourceChoice?, res:
 private fun Controls() {
     val mono = LocalMono.current
     val state by mono.player.state.collectAsStateWithLifecycle()
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ToggleIcon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), state.shuffle, onClick = mono.player::toggleShuffle)
-        IconButton(onClick = mono.player::previous, modifier = Modifier.size(60.dp)) {
-            Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.player_previous), tint = Color.White, modifier = Modifier.size(40.dp))
-        }
-        val press = remember { MutableInteractionSource() }
-        val pressed by press.collectIsPressedAsState()
-        val squish = animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.55f, stiffness = 600f), label = "sq")
-        val loading = animateFloatAsState(if (state.buffering && state.playWhenReady) 1f else 0f, tween(250), label = "ld")
-        Box(
-            Modifier.size(76.dp)
-                .graphicsLayer {
-                    scaleX = squish.value
-                    scaleY = squish.value
-                }
-                .clip(CircleShape).background(Color.White)
-                .clickable(press, null, onClick = mono.player::toggle),
-            contentAlignment = Alignment.Center,
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (loading.value > 0f) CircularProgressIndicator(
-                color = Color.Black.copy(alpha = 0.25f),
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(70.dp).graphicsLayer { alpha = loading.value },
+            ToggleIcon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), state.shuffle, onClick = mono.player::toggleShuffle)
+            PressButton(onClick = mono.player::previous, size = 60.dp) {
+                Icon(Icons.Rounded.FastRewind, stringResource(R.string.player_previous), tint = Color.White, modifier = Modifier.size(44.dp))
+            }
+            val press = remember { MutableInteractionSource() }
+            val pressed by press.collectIsPressedAsState()
+            val squish = animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.55f, stiffness = 600f), label = "sq")
+            val loading = animateFloatAsState(if (state.buffering && state.playWhenReady) 1f else 0f, tween(250), label = "ld")
+            Box(
+                Modifier.size(76.dp)
+                    .graphicsLayer {
+                        scaleX = squish.value
+                        scaleY = squish.value
+                    }
+                    .clip(CircleShape).background(Color.White)
+                    .clickable(press, null, onClick = mono.player::toggle),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (loading.value > 0f) CircularProgressIndicator(
+                    color = Color.Black.copy(alpha = 0.25f),
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(70.dp).graphicsLayer { alpha = loading.value },
+                )
+                PlayPauseIcon(state.playWhenReady, Color.Black, Modifier.size(38.dp))
+            }
+            PressButton(onClick = mono.player::next, enabled = state.hasNext, size = 60.dp) {
+                Icon(Icons.Rounded.FastForward, stringResource(R.string.player_next), tint = if (state.hasNext) Color.White else Color.White.copy(alpha = 0.3f), modifier = Modifier.size(44.dp))
+            }
+            ToggleIcon(
+                if (state.repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                stringResource(R.string.player_repeat),
+                state.repeat != androidx.media3.common.Player.REPEAT_MODE_OFF,
+                onClick = mono.player::cycleRepeat,
             )
-            PlayPauseIcon(state.playWhenReady, Color.Black, Modifier.size(38.dp))
         }
-        IconButton(onClick = mono.player::next, enabled = state.hasNext, modifier = Modifier.size(60.dp)) {
-            Icon(Icons.Rounded.SkipNext, stringResource(R.string.player_next), tint = if (state.hasNext) Color.White else Color.White.copy(alpha = 0.3f), modifier = Modifier.size(40.dp))
-        }
-        ToggleIcon(
-            if (state.repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-            stringResource(R.string.player_repeat),
-            state.repeat != androidx.media3.common.Player.REPEAT_MODE_OFF,
-            onClick = mono.player::cycleRepeat,
-        )
     }
     state.error?.let { stringResource(it) }?.let {
         Text(
@@ -700,7 +711,7 @@ private fun Controls() {
 @Composable
 private fun ToggleIcon(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
     Box(contentAlignment = Alignment.Center) {
-        IconButton(onClick = onClick) {
+        PressButton(onClick = onClick) {
             Icon(icon, label, tint = if (active) Color.White else Color.White.copy(alpha = 0.55f), modifier = Modifier.size(24.dp))
         }
         if (active) Box(
