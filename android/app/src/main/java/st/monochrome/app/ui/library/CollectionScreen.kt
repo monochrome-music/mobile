@@ -69,7 +69,7 @@ fun CollectionScreen(kind: String, contentPadding: PaddingValues) {
     }
     val tint = if (kind == "liked") Color(0xFF8A8A8A) else Color(0xFF4A4A4A)
 
-    DetailScaffold(title, listState, tint, threshold = 240) {
+    DetailScaffold(title, listState, threshold = 240) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item {
                 Column(

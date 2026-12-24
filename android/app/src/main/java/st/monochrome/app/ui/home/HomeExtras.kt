@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.home
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,16 +15,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -152,27 +150,26 @@ fun GenreScreen(id: Int, name: String, contentPadding: PaddingValues) {
 
     LaunchedEffect(id) { feed.ensureExplore(id) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item(key = "bar") {
-            Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-                Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    GlassPage(name) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+            item(key = "bar") {
+                GlassTop()
             }
+            when {
+                failed -> item(key = "failed") {
+                    MessageState(stringResource(R.string.home_genre_failed), action = stringResource(R.string.action_retry), onAction = { feed.ensureExplore(id, force = true) })
+                }
+                empty -> item(key = "empty") { MessageState(stringResource(R.string.home_genre_empty), icon = Icons.Rounded.MusicNote) }
+                else -> {
+                    item(key = "newHeader") { ShelfHeader(stringResource(R.string.home_new_noteworthy)) }
+                    item(key = "new") { AlbumsShelf(data.newAlbums, stringResource(R.string.home_new_empty), stringResource(R.string.home_new_failed)) }
+                    item(key = "tracksHeader") { ShelfHeader(stringResource(R.string.home_trending_tracks)) }
+                    item(key = "tracks") { SongsShelf(data.tracks, stringResource(R.string.home_trending_tracks_empty), stringResource(R.string.home_trending_tracks_failed), name) }
+                    item(key = "topHeader") { ShelfHeader(stringResource(R.string.home_trending_albums)) }
+                    item(key = "top") { AlbumsShelf(data.albums, stringResource(R.string.home_trending_albums_empty), stringResource(R.string.home_trending_albums_failed)) }
+                }
+            }
+            item(key = "end") { Spacer(Modifier.height(24.dp)) }
         }
-        when {
-            failed -> item(key = "failed") {
-                MessageState(stringResource(R.string.home_genre_failed), action = stringResource(R.string.action_retry), onAction = { feed.ensureExplore(id, force = true) })
-            }
-            empty -> item(key = "empty") { MessageState(stringResource(R.string.home_genre_empty), icon = Icons.Rounded.MusicNote) }
-            else -> {
-                item(key = "newHeader") { ShelfHeader(stringResource(R.string.home_new_noteworthy)) }
-                item(key = "new") { AlbumsShelf(data.newAlbums, stringResource(R.string.home_new_empty), stringResource(R.string.home_new_failed)) }
-                item(key = "tracksHeader") { ShelfHeader(stringResource(R.string.home_trending_tracks)) }
-                item(key = "tracks") { SongsShelf(data.tracks, stringResource(R.string.home_trending_tracks_empty), stringResource(R.string.home_trending_tracks_failed), name) }
-                item(key = "topHeader") { ShelfHeader(stringResource(R.string.home_trending_albums)) }
-                item(key = "top") { AlbumsShelf(data.albums, stringResource(R.string.home_trending_albums_empty), stringResource(R.string.home_trending_albums_failed)) }
-            }
-        }
-        item(key = "end") { Spacer(Modifier.height(24.dp)) }
     }
 }

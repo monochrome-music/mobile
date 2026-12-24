@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,18 +17,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -68,77 +65,76 @@ import st.monochrome.app.R
 @Composable
 fun AppearanceScreen(contentPadding: PaddingValues) {
     val mono = LocalMono.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleLarge)
-        }
-        Heading(stringResource(R.string.appearance_group_theme))
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Appearance.themes.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { t -> ThemeTile(t, t.id == Appearance.theme, Modifier.weight(1f)) { Appearance.updateTheme(t.id) } }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+    GlassPage(stringResource(R.string.settings_appearance_title)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            GlassTop()
+            Heading(stringResource(R.string.appearance_group_theme))
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Appearance.themes.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { t -> ThemeTile(t, t.id == Appearance.theme, Modifier.weight(1f)) { Appearance.updateTheme(t.id) } }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
-        }
-        Spacer(Modifier.height(12.dp))
-        CustomThemeGallery()
-        Line()
-        Heading(stringResource(R.string.appearance_group_community))
-        CommunityThemes()
-        Line()
-        Heading(stringResource(R.string.appearance_group_my_themes))
-        MyThemes()
-        val user by mono.container.account.user.collectAsStateWithLifecycle()
-        if (user != null) {
+            Spacer(Modifier.height(12.dp))
+            CustomThemeGallery()
             Line()
-            Heading(stringResource(R.string.appearance_group_published))
-            PublishedThemes()
-        }
-        val custom = Appearance.spec != null
-        if (custom) {
+            Heading(stringResource(R.string.appearance_group_community))
+            CommunityThemes()
             Line()
-            Heading(stringResource(R.string.appearance_group_editor))
-            ThemeEditor()
-        }
-        Line()
-        Heading(stringResource(R.string.appearance_group_colors))
-        if (custom) {
-            Text(
-                stringResource(R.string.theme_colors_managed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Mono.Muted,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-            )
-        } else {
-            Toggle(stringResource(R.string.appearance_dynamic_colors_title), stringResource(R.string.appearance_dynamic_colors_detail), Appearance.dynamicColors, Appearance::updateDynamicColors)
-            AccentPicker()
-        }
-        Line()
-        Heading(stringResource(R.string.appearance_group_text))
-        val percent = (Appearance.fontScale * 100).roundToInt()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.appearance_font_size), style = MaterialTheme.typography.titleMedium)
-                Text(NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(percent / 100.0), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            Heading(stringResource(R.string.appearance_group_my_themes))
+            MyThemes()
+            val user by mono.container.account.user.collectAsStateWithLifecycle()
+            if (user != null) {
+                Line()
+                Heading(stringResource(R.string.appearance_group_published))
+                PublishedThemes()
             }
-            if (percent != 100) TextButton(onClick = { Appearance.updateFontScale(1f) }) { Text(stringResource(R.string.action_reset), color = Mono.Muted) }
-        }
-        Slider(
-            value = Appearance.fontScale,
-            onValueChange = { Appearance.updateFontScale((it * 20).roundToInt() / 20f) },
-            valueRange = Appearance.FONT_SCALES,
-            steps = 8,
-            colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-        if (!custom) {
+            val custom = Appearance.spec != null
+            if (custom) {
+                Line()
+                Heading(stringResource(R.string.appearance_group_editor))
+                ThemeEditor()
+            }
             Line()
-            Heading(stringResource(R.string.appearance_group_player))
-            Toggle(stringResource(R.string.appearance_square_cover_title), stringResource(R.string.appearance_square_cover_detail), Appearance.squareCover, Appearance::updateSquareCover)
+            Heading(stringResource(R.string.appearance_group_colors))
+            if (custom) {
+                Text(
+                    stringResource(R.string.theme_colors_managed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Mono.Muted,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                )
+            } else {
+                Toggle(stringResource(R.string.appearance_dynamic_colors_title), stringResource(R.string.appearance_dynamic_colors_detail), Appearance.dynamicColors, Appearance::updateDynamicColors)
+                AccentPicker()
+            }
+            Line()
+            Heading(stringResource(R.string.appearance_group_text))
+            val percent = (Appearance.fontScale * 100).roundToInt()
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.appearance_font_size), style = MaterialTheme.typography.titleMedium)
+                    Text(NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(percent / 100.0), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                if (percent != 100) TextButton(onClick = { Appearance.updateFontScale(1f) }) { Text(stringResource(R.string.action_reset), color = Mono.Muted) }
+            }
+            Slider(
+                value = Appearance.fontScale,
+                onValueChange = { Appearance.updateFontScale((it * 20).roundToInt() / 20f) },
+                valueRange = Appearance.FONT_SCALES,
+                steps = 8,
+                colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            if (!custom) {
+                Line()
+                Heading(stringResource(R.string.appearance_group_player))
+                Toggle(stringResource(R.string.appearance_square_cover_title), stringResource(R.string.appearance_square_cover_detail), Appearance.squareCover, Appearance::updateSquareCover)
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

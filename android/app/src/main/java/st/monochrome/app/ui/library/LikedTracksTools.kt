@@ -97,7 +97,7 @@ fun LikedTracksList(tracks: List<Track>, contentPadding: PaddingValues) {
         LazyVerticalGrid(
             GridCells.Adaptive(MonoStyle.card(150.dp)),
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

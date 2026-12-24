@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,12 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.UnfoldMore
@@ -66,113 +66,112 @@ fun PlaybackSettingsScreen(contentPadding: PaddingValues) {
     val settings = PlaybackSettings.get(LocalContext.current)
     val c by settings.state.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.settings_group_playback), style = MaterialTheme.typography.titleLarge)
-        }
-        Title(stringResource(R.string.playback_settings_group_speed))
-        Option(stringResource(R.string.playback_settings_speed_title), stringResource(R.string.settings_download_quality_current, PlaybackSettings.speedLabel(c.speed))) {
-            if (c.speed != 1f) TextButton(onClick = { settings.update { it.copy(speed = 1f) } }) { Text(stringResource(R.string.action_reset), color = Mono.Text) }
-        }
-        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(speedText(0.25f), style = MaterialTheme.typography.bodySmall, color = Mono.Faint)
-            Slider(
-                value = c.speed,
-                onValueChange = { v -> settings.update { it.copy(speed = Math.round(v * 100) / 100f) } },
-                valueRange = PlaybackSettings.MIN_SPEED..PlaybackSettings.MAX_SPEED,
-                colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line),
-                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-            )
-            Text(speedText(4f), style = MaterialTheme.typography.bodySmall, color = Mono.Faint)
-        }
-        Option(stringResource(R.string.playback_settings_pitch_title), stringResource(R.string.playback_settings_pitch_detail), onClick = { settings.update { it.copy(preservePitch = !it.preservePitch) } }) {
-            Switch(c.preservePitch, { on -> settings.update { it.copy(preservePitch = on) } }, colors = monoSwitchColors())
-        }
-        Line()
-        Title(stringResource(R.string.playback_settings_group_transitions))
-        Option(stringResource(R.string.playback_settings_gapless_title), stringResource(R.string.playback_settings_gapless_detail), onClick = { settings.update { it.copy(gapless = !it.gapless) } }) {
-            Switch(c.gapless, { on -> settings.update { it.copy(gapless = on) } }, colors = monoSwitchColors())
-        }
-        Option(stringResource(R.string.playback_settings_crossfade_title), stringResource(R.string.playback_settings_crossfade_detail), onClick = { settings.update { it.copy(crossfade = !it.crossfade) } }) {
-            Switch(c.crossfade, { on -> settings.update { it.copy(crossfade = on) } }, colors = monoSwitchColors())
-        }
-        Option(stringResource(R.string.playback_settings_crossfade_duration_title), stringResource(R.string.playback_settings_crossfade_duration_detail), enabled = c.crossfade || c.automix) {
-            val res = LocalResources.current
-            Choice(seconds(c.crossfadeSeconds, res), PlaybackSettings.CROSSFADE_OPTIONS, { seconds(it, res) }, enabled = c.crossfade || c.automix) { n ->
-                settings.update { it.copy(crossfadeSeconds = n) }
+    GlassPage(stringResource(R.string.settings_group_playback)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            GlassTop()
+            Title(stringResource(R.string.playback_settings_group_speed))
+            Option(stringResource(R.string.playback_settings_speed_title), stringResource(R.string.settings_download_quality_current, PlaybackSettings.speedLabel(c.speed))) {
+                if (c.speed != 1f) TextButton(onClick = { settings.update { it.copy(speed = 1f) } }) { Text(stringResource(R.string.action_reset), color = Mono.Text) }
             }
-        }
-        Option(stringResource(R.string.playback_settings_automix_title), stringResource(R.string.playback_settings_automix_detail), onClick = { settings.update { it.copy(automix = !it.automix) } }) {
-            Switch(c.automix, { on -> settings.update { it.copy(automix = on) } }, colors = monoSwitchColors())
-        }
-        if (c.automix) {
-            Option(stringResource(R.string.playback_settings_automix_style_title), stringResource(R.string.playback_settings_automix_style_detail)) {
-                LocalResources.current.let { r -> Choice(r.getString(c.automixMode.label), AutomixMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(automixMode = m) } } }
+            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(speedText(0.25f), style = MaterialTheme.typography.bodySmall, color = Mono.Faint)
+                Slider(
+                    value = c.speed,
+                    onValueChange = { v -> settings.update { it.copy(speed = Math.round(v * 100) / 100f) } },
+                    valueRange = PlaybackSettings.MIN_SPEED..PlaybackSettings.MAX_SPEED,
+                    colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line),
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                )
+                Text(speedText(4f), style = MaterialTheme.typography.bodySmall, color = Mono.Faint)
             }
-            Option(stringResource(R.string.playback_settings_automix_tempo_title), stringResource(R.string.playback_settings_automix_tempo_detail), onClick = { settings.update { it.copy(automixTempo = !it.automixTempo) } }) {
-                Switch(c.automixTempo, { on -> settings.update { it.copy(automixTempo = on) } }, colors = monoSwitchColors())
+            Option(stringResource(R.string.playback_settings_pitch_title), stringResource(R.string.playback_settings_pitch_detail), onClick = { settings.update { it.copy(preservePitch = !it.preservePitch) } }) {
+                Switch(c.preservePitch, { on -> settings.update { it.copy(preservePitch = on) } }, colors = monoSwitchColors())
             }
-        }
-        Line()
-        Title(stringResource(R.string.playback_settings_group_volume))
-        Option(stringResource(R.string.playback_settings_replaygain_title), stringResource(R.string.playback_settings_replaygain_detail)) {
-            LocalResources.current.let { r -> Choice(r.getString(c.replayGain.label), ReplayGainMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(replayGain = m) } } }
-        }
-        Option(stringResource(R.string.playback_settings_preamp_title), stringResource(R.string.playback_settings_preamp_detail), enabled = c.replayGain != ReplayGainMode.Off) {
-            val on = c.replayGain != ReplayGainMode.Off
-            IconButton(enabled = on, onClick = { settings.update { it.copy(preamp = (it.preamp - 0.5f).coerceAtLeast(-15f)) } }) {
-                Icon(Icons.Rounded.Remove, stringResource(R.string.playback_settings_decrease), tint = Mono.Text)
+            Line()
+            Title(stringResource(R.string.playback_settings_group_transitions))
+            Option(stringResource(R.string.playback_settings_gapless_title), stringResource(R.string.playback_settings_gapless_detail), onClick = { settings.update { it.copy(gapless = !it.gapless) } }) {
+                Switch(c.gapless, { on -> settings.update { it.copy(gapless = on) } }, colors = monoSwitchColors())
+            }
+            Option(stringResource(R.string.playback_settings_crossfade_title), stringResource(R.string.playback_settings_crossfade_detail), onClick = { settings.update { it.copy(crossfade = !it.crossfade) } }) {
+                Switch(c.crossfade, { on -> settings.update { it.copy(crossfade = on) } }, colors = monoSwitchColors())
+            }
+            Option(stringResource(R.string.playback_settings_crossfade_duration_title), stringResource(R.string.playback_settings_crossfade_duration_detail), enabled = c.crossfade || c.automix) {
+                val res = LocalResources.current
+                Choice(seconds(c.crossfadeSeconds, res), PlaybackSettings.CROSSFADE_OPTIONS, { seconds(it, res) }, enabled = c.crossfade || c.automix) { n ->
+                    settings.update { it.copy(crossfadeSeconds = n) }
+                }
+            }
+            Option(stringResource(R.string.playback_settings_automix_title), stringResource(R.string.playback_settings_automix_detail), onClick = { settings.update { it.copy(automix = !it.automix) } }) {
+                Switch(c.automix, { on -> settings.update { it.copy(automix = on) } }, colors = monoSwitchColors())
+            }
+            if (c.automix) {
+                Option(stringResource(R.string.playback_settings_automix_style_title), stringResource(R.string.playback_settings_automix_style_detail)) {
+                    LocalResources.current.let { r -> Choice(r.getString(c.automixMode.label), AutomixMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(automixMode = m) } } }
+                }
+                Option(stringResource(R.string.playback_settings_automix_tempo_title), stringResource(R.string.playback_settings_automix_tempo_detail), onClick = { settings.update { it.copy(automixTempo = !it.automixTempo) } }) {
+                    Switch(c.automixTempo, { on -> settings.update { it.copy(automixTempo = on) } }, colors = monoSwitchColors())
+                }
+            }
+            Line()
+            Title(stringResource(R.string.playback_settings_group_volume))
+            Option(stringResource(R.string.playback_settings_replaygain_title), stringResource(R.string.playback_settings_replaygain_detail)) {
+                LocalResources.current.let { r -> Choice(r.getString(c.replayGain.label), ReplayGainMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(replayGain = m) } } }
+            }
+            Option(stringResource(R.string.playback_settings_preamp_title), stringResource(R.string.playback_settings_preamp_detail), enabled = c.replayGain != ReplayGainMode.Off) {
+                val on = c.replayGain != ReplayGainMode.Off
+                IconButton(enabled = on, onClick = { settings.update { it.copy(preamp = (it.preamp - 0.5f).coerceAtLeast(-15f)) } }) {
+                    Icon(Icons.Rounded.Remove, stringResource(R.string.playback_settings_decrease), tint = Mono.Text)
+                }
+                Text(
+                    stringResource(R.string.playback_settings_db_value, c.preamp),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 64.dp),
+                )
+                IconButton(enabled = on, onClick = { settings.update { it.copy(preamp = (it.preamp + 0.5f).coerceAtMost(15f)) } }) {
+                    Icon(Icons.Rounded.Add, stringResource(R.string.playback_settings_increase), tint = Mono.Text)
+                }
             }
             Text(
-                stringResource(R.string.playback_settings_db_value, c.preamp),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(min = 64.dp),
+                stringResource(R.string.playback_settings_replaygain_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = Mono.Faint,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
-            IconButton(enabled = on, onClick = { settings.update { it.copy(preamp = (it.preamp + 0.5f).coerceAtMost(15f)) } }) {
-                Icon(Icons.Rounded.Add, stringResource(R.string.playback_settings_increase), tint = Mono.Text)
+            Line()
+            Title(stringResource(R.string.playback_settings_group_devices))
+            val connect = mono.container.connect
+            val syncOn by connect.enabled.collectAsStateWithLifecycle()
+            val savedName by connect.name.collectAsStateWithLifecycle()
+            var name by remember { mutableStateOf(savedName) }
+            LaunchedEffect(name) {
+                delay(800)
+                connect.setName(name)
             }
+            Option(
+                stringResource(R.string.playback_settings_sync_title),
+                stringResource(R.string.playback_settings_sync_detail),
+                onClick = { connect.setEnabled(!syncOn) },
+            ) {
+                Switch(syncOn, connect::setEnabled, colors = monoSwitchColors())
+            }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(64) },
+                label = { Text(stringResource(R.string.playback_settings_device_name)) },
+                singleLine = true,
+                enabled = syncOn,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Mono.Text,
+                    unfocusedBorderColor = Mono.Line,
+                    focusedLabelColor = Mono.Text,
+                    unfocusedLabelColor = Mono.Muted,
+                    cursorColor = Mono.Text,
+                ),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+            Spacer(Modifier.height(24.dp))
         }
-        Text(
-            stringResource(R.string.playback_settings_replaygain_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = Mono.Faint,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-        )
-        Line()
-        Title(stringResource(R.string.playback_settings_group_devices))
-        val connect = mono.container.connect
-        val syncOn by connect.enabled.collectAsStateWithLifecycle()
-        val savedName by connect.name.collectAsStateWithLifecycle()
-        var name by remember { mutableStateOf(savedName) }
-        LaunchedEffect(name) {
-            delay(800)
-            connect.setName(name)
-        }
-        Option(
-            stringResource(R.string.playback_settings_sync_title),
-            stringResource(R.string.playback_settings_sync_detail),
-            onClick = { connect.setEnabled(!syncOn) },
-        ) {
-            Switch(syncOn, connect::setEnabled, colors = monoSwitchColors())
-        }
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it.take(64) },
-            label = { Text(stringResource(R.string.playback_settings_device_name)) },
-            singleLine = true,
-            enabled = syncOn,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Mono.Text,
-                unfocusedBorderColor = Mono.Line,
-                focusedLabelColor = Mono.Text,
-                unfocusedLabelColor = Mono.Muted,
-                cursorColor = Mono.Text,
-            ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-        )
-        Spacer(Modifier.height(24.dp))
     }
 }
 

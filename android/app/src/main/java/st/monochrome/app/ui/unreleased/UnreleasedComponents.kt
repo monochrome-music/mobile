@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.unreleased
 
+import st.monochrome.app.ui.components.GlassPage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -42,7 +41,6 @@ import st.monochrome.app.data.Track
 import st.monochrome.app.data.UnreleasedArtist
 import st.monochrome.app.data.UnreleasedEra
 import st.monochrome.app.data.albumId
-import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.MonoActions
 import st.monochrome.app.ui.UnreleasedProjectRoute
 import st.monochrome.app.ui.components.LoadingState
@@ -79,14 +77,8 @@ internal fun SearchField(query: String, placeholder: String, onChange: (String) 
 }
 
 @Composable
-internal fun Pending(content: @Composable () -> Unit) {
-    val mono = LocalMono.current
-    Box(Modifier.fillMaxSize().statusBarsPadding()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-        IconButton(onClick = mono.back, modifier = Modifier.padding(4.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text)
-        }
-    }
+internal fun Pending(content: @Composable () -> Unit) = GlassPage {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable

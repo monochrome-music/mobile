@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.podcast
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -24,7 +25,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Search
@@ -145,47 +145,46 @@ fun PodcastsScreen(contentPadding: PaddingValues) {
     val focusManager = LocalFocusManager.current
     val open = { s: PodcastShow -> focusManager.clearFocus(); mono.navigate(PodcastShowRoute(s.id)) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item(key = "bar") {
-            Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-                Text(stringResource(R.string.podcasts_title), style = MaterialTheme.typography.titleLarge)
+    GlassPage(stringResource(R.string.podcasts_title)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+            item(key = "bar") {
+                GlassTop()
             }
-        }
-        item(key = "search") {
-            Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Mono.Elevated).padding(start = 14.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Search, null, tint = Mono.Muted)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(stringResource(R.string.podcasts_search_placeholder), color = Mono.Faint, style = MaterialTheme.typography.bodyLarge)
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { vm.query.value = it },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Mono.Text),
-                        cursorBrush = SolidColor(Mono.Text),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            item(key = "search") {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Mono.Elevated).padding(start = 14.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Search, null, tint = Mono.Muted)
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (query.isEmpty()) Text(stringResource(R.string.podcasts_search_placeholder), color = Mono.Faint, style = MaterialTheme.typography.bodyLarge)
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { vm.query.value = it },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Mono.Text),
+                            cursorBrush = SolidColor(Mono.Text),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = Mono.Muted)
+                    }
                 }
-                if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) {
-                    Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = Mono.Muted)
+            }
+            when (val r = results) {
+                null -> browse(genres, genre, top, vm::select, vm::loadTop, open)
+                Loadable.Loading -> item(key = "loading") { LoadingState(Modifier.padding(top = 48.dp)) }
+                is Loadable.Failed -> item(key = "failed") {
+                    MessageState(stringResource(R.string.podcasts_search_failed), stringResource(R.string.error_check_connection), action = stringResource(R.string.action_retry), onAction = vm::retrySearch)
                 }
+                is Loadable.Ready -> searchResults(r.value, query.trim(), open)
             }
+            item(key = "end") { Spacer(Modifier.height(24.dp)) }
         }
-        when (val r = results) {
-            null -> browse(genres, genre, top, vm::select, vm::loadTop, open)
-            Loadable.Loading -> item(key = "loading") { LoadingState(Modifier.padding(top = 48.dp)) }
-            is Loadable.Failed -> item(key = "failed") {
-                MessageState(stringResource(R.string.podcasts_search_failed), stringResource(R.string.error_check_connection), action = stringResource(R.string.action_retry), onAction = vm::retrySearch)
-            }
-            is Loadable.Ready -> searchResults(r.value, query.trim(), open)
-        }
-        item(key = "end") { Spacer(Modifier.height(24.dp)) }
     }
 }
 

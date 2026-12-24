@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -50,9 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,8 +139,7 @@ private fun AlbumContent(page: AlbumPage, contentPadding: PaddingValues) {
     }
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(album.title, listState, accent, threshold = 700) {
-            EntityMenuButton(EntityTarget.OfAlbum(album))
+        DetailScaffold(album.title, listState, threshold = 700, actions = { EntityMenuButton(EntityTarget.OfAlbum(album)) }) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item {
                     Box(Modifier.fillMaxWidth()) {

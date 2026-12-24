@@ -4,6 +4,7 @@ import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
 import android.os.Build
+import st.monochrome.app.ui.components.GlassPage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Lyrics
@@ -53,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -108,14 +106,8 @@ fun TrackScreen(id: String, contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun Pending(content: @Composable () -> Unit) {
-    val mono = LocalMono.current
-    Box(Modifier.fillMaxSize().background(Mono.Black).statusBarsPadding(), contentAlignment = Alignment.Center) {
-        content()
-        IconButton(onClick = mono.back, modifier = Modifier.align(Alignment.TopStart).padding(4.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text)
-        }
-    }
+private fun Pending(content: @Composable () -> Unit) = GlassPage {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,7 +132,7 @@ private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: Paddin
     }
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(track.title, listState, accent, threshold = 600) {
+        DetailScaffold(track.title, listState, threshold = 600) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item {
                     Box(Modifier.fillMaxWidth()) {

@@ -1,12 +1,12 @@
 package st.monochrome.app.ui
 
+import st.monochrome.app.ui.components.rememberGlassSource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.semantics.Role
 import st.monochrome.app.ui.components.LocalGlassSource
 import st.monochrome.app.ui.components.glass
@@ -305,7 +305,7 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
         playerState.active -> 140.dp
         else -> 88.dp
     }
-    val backdrop = rememberGraphicsLayer()
+    val backdrop = rememberGlassSource()
     val contentPadding = PaddingValues(bottom = bottomPad)
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

@@ -132,7 +132,7 @@ private fun UnreleasedArtistContent(page: UnreleasedArtistPage, vm: UnreleasedAr
     val scope = rememberCoroutineScope()
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(artist.name, listState, accent, threshold = 520) {
+        DetailScaffold(artist.name, listState, threshold = 520) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {
                     Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.55f), Mono.Black)))) {

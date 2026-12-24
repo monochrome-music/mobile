@@ -69,7 +69,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -201,7 +200,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
         context.startActivity(Intent.createChooser(send, null))
     }
 
-    DetailScaffold(playlist.name, listState, tint, threshold = 520) {
+    DetailScaffold(playlist.name, listState, threshold = 520) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item(key = "header") {
                 Column(

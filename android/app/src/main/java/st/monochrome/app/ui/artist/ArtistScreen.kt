@@ -3,7 +3,6 @@ package st.monochrome.app.ui.artist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,7 +67,6 @@ import st.monochrome.app.ui.components.AlbumRow
 import st.monochrome.app.ui.components.DetailScaffold
 import st.monochrome.app.ui.components.EntityMenuButton
 import st.monochrome.app.ui.components.EntityTarget
-import st.monochrome.app.ui.components.Leading
 import st.monochrome.app.ui.components.Loadable
 import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.MessageState
@@ -137,8 +135,7 @@ private fun ArtistContent(page: ArtistPage, contentPadding: PaddingValues) {
     }
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(artist.name, listState, accent, threshold = 520) {
-            EntityMenuButton(EntityTarget.OfArtist(artist))
+        DetailScaffold(artist.name, listState, threshold = 520, actions = { EntityMenuButton(EntityTarget.OfArtist(artist)) }) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item {
                     Box(Modifier.fillMaxWidth().height(380.dp).clipToBounds()) {

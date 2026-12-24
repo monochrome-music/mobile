@@ -3,6 +3,8 @@ package st.monochrome.app.ui.account
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,18 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import st.monochrome.app.data.Profile
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.Artwork
 import st.monochrome.app.ui.components.ConfirmDialog
@@ -66,58 +62,57 @@ fun AccountScreen(contentPadding: PaddingValues) {
     val u = user ?: return
     val name = profile?.displayName ?: u.name ?: profile?.username ?: stringResource(R.string.account_your_account)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.account_title), style = MaterialTheme.typography.titleLarge)
-        }
-        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Artwork(profile?.avatarUrl ?: u.image, Modifier.size(112.dp), circle = true)
-            Spacer(Modifier.height(16.dp))
-            Text(name, style = MaterialTheme.typography.headlineMedium)
-            profile?.username?.let { Text(stringResource(R.string.profile_handle, it), style = MaterialTheme.typography.bodyLarge, color = Mono.Muted) }
-            u.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Mono.Faint, modifier = Modifier.padding(top = 2.dp)) }
-        }
-        Section(stringResource(R.string.account_section_profile))
-        Item(stringResource(R.string.account_edit_profile), stringResource(R.string.account_edit_profile_subtitle)) { dialog = Dialog.Edit }
-        profile?.username?.let { handle ->
-            Item(stringResource(R.string.account_view_my_profile), stringResource(R.string.profile_handle, handle)) { mono.openProfile(handle) }
-            Item(stringResource(R.string.account_view_profile_web), "monochrome.st/user/@$handle") {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st/user/@" + Uri.encode(handle))))
+    GlassPage(stringResource(R.string.account_title)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            GlassTop()
+            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Artwork(profile?.avatarUrl ?: u.image, Modifier.size(112.dp), circle = true)
+                Spacer(Modifier.height(16.dp))
+                Text(name, style = MaterialTheme.typography.headlineMedium)
+                profile?.username?.let { Text(stringResource(R.string.profile_handle, it), style = MaterialTheme.typography.bodyLarge, color = Mono.Muted) }
+                u.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Mono.Faint, modifier = Modifier.padding(top = 2.dp)) }
             }
-        }
-        Divider()
-        Section(stringResource(R.string.account_section_sync))
-        Row(
-            Modifier.fillMaxWidth().clickable(enabled = !status.syncing) { sync.syncNow() }.padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.account_sync_now), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    when {
-                        status.syncing -> stringResource(R.string.account_syncing)
-                        status.error != null -> mono.core(status.error!!)
-                        status.lastSynced > 0 -> stringResource(
-                            R.string.account_last_synced,
-                            DateUtils.getRelativeTimeSpanString(status.lastSynced, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
-                        )
-                        else -> stringResource(R.string.account_sync_auto)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (status.error != null && !status.syncing) MaterialTheme.colorScheme.error else Mono.Muted,
-                )
+            Section(stringResource(R.string.account_section_profile))
+            Item(stringResource(R.string.account_edit_profile), stringResource(R.string.account_edit_profile_subtitle)) { dialog = Dialog.Edit }
+            profile?.username?.let { handle ->
+                Item(stringResource(R.string.account_view_my_profile), stringResource(R.string.profile_handle, handle)) { mono.openProfile(handle) }
+                Item(stringResource(R.string.account_view_profile_web), "monochrome.st/user/@$handle") {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st/user/@" + Uri.encode(handle))))
+                }
             }
-            if (status.syncing) CircularProgressIndicator(color = Mono.Muted, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            Divider()
+            Section(stringResource(R.string.account_section_sync))
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = !status.syncing) { sync.syncNow() }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.account_sync_now), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            status.syncing -> stringResource(R.string.account_syncing)
+                            status.error != null -> mono.core(status.error!!)
+                            status.lastSynced > 0 -> stringResource(
+                                R.string.account_last_synced,
+                                DateUtils.getRelativeTimeSpanString(status.lastSynced, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+                            )
+                            else -> stringResource(R.string.account_sync_auto)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (status.error != null && !status.syncing) MaterialTheme.colorScheme.error else Mono.Muted,
+                    )
+                }
+                if (status.syncing) CircularProgressIndicator(color = Mono.Muted, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            }
+            Item(stringResource(R.string.account_clear_cloud), stringResource(R.string.account_clear_cloud_subtitle), danger = true) {
+                alsoLocal = false
+                dialog = Dialog.Clear
+            }
+            Divider()
+            Section(stringResource(R.string.account_section_session))
+            Item(stringResource(R.string.account_sign_out), stringResource(R.string.account_sign_out_subtitle)) { dialog = Dialog.SignOut }
+            Spacer(Modifier.height(24.dp))
         }
-        Item(stringResource(R.string.account_clear_cloud), stringResource(R.string.account_clear_cloud_subtitle), danger = true) {
-            alsoLocal = false
-            dialog = Dialog.Clear
-        }
-        Divider()
-        Section(stringResource(R.string.account_section_session))
-        Item(stringResource(R.string.account_sign_out), stringResource(R.string.account_sign_out_subtitle)) { dialog = Dialog.SignOut }
-        Spacer(Modifier.height(24.dp))
     }
 
     when (dialog) {

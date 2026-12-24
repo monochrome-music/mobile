@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -23,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -331,78 +331,77 @@ fun AudioEffectsScreen(onBack: () -> Unit) {
 
     DisposableEffect(Unit) { onDispose { fx.flush() } }
 
-    Column(Modifier.fillMaxSize().background(Mono.Black).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.audio_effects_title), style = MaterialTheme.typography.titleLarge)
-        }
-        FxGroup(stringResource(R.string.audio_effects_equalizer))
-        FxSwitch(stringResource(R.string.audio_effects_equalizer), stringResource(R.string.audio_effects_equalizer_detail), s.eqEnabled) { v -> fx.edit { it.copy(eqEnabled = v) } }
-        Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-            EqGraph(eq, if (hasMeasurement) curves.measurement else emptyList(), if (hasMeasurement) curves.target else emptyList(), corrected, s.eqEnabled)
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            fx.presets.forEach { p -> Chip(presetName(p.id, p.name), s.preset == p.id) { fx.perform { it.applyPreset(p.id) } } }
-        }
-        FxSwitch(stringResource(R.string.audio_effects_auto_preamp_title), stringResource(R.string.audio_effects_auto_preamp_detail), s.autoPreamp) { v -> fx.edit { it.copy(autoPreamp = v) } }
-        FxSlider(stringResource(R.string.audio_effects_preamp), s.preamp, -20f..20f, formatDb(s.preamp)) { v -> fx.edit { it.copy(preamp = (v * 10).roundToInt() / 10.0, autoPreamp = false) } }
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.audio_effects_bands), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            IconButton(onClick = { fx.perform { it.setBandCount((s.bands.size - 1).coerceAtLeast(3).toUInt()) } }) { Icon(Icons.Rounded.Remove, stringResource(R.string.audio_effects_fewer_bands), tint = Mono.Text) }
-            Text(NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(s.bands.size), style = MaterialTheme.typography.titleSmall)
-            IconButton(onClick = { fx.perform { it.setBandCount((s.bands.size + 1).coerceAtMost(32).toUInt()) } }) { Icon(Icons.Rounded.Add, stringResource(R.string.audio_effects_more_bands), tint = Mono.Text) }
-        }
-        s.bands.forEachIndexed { i, b ->
-            BandEditor(
-                b,
-                onChange = { nb -> fx.edit { cur -> if (i < cur.bands.size) cur.copy(bands = cur.bands.toMutableList().also { it[i] = nb }, preset = null) else cur } },
-                onRemove = if (s.bands.size > 3) ({ fx.edit { cur -> if (i < cur.bands.size) cur.copy(bands = cur.bands.filterIndexed { j, _ -> j != i }, preset = null) else cur } }) else null,
-            )
-        }
-        Row(Modifier.padding(horizontal = 12.dp)) {
-            if (s.bands.size < 32) {
-                TextButton(onClick = {
-                    fx.edit { cur -> cur.copy(bands = (cur.bands + EqBand(1000.0, 0.0, 1.0, FilterKind.PEAKING, true)).sortedBy { it.freq }, preset = null) }
-                }) { Text(stringResource(R.string.audio_effects_add_band), color = Mono.Text) }
+    GlassPage(stringResource(R.string.audio_effects_title), onBack = onBack) {
+        Column(Modifier.fillMaxSize().background(Mono.Black).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+            GlassTop()
+            FxGroup(stringResource(R.string.audio_effects_equalizer))
+            FxSwitch(stringResource(R.string.audio_effects_equalizer), stringResource(R.string.audio_effects_equalizer_detail), s.eqEnabled) { v -> fx.edit { it.copy(eqEnabled = v) } }
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                EqGraph(eq, if (hasMeasurement) curves.measurement else emptyList(), if (hasMeasurement) curves.target else emptyList(), corrected, s.eqEnabled)
             }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = { fx.perform { it.reset() } }) { Text(stringResource(R.string.action_reset), color = Mono.Muted) }
-        }
-        FxDivider()
-        FxGroup(stringResource(R.string.audio_effects_saved_profiles))
-        profiles.forEach { p ->
-            Row(Modifier.padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).clickable { fx.perform { it.applyProfile(p.id) } }.padding(vertical = 6.dp)) {
-                    Text(p.name, style = MaterialTheme.typography.titleMedium)
-                    Text(pluralStringResource(R.plurals.audio_effects_profile_detail, p.bands.size, p.bands.size, formatDb(p.preamp)), style = MaterialTheme.typography.bodySmall, color = Mono.Muted)
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                fx.presets.forEach { p -> Chip(presetName(p.id, p.name), s.preset == p.id) { fx.perform { it.applyPreset(p.id) } } }
+            }
+            FxSwitch(stringResource(R.string.audio_effects_auto_preamp_title), stringResource(R.string.audio_effects_auto_preamp_detail), s.autoPreamp) { v -> fx.edit { it.copy(autoPreamp = v) } }
+            FxSlider(stringResource(R.string.audio_effects_preamp), s.preamp, -20f..20f, formatDb(s.preamp)) { v -> fx.edit { it.copy(preamp = (v * 10).roundToInt() / 10.0, autoPreamp = false) } }
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.audio_effects_bands), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { fx.perform { it.setBandCount((s.bands.size - 1).coerceAtLeast(3).toUInt()) } }) { Icon(Icons.Rounded.Remove, stringResource(R.string.audio_effects_fewer_bands), tint = Mono.Text) }
+                Text(NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(s.bands.size), style = MaterialTheme.typography.titleSmall)
+                IconButton(onClick = { fx.perform { it.setBandCount((s.bands.size + 1).coerceAtMost(32).toUInt()) } }) { Icon(Icons.Rounded.Add, stringResource(R.string.audio_effects_more_bands), tint = Mono.Text) }
+            }
+            s.bands.forEachIndexed { i, b ->
+                BandEditor(
+                    b,
+                    onChange = { nb -> fx.edit { cur -> if (i < cur.bands.size) cur.copy(bands = cur.bands.toMutableList().also { it[i] = nb }, preset = null) else cur } },
+                    onRemove = if (s.bands.size > 3) ({ fx.edit { cur -> if (i < cur.bands.size) cur.copy(bands = cur.bands.filterIndexed { j, _ -> j != i }, preset = null) else cur } }) else null,
+                )
+            }
+            Row(Modifier.padding(horizontal = 12.dp)) {
+                if (s.bands.size < 32) {
+                    TextButton(onClick = {
+                        fx.edit { cur -> cur.copy(bands = (cur.bands + EqBand(1000.0, 0.0, 1.0, FilterKind.PEAKING, true)).sortedBy { it.freq }, preset = null) }
+                    }) { Text(stringResource(R.string.audio_effects_add_band), color = Mono.Text) }
                 }
-                IconButton(onClick = { fx.setProfiles(fx.engine.deleteProfile(p.id)) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete), tint = Mono.Muted) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { fx.perform { it.reset() } }) { Text(stringResource(R.string.action_reset), color = Mono.Muted) }
             }
-        }
-        TextButton(onClick = { profileName = ""; naming = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.audio_effects_save_profile_button), color = Mono.Text) }
-        FxDivider()
-        AutoEqSection(fx, s)
-        FxDivider()
-        FxGroup(stringResource(R.string.audio_effects_channels))
-        FxSwitch(stringResource(R.string.audio_effects_mono_title), stringResource(R.string.audio_effects_mono_detail), s.mono) { v -> fx.edit { it.copy(mono = v) } }
-        FxDivider()
-        FxGroup(stringResource(R.string.audio_effects_spatial))
-        FxSwitch(stringResource(R.string.audio_effects_spatial_title), stringResource(R.string.audio_effects_spatial_detail), s.spatialEnabled) { v -> fx.edit { it.copy(spatialEnabled = v) } }
-        if (s.spatialEnabled) {
-            FxSwitch(stringResource(R.string.audio_effects_crossfeed_title), stringResource(R.string.audio_effects_crossfeed_detail), s.crossfeedEnabled) { v -> fx.edit { it.copy(crossfeedEnabled = v) } }
-            if (s.crossfeedEnabled) {
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(CrossfeedLevel.LOW to stringResource(R.string.audio_effects_crossfeed_low), CrossfeedLevel.MEDIUM to stringResource(R.string.audio_effects_crossfeed_medium), CrossfeedLevel.HIGH to stringResource(R.string.audio_effects_crossfeed_high)).forEach { (l, n) ->
-                        Chip(n, s.crossfeedLevel == l) { fx.edit { it.copy(crossfeedLevel = l) } }
+            FxDivider()
+            FxGroup(stringResource(R.string.audio_effects_saved_profiles))
+            profiles.forEach { p ->
+                Row(Modifier.padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).clickable { fx.perform { it.applyProfile(p.id) } }.padding(vertical = 6.dp)) {
+                        Text(p.name, style = MaterialTheme.typography.titleMedium)
+                        Text(pluralStringResource(R.plurals.audio_effects_profile_detail, p.bands.size, p.bands.size, formatDb(p.preamp)), style = MaterialTheme.typography.bodySmall, color = Mono.Muted)
+                    }
+                    IconButton(onClick = { fx.setProfiles(fx.engine.deleteProfile(p.id)) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete), tint = Mono.Muted) }
+                }
+            }
+            TextButton(onClick = { profileName = ""; naming = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.audio_effects_save_profile_button), color = Mono.Text) }
+            FxDivider()
+            AutoEqSection(fx, s)
+            FxDivider()
+            FxGroup(stringResource(R.string.audio_effects_channels))
+            FxSwitch(stringResource(R.string.audio_effects_mono_title), stringResource(R.string.audio_effects_mono_detail), s.mono) { v -> fx.edit { it.copy(mono = v) } }
+            FxDivider()
+            FxGroup(stringResource(R.string.audio_effects_spatial))
+            FxSwitch(stringResource(R.string.audio_effects_spatial_title), stringResource(R.string.audio_effects_spatial_detail), s.spatialEnabled) { v -> fx.edit { it.copy(spatialEnabled = v) } }
+            if (s.spatialEnabled) {
+                FxSwitch(stringResource(R.string.audio_effects_crossfeed_title), stringResource(R.string.audio_effects_crossfeed_detail), s.crossfeedEnabled) { v -> fx.edit { it.copy(crossfeedEnabled = v) } }
+                if (s.crossfeedEnabled) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(CrossfeedLevel.LOW to stringResource(R.string.audio_effects_crossfeed_low), CrossfeedLevel.MEDIUM to stringResource(R.string.audio_effects_crossfeed_medium), CrossfeedLevel.HIGH to stringResource(R.string.audio_effects_crossfeed_high)).forEach { (l, n) ->
+                            Chip(n, s.crossfeedLevel == l) { fx.edit { it.copy(crossfeedLevel = l) } }
+                        }
                     }
                 }
+                FxSwitch(stringResource(R.string.audio_effects_width_title), stringResource(R.string.audio_effects_width_detail), s.widthEnabled) { v -> fx.edit { it.copy(widthEnabled = v) } }
+                if (s.widthEnabled) {
+                    FxSlider(stringResource(R.string.audio_effects_width_amount), s.width, 0f..2f, String.format(LocalConfiguration.current.locales[0], "%.2f", s.width)) { v -> fx.edit { it.copy(width = (v * 20).roundToInt() / 20.0) } }
+                }
             }
-            FxSwitch(stringResource(R.string.audio_effects_width_title), stringResource(R.string.audio_effects_width_detail), s.widthEnabled) { v -> fx.edit { it.copy(widthEnabled = v) } }
-            if (s.widthEnabled) {
-                FxSlider(stringResource(R.string.audio_effects_width_amount), s.width, 0f..2f, String.format(LocalConfiguration.current.locales[0], "%.2f", s.width)) { v -> fx.edit { it.copy(width = (v * 20).roundToInt() / 20.0) } }
-            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
     }
 
     if (naming) {

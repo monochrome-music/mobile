@@ -3,6 +3,7 @@ package st.monochrome.app.ui.account
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
+import st.monochrome.app.ui.components.GlassPage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -28,13 +28,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,14 +107,8 @@ fun ProfileScreen(username: String, contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun Placeholder(content: @Composable () -> Unit) {
-    val mono = LocalMono.current
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        content()
-        IconButton(onClick = mono.back, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text)
-        }
-    }
+private fun Placeholder(content: @Composable () -> Unit) = GlassPage {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
@@ -147,7 +139,7 @@ private fun ProfileContent(page: PublicProfile, contentPadding: PaddingValues) {
         }
     }
 
-    DetailScaffold(name, listState, accent, threshold = 400) {
+    DetailScaffold(name, listState, threshold = 400) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item {
                 Box(Modifier.fillMaxWidth().height(200.dp).clipToBounds().background(Brush.verticalGradient(listOf(accent.darken(0.3f), Mono.Black)))) {

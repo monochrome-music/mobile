@@ -2,6 +2,12 @@ package st.monochrome.app.ui.search
 
 import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.headingCase
+import st.monochrome.app.ui.components.GlassShelf
+import st.monochrome.app.ui.components.glass
+import st.monochrome.app.ui.components.glassButton
+import st.monochrome.app.ui.components.glassTouch
+import st.monochrome.app.ui.components.rememberGlassTouch
+import st.monochrome.app.ui.components.swell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -17,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -87,7 +92,6 @@ import st.monochrome.app.data.CatalogApi
 import st.monochrome.app.data.CatalogPlaylist
 import st.monochrome.app.data.Pages
 import st.monochrome.app.data.SearchResults
-import st.monochrome.app.data.Track
 import st.monochrome.app.data.artistLine
 import st.monochrome.app.data.isEmpty
 import st.monochrome.app.data.year
@@ -230,7 +234,7 @@ fun SearchScreen(initialQuery: String?, contentPadding: PaddingValues) {
     var fieldRect by remember { mutableStateOf(Rect.Zero) }
     var rootOffset by remember { mutableStateOf(Offset.Zero) }
 
-    Column(
+    Box(
         Modifier.fillMaxSize()
             .onGloballyPositioned { rootOffset = it.positionInRoot() }
             .pointerInput(Unit) {
@@ -241,68 +245,75 @@ fun SearchScreen(initialQuery: String?, contentPadding: PaddingValues) {
                 }
             },
     ) {
-        Column(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
-            Text(headingCase(stringResource(R.string.search_title)), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(start = 4.dp, bottom = 14.dp))
-            Row(
-                Modifier.fillMaxWidth().height(50.dp).onGloballyPositioned { fieldRect = it.boundsInRoot() }.clip(RoundedCornerShape(12.dp)).background(Mono.Elevated).padding(start = 14.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Search, null, tint = Mono.Muted)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(stringResource(R.string.home_search_placeholder), color = Mono.Faint, style = MaterialTheme.typography.bodyLarge)
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { if (it.length > query.length + 1 && mono.container.menu.open(it)) vm.query.value = "" else vm.query.value = it },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Mono.Text),
-                        cursorBrush = SolidColor(Mono.Text),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { commit(); focusManager.clearFocus() }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused },
-                    )
-                }
-                if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = ""; focus.requestFocus() }) {
-                    Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = Mono.Muted)
-                }
-            }
-            if (query.isNotBlank()) {
-                LazyRow(
-                    Modifier.padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(Filter.entries) { f ->
-                        val selected = f == filter
-                        Text(
-                            stringResource(f.label),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) Mono.Black else Mono.Text,
-                            modifier = Modifier.clip(CircleShape)
-                                .background(if (selected) Mono.Text else Mono.Elevated)
-                                .clickable { vm.filter.value = f }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
+        GlassShelf(
+            reset = query to filter,
+            top = {
+                Text(headingCase(stringResource(R.string.search_title)), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 10.dp))
+            },
+            bar = {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    val touch = rememberGlassTouch()
+                    Row(
+                        Modifier.fillMaxWidth().height(50.dp).onGloballyPositioned { fieldRect = it.boundsInRoot() }.swell(touch, 6.dp).glassTouch(touch).glass(CircleShape, touch).padding(start = 16.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Search, null, tint = Mono.Muted)
+                        Spacer(Modifier.width(10.dp))
+                        Box(Modifier.weight(1f)) {
+                            if (query.isEmpty()) Text(stringResource(R.string.home_search_placeholder), color = Mono.Faint, style = MaterialTheme.typography.bodyLarge)
+                            BasicTextField(
+                                value = query,
+                                onValueChange = { if (it.length > query.length + 1 && mono.container.menu.open(it)) vm.query.value = "" else vm.query.value = it },
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = Mono.Text),
+                                cursorBrush = SolidColor(Mono.Text),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { commit(); focusManager.clearFocus() }),
+                                modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused },
+                            )
+                        }
+                        if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = ""; focus.requestFocus() }) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = Mono.Muted)
+                        }
+                    }
+                    if (query.isNotBlank()) {
+                        LazyRow(
+                            Modifier.padding(top = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(Filter.entries) { f ->
+                                val selected = f == filter
+                                Text(
+                                    stringResource(f.label),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) Mono.Black else Mono.Text,
+                                    modifier = Modifier.glassButton(scrolls = true, fill = if (selected) Mono.Text else null) { vm.filter.value = f }
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                )
+                            }
+                        }
                     }
                 }
-            }
-        }
-
-        Box(Modifier.weight(1f)) {
-            when (val r = results) {
-                null -> Column(Modifier.fillMaxSize()) {
-                    BrowseEntry(Icons.Rounded.Podcasts, stringResource(R.string.podcasts_title), stringResource(R.string.podcasts_entry_subtitle)) { focusManager.clearFocus(); mono.navigate(PodcastsRoute) }
-                    BrowseEntry(Icons.Rounded.Album, stringResource(R.string.unreleased_title), "ArtistGrid") { focusManager.clearFocus(); mono.navigate(UnreleasedRoute) }
-                    Box(Modifier.weight(1f)) {
-                        RecentSearches(lib.searches, contentPadding, onPick = { vm.query.value = it }, onRemove = mono.library::removeSearch, onClear = mono.library::clearSearches)
+            },
+        ) { room ->
+            val inner = PaddingValues(top = room.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
+            Box(Modifier.fillMaxSize()) {
+                when (val r = results) {
+                    null -> Column(Modifier.fillMaxSize().padding(top = inner.calculateTopPadding())) {
+                        BrowseEntry(Icons.Rounded.Podcasts, stringResource(R.string.podcasts_title), stringResource(R.string.podcasts_entry_subtitle)) { focusManager.clearFocus(); mono.navigate(PodcastsRoute) }
+                        BrowseEntry(Icons.Rounded.Album, stringResource(R.string.unreleased_title), "ArtistGrid") { focusManager.clearFocus(); mono.navigate(UnreleasedRoute) }
+                        Box(Modifier.weight(1f)) {
+                            RecentSearches(lib.searches, contentPadding, onPick = { vm.query.value = it }, onRemove = mono.library::removeSearch, onClear = mono.library::clearSearches)
+                        }
                     }
+                    Loadable.Loading -> LoadingState(Modifier.padding(inner))
+                    is Loadable.Failed -> MessageState(stringResource(R.string.search_unavailable), stringResource(R.string.error_check_connection), action = stringResource(R.string.action_retry), onAction = vm::retry)
+                    is Loadable.Ready -> if (r.value.isEmpty && playlists.isEmpty()) MessageState(
+                        stringResource(R.string.search_no_results, query.trim()),
+                        stringResource(R.string.search_no_results_hint),
+                        icon = Icons.Rounded.SearchOff,
+                    ) else Results(r.value, playlists, filter, inner, commit, filter !in exhausted, loadingMore) { vm.loadMore(filter) }
                 }
-                Loadable.Loading -> LoadingState()
-                is Loadable.Failed -> MessageState(stringResource(R.string.search_unavailable), stringResource(R.string.error_check_connection), action = stringResource(R.string.action_retry), onAction = vm::retry)
-                is Loadable.Ready -> if (r.value.isEmpty && playlists.isEmpty()) MessageState(
-                    stringResource(R.string.search_no_results, query.trim()),
-                    stringResource(R.string.search_no_results_hint),
-                    icon = Icons.Rounded.SearchOff,
-                ) else Results(r.value, playlists, filter, contentPadding, commit, filter !in exhausted, loadingMore) { vm.loadMore(filter) }
             }
         }
     }

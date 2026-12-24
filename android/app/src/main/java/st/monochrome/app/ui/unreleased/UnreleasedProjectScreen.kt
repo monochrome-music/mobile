@@ -120,7 +120,7 @@ private fun UnreleasedProjectContent(page: UnreleasedProject, contentPadding: Pa
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(era.name, listState, accent, threshold = 700) {
+        DetailScaffold(era.name, listState, threshold = 700) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {
                     Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.55f), Mono.Black)))) {

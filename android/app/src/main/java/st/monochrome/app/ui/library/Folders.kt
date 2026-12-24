@@ -1,5 +1,10 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
+import st.monochrome.app.ui.components.GlassAction
+import st.monochrome.app.ui.components.GlassActions
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.res.pluralStringResource
 import st.monochrome.app.R
 import androidx.compose.ui.res.stringResource
@@ -20,14 +25,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.Add
@@ -403,44 +406,52 @@ fun FolderView(folderId: String, contentPadding: PaddingValues, onBack: () -> Un
         folder.albums.mapNotNull { byId[it]?.album }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item(key = "header") {
-            Column(Modifier.statusBarsPadding().fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { ask = FolderAsk.Edit }) { Icon(Icons.Rounded.Edit, stringResource(R.string.folders_edit), tint = Mono.Muted) }
-                    IconButton(onClick = { ask = FolderAsk.Delete }) { Icon(Icons.Rounded.Delete, stringResource(R.string.folders_delete), tint = Mono.Muted) }
-                }
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FolderCover(folder, Modifier.size(96.dp))
-                    Spacer(Modifier.width(18.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.folders_label), style = MaterialTheme.typography.labelLarge, color = Mono.Muted)
-                        Text(folder.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            if (folder.isAlbums) pluralStringResource(R.plurals.common_album_count, albums.size, albums.size)
-                            else pluralStringResource(R.plurals.common_playlist_count, lists.size, lists.size),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Mono.Muted,
-                        )
+    val list = rememberLazyListState()
+    GlassPage(
+        folder.name,
+        onBack = onBack,
+        scrolled = { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 240 },
+        actions = {
+            GlassActions(
+                GlassAction(Icons.Rounded.Edit, stringResource(R.string.folders_edit)) { ask = FolderAsk.Edit },
+                GlassAction(Icons.Rounded.Delete, stringResource(R.string.folders_delete)) { ask = FolderAsk.Delete },
+            )
+        },
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = contentPadding) {
+            item(key = "header") {
+                Column(Modifier.fillMaxWidth()) {
+                    GlassTop()
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        FolderCover(folder, Modifier.size(96.dp))
+                        Spacer(Modifier.width(18.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.folders_label), style = MaterialTheme.typography.labelLarge, color = Mono.Muted)
+                            Text(folder.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                if (folder.isAlbums) pluralStringResource(R.plurals.common_album_count, albums.size, albums.size)
+                                else pluralStringResource(R.plurals.common_playlist_count, lists.size, lists.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Mono.Muted,
+                            )
+                        }
+                    }
+                    PillButton(stringResource(if (folder.isAlbums) R.string.folders_add else R.string.folders_add_playlists), Modifier.padding(start = 20.dp, top = 4.dp, bottom = 12.dp), icon = Icons.Rounded.Add) {
+                        ask = FolderAsk.Add
                     }
                 }
-                PillButton(stringResource(if (folder.isAlbums) R.string.folders_add else R.string.folders_add_playlists), Modifier.padding(start = 20.dp, top = 4.dp, bottom = 12.dp), icon = Icons.Rounded.Add) {
-                    ask = FolderAsk.Add
-                }
             }
-        }
-        if (if (folder.isAlbums) albums.isEmpty() else lists.isEmpty()) item(key = "empty") {
-            MessageState(
-                stringResource(R.string.folders_empty_title),
-                if (folder.isAlbums) null else stringResource(R.string.folders_empty_body),
-                icon = Icons.Rounded.Folder,
-            )
-        }
-        if (folder.isAlbums) items(albums, key = { it.id }) { a -> ListRow(a.cover, a.title, a.artistLine) { mono.open(a) } }
-        else items(lists, key = { it.id }) { p ->
-            PlaylistMenuRow(p, pinned = p.id in state.pinned, onClick = { mono.openPlaylist(p.id) }, onMenu = { menu = p.id })
+            if (if (folder.isAlbums) albums.isEmpty() else lists.isEmpty()) item(key = "empty") {
+                MessageState(
+                    stringResource(R.string.folders_empty_title),
+                    if (folder.isAlbums) null else stringResource(R.string.folders_empty_body),
+                    icon = Icons.Rounded.Folder,
+                )
+            }
+            if (folder.isAlbums) items(albums, key = { it.id }) { a -> ListRow(a.cover, a.title, a.artistLine) { mono.open(a) } }
+            else items(lists, key = { it.id }) { p ->
+                PlaylistMenuRow(p, pinned = p.id in state.pinned, onClick = { mono.openPlaylist(p.id) }, onMenu = { menu = p.id })
+            }
         }
     }
 

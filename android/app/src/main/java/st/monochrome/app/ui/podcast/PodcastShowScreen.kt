@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
@@ -51,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -173,11 +171,10 @@ private fun ShowContent(page: PodcastShowPage, loadingMore: Boolean, oldest: Boo
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalAccent provides accent) {
-        DetailScaffold(show.title, listState, accent, threshold = 700) {
+        DetailScaffold(show.title, listState, threshold = 700, actions = { PodcastMenuButton(show) }) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {
                     Box(Modifier.fillMaxWidth()) {
-                        PodcastMenuButton(show)
                         if (MonoStyle.blur && Build.VERSION.SDK_INT >= 31) AsyncImage(
                             model = image,
                             contentDescription = null,

@@ -3,6 +3,8 @@ package st.monochrome.app.ui.settings
 import st.monochrome.app.data.HomePrefs
 import android.content.Intent
 import android.net.Uri
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,22 +15,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -87,256 +83,255 @@ fun SettingsScreen(contentPadding: PaddingValues) {
     }
     if (scrobbling) return ScrobblingScreen(contentPadding) { scrobbling = false }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = mono.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge)
-        }
-        Group(stringResource(R.string.settings_group_account))
-        Row(
-            Modifier.fillMaxWidth().clickable { if (user == null) mono.openLogin() else mono.openAccount() }
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val u = user
-            if (u != null) {
-                Artwork(profile?.avatarUrl ?: u.image, Modifier.size(44.dp), circle = true)
-                Spacer(Modifier.width(14.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (u == null) stringResource(R.string.action_sign_in) else profile?.displayName ?: u.name ?: profile?.username ?: stringResource(R.string.settings_account_fallback),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    if (u == null) stringResource(R.string.settings_account_signed_out_detail) else u.email ?: stringResource(R.string.settings_account_manage),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Mono.Muted,
-                )
-            }
-        }
-        Divider()
-        Group(stringResource(R.string.settings_group_display))
-        Column(Modifier.fillMaxWidth().clickable { mono.openAppearance() }.padding(horizontal = 20.dp, vertical = 10.dp)) {
-            Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_appearance_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-        }
-        LanguageRow()
-        Divider()
-        Group(stringResource(R.string.settings_group_streaming_quality))
-        StreamQuality.entries.forEach { q ->
+    GlassPage(stringResource(R.string.settings_title)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            GlassTop()
+            Group(stringResource(R.string.settings_group_account))
             Row(
-                Modifier.fillMaxWidth().clickable { mono.player.setQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clickable { if (user == null) mono.openLogin() else mono.openAccount() }
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(q.labelRes), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(q.detailRes), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                val u = user
+                if (u != null) {
+                    Artwork(profile?.avatarUrl ?: u.image, Modifier.size(44.dp), circle = true)
+                    Spacer(Modifier.width(14.dp))
                 }
-                RadioButton(
-                    selected = lib.quality == q,
-                    onClick = { mono.player.setQuality(q) },
-                    colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
-                )
-            }
-        }
-        Group(stringResource(R.string.settings_group_mobile_quality))
-        val mobileQuality by mono.container.streaming.mobile.collectAsStateWithLifecycle()
-        (listOf<StreamQuality?>(null) + StreamQuality.entries).forEach { q ->
-            Row(
-                Modifier.fillMaxWidth().clickable { mono.player.setMobileQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(q?.labelRes ?: R.string.settings_mobile_quality_same), style = MaterialTheme.typography.titleMedium)
-                    Text(q?.let { stringResource(it.detailRes) } ?: stringResource(R.string.settings_download_quality_current, stringResource(lib.quality.labelRes)), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                    Text(
+                        if (u == null) stringResource(R.string.action_sign_in) else profile?.displayName ?: u.name ?: profile?.username ?: stringResource(R.string.settings_account_fallback),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        if (u == null) stringResource(R.string.settings_account_signed_out_detail) else u.email ?: stringResource(R.string.settings_account_manage),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Mono.Muted,
+                    )
                 }
-                RadioButton(
-                    selected = mobileQuality == q,
-                    onClick = { mono.player.setMobileQuality(q) },
-                    colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
-                )
             }
-        }
-        Text(
-            stringResource(R.string.settings_quality_applies_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = Mono.Faint,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-        )
-        Divider()
-        Group(stringResource(R.string.settings_group_playback))
-        Row(
-            Modifier.fillMaxWidth().clickable { mono.player.setAutoplay(!lib.autoplay) }.padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_autoplay_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_autoplay_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            Divider()
+            Group(stringResource(R.string.settings_group_display))
+            Column(Modifier.fillMaxWidth().clickable { mono.openAppearance() }.padding(horizontal = 20.dp, vertical = 10.dp)) {
+                Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_appearance_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
             }
-            Switch(
-                checked = lib.autoplay,
-                onCheckedChange = mono.player::setAutoplay,
-                colors = monoSwitchColors(),
-            )
-        }
-        val likeAlbumTracks by mono.container.homePrefs.flow(HomePrefs.LIKE_ALBUM_TRACKS).collectAsStateWithLifecycle()
-        Row(
-            Modifier.fillMaxWidth()
-                .clickable { mono.container.homePrefs.set(HomePrefs.LIKE_ALBUM_TRACKS, !likeAlbumTracks) }
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_like_album_tracks_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_like_album_tracks_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-            Switch(
-                checked = likeAlbumTracks,
-                onCheckedChange = { mono.container.homePrefs.set(HomePrefs.LIKE_ALBUM_TRACKS, it) },
-                colors = monoSwitchColors(),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable(onClick = mono.openPlaybackSettings).padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_playback_more_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_playback_more_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-        }
-        var lyricsProviders by remember { mutableStateOf(false) }
-        if (lyricsProviders) st.monochrome.app.ui.player.LyricsProvidersSheet { lyricsProviders = false }
-        Row(
-            Modifier.fillMaxWidth().clickable { lyricsProviders = true }.padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.lyrics_providers), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.lyrics_providers_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable { mono.navigate(HomeSettingsRoute) }.padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_home_page_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_home_page_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-        }
-        AudioEffectsRow()
-        Row(Modifier.fillMaxWidth().clickable { scrobbling = true }.padding(horizontal = 20.dp, vertical = 10.dp)) {
-            Column {
-                Text(stringResource(R.string.settings_scrobbling_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_scrobbling_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-        }
-        OfflineModeRow()
-        Divider()
-        Group(stringResource(R.string.settings_group_downloads))
-        val downloadQuality = downloads.settings.quality
-        (listOf<StreamQuality?>(null) + StreamQuality.entries).forEach { q ->
-            Row(
-                Modifier.fillMaxWidth().clickable { mono.downloads.setQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(q?.labelRes ?: R.string.settings_download_quality_same), style = MaterialTheme.typography.titleMedium)
-                    Text(q?.let { stringResource(it.detailRes) } ?: stringResource(R.string.settings_download_quality_current, stringResource(lib.quality.labelRes)), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            LanguageRow()
+            Divider()
+            Group(stringResource(R.string.settings_group_streaming_quality))
+            StreamQuality.entries.forEach { q ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { mono.player.setQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(q.labelRes), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(q.detailRes), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                    }
+                    RadioButton(
+                        selected = lib.quality == q,
+                        onClick = { mono.player.setQuality(q) },
+                        colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
+                    )
                 }
-                RadioButton(
-                    selected = downloadQuality == q,
-                    onClick = { mono.downloads.setQuality(q) },
-                    colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
-                )
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable { mono.downloads.setDownloadLiked(!downloads.settings.liked) }
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_download_liked_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_download_liked_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            }
-            Switch(
-                checked = downloads.settings.liked,
-                onCheckedChange = mono.downloads::setDownloadLiked,
-                colors = monoSwitchColors(),
-            )
-        }
-        DownloadLocationRow()
-        Text(
-            pluralStringResource(R.plurals.settings_downloads_summary, downloads.completed, downloads.completed, formatBytes(downloads.totalBytes)),
-            style = MaterialTheme.typography.bodySmall,
-            color = Mono.Faint,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-        )
-        RemoveDownloadsRow()
-        Divider()
-        Group(stringResource(R.string.settings_group_storage))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_audio_cache_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (cacheBytes < 0) stringResource(R.string.settings_audio_cache_calculating) else stringResource(R.string.settings_audio_cache_usage, cacheBytes / 1_048_576.0, 768),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Mono.Muted,
-                )
+            Group(stringResource(R.string.settings_group_mobile_quality))
+            val mobileQuality by mono.container.streaming.mobile.collectAsStateWithLifecycle()
+            (listOf<StreamQuality?>(null) + StreamQuality.entries).forEach { q ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { mono.player.setMobileQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(q?.labelRes ?: R.string.settings_mobile_quality_same), style = MaterialTheme.typography.titleMedium)
+                        Text(q?.let { stringResource(it.detailRes) } ?: stringResource(R.string.settings_download_quality_current, stringResource(lib.quality.labelRes)), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                    }
+                    RadioButton(
+                        selected = mobileQuality == q,
+                        onClick = { mono.player.setMobileQuality(q) },
+                        colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
+                    )
+                }
             }
             Text(
-                stringResource(R.string.action_clear),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable {
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            val c = mono.container.audioCache
-                            c.keys.toList().forEach { runCatching { c.removeResource(it) } }
-                        }
-                        cacheBytes = withContext(Dispatchers.IO) { mono.container.audioCache.cacheSpace }
-                        mono.toast(mono.str(R.string.settings_toast_cache_cleared))
-                    }
-                }.padding(8.dp),
+                stringResource(R.string.settings_quality_applies_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = Mono.Faint,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
-        }
-        DataLinkRow()
-        Divider()
-        Group(stringResource(R.string.settings_group_advanced))
-        Row(Modifier.fillMaxWidth().clickable(onClick = mono.openBlocked).padding(horizontal = 20.dp, vertical = 12.dp)) {
-            Column {
-                Text(stringResource(R.string.settings_blocked_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_blocked_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            Divider()
+            Group(stringResource(R.string.settings_group_playback))
+            Row(
+                Modifier.fillMaxWidth().clickable { mono.player.setAutoplay(!lib.autoplay) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_autoplay_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_autoplay_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                Switch(
+                    checked = lib.autoplay,
+                    onCheckedChange = mono.player::setAutoplay,
+                    colors = monoSwitchColors(),
+                )
             }
-        }
-        ApiRow()
-        Divider()
-        UpdatesSection()
-        Divider()
-        Group(stringResource(R.string.settings_group_about))
-        Row(
-            Modifier.fillMaxWidth().clickable {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st")))
-            }.padding(horizontal = 20.dp, vertical = 12.dp),
-        ) {
-            Column {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            val likeAlbumTracks by mono.container.homePrefs.flow(HomePrefs.LIKE_ALBUM_TRACKS).collectAsStateWithLifecycle()
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable { mono.container.homePrefs.set(HomePrefs.LIKE_ALBUM_TRACKS, !likeAlbumTracks) }
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_like_album_tracks_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_like_album_tracks_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                Switch(
+                    checked = likeAlbumTracks,
+                    onCheckedChange = { mono.container.homePrefs.set(HomePrefs.LIKE_ALBUM_TRACKS, it) },
+                    colors = monoSwitchColors(),
+                )
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st/donate")))
-            }.padding(horizontal = 20.dp, vertical = 12.dp),
-        ) {
-            Column {
-                Text(stringResource(R.string.settings_support_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_support_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = mono.openPlaybackSettings).padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_playback_more_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_playback_more_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
             }
+            var lyricsProviders by remember { mutableStateOf(false) }
+            if (lyricsProviders) st.monochrome.app.ui.player.LyricsProvidersSheet { lyricsProviders = false }
+            Row(
+                Modifier.fillMaxWidth().clickable { lyricsProviders = true }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.lyrics_providers), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.lyrics_providers_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clickable { mono.navigate(HomeSettingsRoute) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_home_page_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_home_page_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            AudioEffectsRow()
+            Row(Modifier.fillMaxWidth().clickable { scrobbling = true }.padding(horizontal = 20.dp, vertical = 10.dp)) {
+                Column {
+                    Text(stringResource(R.string.settings_scrobbling_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_scrobbling_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            OfflineModeRow()
+            Divider()
+            Group(stringResource(R.string.settings_group_downloads))
+            val downloadQuality = downloads.settings.quality
+            (listOf<StreamQuality?>(null) + StreamQuality.entries).forEach { q ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { mono.downloads.setQuality(q) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(q?.labelRes ?: R.string.settings_download_quality_same), style = MaterialTheme.typography.titleMedium)
+                        Text(q?.let { stringResource(it.detailRes) } ?: stringResource(R.string.settings_download_quality_current, stringResource(lib.quality.labelRes)), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                    }
+                    RadioButton(
+                        selected = downloadQuality == q,
+                        onClick = { mono.downloads.setQuality(q) },
+                        colors = RadioButtonDefaults.colors(selectedColor = Mono.Text, unselectedColor = Mono.Faint),
+                    )
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clickable { mono.downloads.setDownloadLiked(!downloads.settings.liked) }
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_download_liked_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_download_liked_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                Switch(
+                    checked = downloads.settings.liked,
+                    onCheckedChange = mono.downloads::setDownloadLiked,
+                    colors = monoSwitchColors(),
+                )
+            }
+            DownloadLocationRow()
+            Text(
+                pluralStringResource(R.plurals.settings_downloads_summary, downloads.completed, downloads.completed, formatBytes(downloads.totalBytes)),
+                style = MaterialTheme.typography.bodySmall,
+                color = Mono.Faint,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+            RemoveDownloadsRow()
+            Divider()
+            Group(stringResource(R.string.settings_group_storage))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_audio_cache_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (cacheBytes < 0) stringResource(R.string.settings_audio_cache_calculating) else stringResource(R.string.settings_audio_cache_usage, cacheBytes / 1_048_576.0, 768),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Mono.Muted,
+                    )
+                }
+                Text(
+                    stringResource(R.string.action_clear),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clickable {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                val c = mono.container.audioCache
+                                c.keys.toList().forEach { runCatching { c.removeResource(it) } }
+                            }
+                            cacheBytes = withContext(Dispatchers.IO) { mono.container.audioCache.cacheSpace }
+                            mono.toast(mono.str(R.string.settings_toast_cache_cleared))
+                        }
+                    }.padding(8.dp),
+                )
+            }
+            DataLinkRow()
+            Divider()
+            Group(stringResource(R.string.settings_group_advanced))
+            Row(Modifier.fillMaxWidth().clickable(onClick = mono.openBlocked).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Column {
+                    Text(stringResource(R.string.settings_blocked_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_blocked_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            ApiRow()
+            Divider()
+            UpdatesSection()
+            Divider()
+            Group(stringResource(R.string.settings_group_about))
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st")))
+                }.padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                Column {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://monochrome.st/donate")))
+                }.padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                Column {
+                    Text(stringResource(R.string.settings_support_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_support_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

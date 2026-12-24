@@ -2,6 +2,8 @@ package st.monochrome.app.ui.settings
 
 import st.monochrome.app.i18n.coreString
 import android.net.Uri
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassTop
 import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -15,17 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -116,123 +113,122 @@ fun ScrobblingScreen(contentPadding: PaddingValues, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Mono.Text) }
-            Text(stringResource(R.string.settings_scrobbling_title), style = MaterialTheme.typography.titleLarge)
-        }
-        val s = state ?: return@Column
-        Title(stringResource(R.string.scrobbling_group_general))
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.scrobbling_threshold_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(threshold.toInt() / 100.0), style = MaterialTheme.typography.titleSmall, color = Mono.Muted)
-            }
-            Text(stringResource(R.string.scrobbling_threshold_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-            Slider(
-                value = threshold,
-                onValueChange = { threshold = it },
-                onValueChangeFinished = { change { ScrobbleHook.core.setThreshold(threshold.toInt().toUInt()) } },
-                valueRange = 10f..100f,
-                steps = 17,
-                colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line),
-            )
-        }
-        if (s.queued > 0u) {
-            ScrobbleRow(
-                stringResource(R.string.scrobbling_queue_title),
-                pluralStringResource(R.plurals.scrobbling_queue_detail, s.queued.toInt(), s.queued.toInt()),
-            ) {
-                RowAction(stringResource(R.string.action_retry)) { ScrobbleHook.core.flush() }
-            }
-        }
-        listOf(ScrobbleService.SONOSPHERE, ScrobbleService.LAST_FM, ScrobbleService.LIBRE_FM).forEach { service ->
-            val a = s.account(service) ?: return@forEach
-            Line()
-            Title(service.label)
-            ScrobbleRow(
-                if (a.connected) stringResource(R.string.scrobbling_connected_as, a.username ?: service.label) else stringResource(R.string.scrobbling_not_connected),
-                if (a.connected) stringResource(R.string.scrobbling_connected_detail, service.label) else stringResource(R.string.scrobbling_not_connected_detail, service.label),
-            ) {
-                when {
-                    busy == service -> CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), color = Mono.Muted, strokeWidth = 2.dp)
-                    a.connected -> RowAction(stringResource(R.string.scrobbling_disconnect), danger = true) { disconnecting = service }
-                    else -> RowAction(stringResource(R.string.scrobbling_connect)) { if (busy == null) connect(service) }
+    GlassPage(stringResource(R.string.settings_scrobbling_title), onBack = onBack) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            GlassTop()
+            val s = state ?: return@Column
+            Title(stringResource(R.string.scrobbling_group_general))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.scrobbling_threshold_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(threshold.toInt() / 100.0), style = MaterialTheme.typography.titleSmall, color = Mono.Muted)
                 }
-            }
-            if (a.connected) {
-                ToggleRow(stringResource(R.string.scrobbling_enable_title), stringResource(R.string.scrobbling_enable_detail, service.label), a.enabled) {
-                    change { ScrobbleHook.core.setEnabled(service, it) }
-                }
-                ToggleRow(stringResource(R.string.scrobbling_love_on_like_title), stringResource(R.string.scrobbling_love_on_like_detail, service.label), a.loveOnLike) {
-                    change { ScrobbleHook.core.setLoveOnLike(service, it) }
-                }
-            } else if (service == ScrobbleService.LAST_FM) {
-                ScrobbleRow(stringResource(R.string.scrobbling_lastfm_password_title), stringResource(R.string.scrobbling_lastfm_password_detail), onClick = { dialog = ScrobbleDialog.LastFmLogin })
-            }
-            if (service == ScrobbleService.LAST_FM) {
-                ScrobbleRow(
-                    stringResource(R.string.scrobbling_lastfm_keys_title),
-                    stringResource(if (s.lastfmCustom) R.string.scrobbling_lastfm_keys_custom else R.string.scrobbling_lastfm_keys_detail),
-                    onClick = { dialog = ScrobbleDialog.LastFmKeys },
+                Text(stringResource(R.string.scrobbling_threshold_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                Slider(
+                    value = threshold,
+                    onValueChange = { threshold = it },
+                    onValueChangeFinished = { change { ScrobbleHook.core.setThreshold(threshold.toInt().toUInt()) } },
+                    valueRange = 10f..100f,
+                    steps = 17,
+                    colors = SliderDefaults.colors(thumbColor = Mono.Text, activeTrackColor = Mono.Text, inactiveTrackColor = Mono.Line),
                 )
             }
-        }
-        Line()
-        Title("ListenBrainz")
-        s.account(ScrobbleService.LISTEN_BRAINZ)?.let { a ->
-            ScrobbleRow(
-                stringResource(R.string.scrobbling_listenbrainz_token),
-                if (a.connected) a.username?.let { stringResource(R.string.scrobbling_connected_as, it) } ?: stringResource(R.string.scrobbling_listenbrainz_token_saved) else stringResource(R.string.scrobbling_listenbrainz_token_hint),
-                onClick = { dialog = ScrobbleDialog.ListenBrainz },
-            )
-            if (a.connected) {
-                ToggleRow(stringResource(R.string.scrobbling_listenbrainz_enable_title), stringResource(R.string.scrobbling_listenbrainz_enable_detail), a.enabled) {
-                    change { ScrobbleHook.core.setEnabled(ScrobbleService.LISTEN_BRAINZ, it) }
+            if (s.queued > 0u) {
+                ScrobbleRow(
+                    stringResource(R.string.scrobbling_queue_title),
+                    pluralStringResource(R.plurals.scrobbling_queue_detail, s.queued.toInt(), s.queued.toInt()),
+                ) {
+                    RowAction(stringResource(R.string.action_retry)) { ScrobbleHook.core.flush() }
                 }
-                ToggleRow(stringResource(R.string.scrobbling_love_on_like_title), stringResource(R.string.scrobbling_love_on_like_detail, "ListenBrainz"), a.loveOnLike) {
-                    change { ScrobbleHook.core.setLoveOnLike(ScrobbleService.LISTEN_BRAINZ, it) }
-                }
-                ScrobbleRow(stringResource(R.string.scrobbling_disconnect), stringResource(R.string.scrobbling_listenbrainz_disconnect_detail), onClick = { disconnecting = ScrobbleService.LISTEN_BRAINZ })
             }
-        }
-        Line()
-        Title("Maloja")
-        s.account(ScrobbleService.MALOJA)?.let { a ->
-            ScrobbleRow(
-                stringResource(R.string.scrobbling_maloja_server),
-                if (a.connected) s.malojaUrl.removePrefix("https://") else stringResource(R.string.scrobbling_maloja_server_detail),
-                onClick = { dialog = ScrobbleDialog.Maloja },
-            )
-            if (a.connected) {
-                ToggleRow(stringResource(R.string.scrobbling_maloja_enable_title), stringResource(R.string.scrobbling_maloja_enable_detail), a.enabled) {
-                    change { ScrobbleHook.core.setEnabled(ScrobbleService.MALOJA, it) }
+            listOf(ScrobbleService.SONOSPHERE, ScrobbleService.LAST_FM, ScrobbleService.LIBRE_FM).forEach { service ->
+                val a = s.account(service) ?: return@forEach
+                Line()
+                Title(service.label)
+                ScrobbleRow(
+                    if (a.connected) stringResource(R.string.scrobbling_connected_as, a.username ?: service.label) else stringResource(R.string.scrobbling_not_connected),
+                    if (a.connected) stringResource(R.string.scrobbling_connected_detail, service.label) else stringResource(R.string.scrobbling_not_connected_detail, service.label),
+                ) {
+                    when {
+                        busy == service -> CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), color = Mono.Muted, strokeWidth = 2.dp)
+                        a.connected -> RowAction(stringResource(R.string.scrobbling_disconnect), danger = true) { disconnecting = service }
+                        else -> RowAction(stringResource(R.string.scrobbling_connect)) { if (busy == null) connect(service) }
+                    }
                 }
-                ScrobbleRow(stringResource(R.string.scrobbling_disconnect), stringResource(R.string.scrobbling_maloja_disconnect_detail), onClick = { disconnecting = ScrobbleService.MALOJA })
+                if (a.connected) {
+                    ToggleRow(stringResource(R.string.scrobbling_enable_title), stringResource(R.string.scrobbling_enable_detail, service.label), a.enabled) {
+                        change { ScrobbleHook.core.setEnabled(service, it) }
+                    }
+                    ToggleRow(stringResource(R.string.scrobbling_love_on_like_title), stringResource(R.string.scrobbling_love_on_like_detail, service.label), a.loveOnLike) {
+                        change { ScrobbleHook.core.setLoveOnLike(service, it) }
+                    }
+                } else if (service == ScrobbleService.LAST_FM) {
+                    ScrobbleRow(stringResource(R.string.scrobbling_lastfm_password_title), stringResource(R.string.scrobbling_lastfm_password_detail), onClick = { dialog = ScrobbleDialog.LastFmLogin })
+                }
+                if (service == ScrobbleService.LAST_FM) {
+                    ScrobbleRow(
+                        stringResource(R.string.scrobbling_lastfm_keys_title),
+                        stringResource(if (s.lastfmCustom) R.string.scrobbling_lastfm_keys_custom else R.string.scrobbling_lastfm_keys_detail),
+                        onClick = { dialog = ScrobbleDialog.LastFmKeys },
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(24.dp))
+            Line()
+            Title("ListenBrainz")
+            s.account(ScrobbleService.LISTEN_BRAINZ)?.let { a ->
+                ScrobbleRow(
+                    stringResource(R.string.scrobbling_listenbrainz_token),
+                    if (a.connected) a.username?.let { stringResource(R.string.scrobbling_connected_as, it) } ?: stringResource(R.string.scrobbling_listenbrainz_token_saved) else stringResource(R.string.scrobbling_listenbrainz_token_hint),
+                    onClick = { dialog = ScrobbleDialog.ListenBrainz },
+                )
+                if (a.connected) {
+                    ToggleRow(stringResource(R.string.scrobbling_listenbrainz_enable_title), stringResource(R.string.scrobbling_listenbrainz_enable_detail), a.enabled) {
+                        change { ScrobbleHook.core.setEnabled(ScrobbleService.LISTEN_BRAINZ, it) }
+                    }
+                    ToggleRow(stringResource(R.string.scrobbling_love_on_like_title), stringResource(R.string.scrobbling_love_on_like_detail, "ListenBrainz"), a.loveOnLike) {
+                        change { ScrobbleHook.core.setLoveOnLike(ScrobbleService.LISTEN_BRAINZ, it) }
+                    }
+                    ScrobbleRow(stringResource(R.string.scrobbling_disconnect), stringResource(R.string.scrobbling_listenbrainz_disconnect_detail), onClick = { disconnecting = ScrobbleService.LISTEN_BRAINZ })
+                }
+            }
+            Line()
+            Title("Maloja")
+            s.account(ScrobbleService.MALOJA)?.let { a ->
+                ScrobbleRow(
+                    stringResource(R.string.scrobbling_maloja_server),
+                    if (a.connected) s.malojaUrl.removePrefix("https://") else stringResource(R.string.scrobbling_maloja_server_detail),
+                    onClick = { dialog = ScrobbleDialog.Maloja },
+                )
+                if (a.connected) {
+                    ToggleRow(stringResource(R.string.scrobbling_maloja_enable_title), stringResource(R.string.scrobbling_maloja_enable_detail), a.enabled) {
+                        change { ScrobbleHook.core.setEnabled(ScrobbleService.MALOJA, it) }
+                    }
+                    ScrobbleRow(stringResource(R.string.scrobbling_disconnect), stringResource(R.string.scrobbling_maloja_disconnect_detail), onClick = { disconnecting = ScrobbleService.MALOJA })
+                }
+            }
+            Spacer(Modifier.height(24.dp))
 
-        val close = { dialog = null; ScrobbleHook.refresh() }
-        when (dialog) {
-            ScrobbleDialog.LastFmLogin -> LastFmLoginDialog(close)
-            ScrobbleDialog.LastFmKeys -> LastFmKeysDialog(s, close)
-            ScrobbleDialog.ListenBrainz -> ListenBrainzDialog(s, close)
-            ScrobbleDialog.Maloja -> MalojaDialog(s, close)
-            null -> {}
-        }
-        disconnecting?.let { service ->
-            ConfirmDialog(
-                title = stringResource(R.string.scrobbling_disconnect_dialog_title, service.label),
-                body = stringResource(R.string.scrobbling_disconnect_dialog_body),
-                confirm = stringResource(R.string.scrobbling_disconnect),
-                destructive = true,
-                onConfirm = {
-                    disconnecting = null
-                    change { ScrobbleHook.core.disconnect(service) }
-                },
-                onDismiss = { disconnecting = null },
-            )
+            val close = { dialog = null; ScrobbleHook.refresh() }
+            when (dialog) {
+                ScrobbleDialog.LastFmLogin -> LastFmLoginDialog(close)
+                ScrobbleDialog.LastFmKeys -> LastFmKeysDialog(s, close)
+                ScrobbleDialog.ListenBrainz -> ListenBrainzDialog(s, close)
+                ScrobbleDialog.Maloja -> MalojaDialog(s, close)
+                null -> {}
+            }
+            disconnecting?.let { service ->
+                ConfirmDialog(
+                    title = stringResource(R.string.scrobbling_disconnect_dialog_title, service.label),
+                    body = stringResource(R.string.scrobbling_disconnect_dialog_body),
+                    confirm = stringResource(R.string.scrobbling_disconnect),
+                    destructive = true,
+                    onConfirm = {
+                        disconnecting = null
+                        change { ScrobbleHook.core.disconnect(service) }
+                    },
+                    onDismiss = { disconnecting = null },
+                )
+            }
         }
     }
 }

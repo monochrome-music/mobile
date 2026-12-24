@@ -3,6 +3,15 @@ package st.monochrome.app.ui.components
 import android.graphics.RuntimeShader
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -83,13 +92,25 @@ import st.monochrome.app.ui.theme.Mono
 import st.monochrome.app.ui.theme.MonoStyle
 import android.graphics.RenderEffect as AndroidRenderEffect
 
-val LocalGlassSource = staticCompositionLocalOf<GraphicsLayer?> { null }
+@Stable
+class GlassSource(val layer: GraphicsLayer) {
+    var at by mutableStateOf(Offset.Zero)
+}
+
+@Composable
+fun rememberGlassSource(): GlassSource {
+    val layer = rememberGraphicsLayer()
+    return remember(layer) { GlassSource(layer) }
+}
+
+val LocalGlassSource = staticCompositionLocalOf<GlassSource?> { null }
 
 val glassSupported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && MonoStyle.blur
 
-fun Modifier.glassSource(layer: GraphicsLayer): Modifier = if (!glassSupported) this else drawWithContent {
-    layer.record { this@drawWithContent.drawContent() }
-    drawLayer(layer)
+fun Modifier.glassSource(source: GlassSource): Modifier = if (!glassSupported) this else onGloballyPositioned { source.at = it.positionInRoot() }.drawWithContent {
+    source.layer.compositingStrategy = CompositingStrategy.Offscreen
+    source.layer.record { this@drawWithContent.drawContent() }
+    drawLayer(source.layer)
 }
 
 private class SteadyClock(private val source: MonotonicFrameClock) : MonotonicFrameClock {
@@ -149,14 +170,14 @@ fun rememberGlassTouch(): GlassTouch {
     return remember { GlassTouch(scope) }
 }
 
-fun Modifier.glassTouch(touch: GlassTouch): Modifier = pointerInput(touch) {
+fun Modifier.glassTouch(touch: GlassTouch, scrolls: Boolean = false): Modifier = pointerInput(touch, scrolls) {
     awaitEachGesture {
         val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         touch.down(first.position)
         try {
             while (true) {
-                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == first.id } ?: break
-                if (!change.pressed) break
+                val change = awaitPointerEvent(if (scrolls) PointerEventPass.Final else PointerEventPass.Initial).changes.firstOrNull { it.id == first.id } ?: break
+                if (!change.pressed || scrolls && change.isConsumed) break
                 touch.move(change.position)
             }
         } finally {
@@ -167,8 +188,27 @@ fun Modifier.glassTouch(touch: GlassTouch): Modifier = pointerInput(touch) {
 
 fun Modifier.swell(touch: GlassTouch, by: Dp = 12.dp, most: Float = 0.14f): Modifier = graphicsLayer {
     val k = 1f + (by.toPx() / size.width.coerceAtLeast(1f)).coerceAtMost(most) * touch.press
-    scaleX = k
-    scaleY = k
+    val far = 26.dp.toPx()
+    val dx = pull(touch.at.x, size.width, far) * touch.press
+    val dy = pull(touch.at.y, size.height, far) * touch.press
+    val reach = 7.dp.toPx()
+    translationX = dx * reach
+    translationY = dy * reach
+    val give = (reach / size.width.coerceAtLeast(1f)).coerceAtMost(0.1f)
+    scaleX = k * (1f + (abs(dx) - abs(dy) * 0.5f) * give)
+    scaleY = k * (1f + (abs(dy) - abs(dx) * 0.5f) * give)
+}
+
+private fun pull(at: Float, size: Float, far: Float): Float {
+    val past = if (at < 0f) at else if (at > size) at - size else 0f
+    return past / (abs(past) + far)
+}
+
+fun Modifier.glassButton(shape: Shape = CircleShape, scrolls: Boolean = false, fill: Color? = null, onClick: () -> Unit): Modifier = composed {
+    val touch = rememberGlassTouch()
+    swell(touch, 10.dp, 0.2f).glassTouch(touch, scrolls)
+        .then(if (fill == null) Modifier.glass(shape, touch) else Modifier.clip(shape).background(fill))
+        .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)
 }
 
 private fun DrawScope.glow(touch: GlassTouch, light: Boolean) {
@@ -193,11 +233,41 @@ fun Modifier.glass(shape: Shape, touch: GlassTouch? = null): Modifier = composed
     var at by remember { mutableStateOf(Offset.Zero) }
     onGloballyPositioned { at = it.positionInRoot() }.clip(shape).drawBehind {
         val r = 22.dp.toPx()
-        behind.renderEffect = lens?.effect(size, density, base, light, 7.dp.toPx(), 0.46f, 0.76f, size.minDimension * 0.45f, 1f, touch) ?: BlurEffect(r, r, TileMode.Clamp)
-        behind.record { translate(-at.x, -at.y) { drawLayer(source) } }
+        behind.renderEffect = lens?.effect(size, density, base, light, (7f - 4f * (touch?.press ?: 0f).coerceIn(0f, 1f)).dp.toPx(), 0.46f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), 0.76f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), size.minDimension * 0.45f, 1f, 1f + (touch?.press ?: 0f).coerceIn(0f, 1f), touch) ?: BlurEffect(r, r, TileMode.Clamp)
+        behind.record { translate(source.at.x - at.x, source.at.y - at.y) { drawLayer(source.layer) } }
         drawLayer(behind)
         if (lens == null) drawRect(base.copy(alpha = 0.72f))
         touch?.let { glow(it, light) }
+    }
+}
+
+private class Cells(val count: Int) {
+    var strip: LayoutCoordinates? = null
+    val items = arrayOfNulls<LayoutCoordinates>(count)
+
+    fun span(i: Int): Offset? {
+        val s = strip?.takeIf { it.isAttached } ?: return null
+        val c = items[i]?.takeIf { it.isAttached } ?: return null
+        val r = s.localBoundingBoxOf(c, clipBounds = false)
+        return Offset(r.center.x, r.width)
+    }
+
+    fun at(spot: Float): Offset? {
+        val i = spot.coerceIn(0f, count - 1f)
+        val low = span(i.toInt()) ?: return null
+        val high = span((i.toInt() + 1).coerceAtMost(count - 1)) ?: return null
+        return lerp(low, high, i - i.toInt())
+    }
+
+    fun hit(x: Float): Int = (0 until count).minByOrNull { i -> span(i)?.let { (abs(x - it.x) - it.y / 2).coerceAtLeast(0f) } ?: Float.MAX_VALUE } ?: 0
+
+    fun place(x: Float): Float {
+        for (i in 0 until count - 1) {
+            val a = span(i)?.x ?: return 0f
+            val b = span(i + 1)?.x ?: return 0f
+            if (a != b && (x - a) / (b - a) in 0f..1f) return i + (x - a) / (b - a)
+        }
+        return hit(x).toFloat()
     }
 }
 
@@ -207,6 +277,8 @@ fun GlassTabs(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    scroll: ScrollState? = null,
+    buttons: Boolean = false,
     item: @Composable BoxScope.(Int) -> Unit,
 ) {
     val scope = rememberSteadyScope()
@@ -217,55 +289,89 @@ fun GlassTabs(
     val select by rememberUpdatedState(onSelect)
     val now by rememberUpdatedState(selected)
     val source = LocalGlassSource.current
-    val bar = rememberGraphicsLayer()
+    val icons = rememberGraphicsLayer()
     val held = rememberGraphicsLayer()
+    val hot = rememberGraphicsLayer()
+    val ink = Mono.Text
     val lens = remember { lens() }.takeIf { source != null && glassSupported }
     val base = Mono.Elevated
     val lit = Mono.Text.copy(alpha = 0.14f)
     val light = base.luminance() > 0.5f
+    val cells = remember(count) { Cells(count) }
     var at by remember { mutableStateOf(Offset.Zero) }
+    var laid by remember { mutableIntStateOf(0) }
     val settle: (Float) -> Unit = { to -> scope.launch { spot.animateTo(to, spring(dampingRatio = 0.88f, stiffness = 420f)) } }
-    LaunchedEffect(selected) { if (selected >= 0) settle(selected.toFloat()) }
+    LaunchedEffect(selected) {
+        if (selected < 0) return@LaunchedEffect
+        settle(selected.toFloat())
+        if (scroll == null) return@LaunchedEffect
+        withFrameNanos { }
+        val strip = cells.strip ?: return@LaunchedEffect
+        val off = (cells.span(selected)?.x ?: return@LaunchedEffect) - strip.size.width / 2f
+        scroll.animateScrollBy(if (rtl) -off else off)
+    }
 
     fun DrawScope.pill(): Rect {
+        laid
+        scroll?.value
         val pad = 4.dp.toPx()
-        val w = (size.width - pad * 2) / count
-        val i = if (rtl) count - 1 - spot.value else spot.value
+        val cell = cells.at(spot.value) ?: return Rect.Zero
         val stretch = (abs(spot.velocity) * 0.012f).coerceAtMost(0.12f)
         val grow = 7.dp.toPx() * touch.press
-        val wide = w * (1f + stretch) + grow * 2
+        val wide = cell.y * (1f + stretch) + grow * 2
         val tall = (size.height - pad * 2) * (1f - stretch * 0.5f) + grow * 2
-        return Rect(Offset(pad + w * (i + 0.5f) - wide / 2, (size.height - tall) / 2), Size(wide, tall))
+        val left = cell.x - wide / 2
+        val right = cell.x + wide / 2
+        if (scroll == null || touch.press <= 0.01f) return Rect(left, (size.height - tall) / 2, right, (size.height + tall) / 2)
+        val edge = grow - pad
+        val l = left.coerceIn(-edge, size.width - tall)
+        return Rect(l, (size.height - tall) / 2, right.coerceIn(l + tall, maxOf(l + tall, size.width + edge)), (size.height + tall) / 2)
     }
 
     Box(
-        modifier.onGloballyPositioned { at = it.positionInRoot() }.swell(touch).pointerInput(count, rtl) {
+        modifier.onGloballyPositioned { at = it.positionInRoot() }.swell(touch).pointerInput(count, scroll) {
             awaitEachGesture {
                 val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                first.consume()
-                val cell = size.width.toFloat() / count
-                fun place(x: Float) = (x / cell - 0.5f).coerceIn(0f, count - 1f).let { if (rtl) count - 1 - it else it }
-                val tapped = place(first.position.x).roundToInt()
+                val tapped = cells.hit(first.position.x)
+                val slides = scroll == null || scroll.maxValue == 0 || tapped == now
                 var goal = -1
                 var dragged = false
-                touch.down(first.position)
-                if (now < 0) scope.launch { spot.snapTo(tapped.toFloat()) } else settle(tapped.toFloat())
+                var pressed = false
+                fun press() {
+                    pressed = true
+                    touch.down(first.position)
+                    if (now < 0) scope.launch { spot.snapTo(tapped.toFloat()) } else settle(tapped.toFloat())
+                }
+                val soon = if (slides) null else scope.launch { delay(90); press() }
+                if (slides) {
+                    first.consume()
+                    press()
+                }
                 try {
                     while (true) {
                         val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == first.id } ?: break
                         if (!change.pressed) {
+                            val away = buttons && change.position.y !in -40.dp.toPx()..size.height + 40.dp.toPx()
+                            if (!change.isConsumed && !away) goal = if (dragged) cells.place(change.position.x).roundToInt() else tapped
                             change.consume()
-                            goal = if (dragged) place(change.position.x).roundToInt() else tapped
                             break
                         }
                         if (abs(change.position.x - first.position.x) > viewConfiguration.touchSlop) dragged = true
+                        if (!slides) {
+                            if (dragged) break
+                            continue
+                        }
                         touch.move(change.position)
-                        if (dragged) scope.launch { spot.animateTo(place(change.position.x), spring(dampingRatio = 0.8f, stiffness = 1200f)) }
+                        if (dragged) scope.launch { spot.animateTo(cells.place(change.position.x), spring(dampingRatio = 0.8f, stiffness = 1200f)) }
                         change.consume()
                     }
                 } finally {
-                    touch.up()
-                    settle((if (goal >= 0) goal else now).coerceAtLeast(0).toFloat())
+                    soon?.cancel()
+                    if (goal >= 0 && !pressed) press()
+                    if (pressed) {
+                        touch.up()
+                        settle((if (goal >= 0) goal else if (now >= 0) now else tapped).toFloat())
+                    }
                 }
                 if (goal >= 0) select(goal)
             }
@@ -274,36 +380,48 @@ fun GlassTabs(
             val p = touch.press.coerceIn(0f, 1f)
             if (lens == null || source == null || p <= 0.01f) return@drawWithContent
             val spotAt = pill()
-            held.renderEffect = lens.effect(spotAt.size, density, base, light, 0f, 0f, 0f, 5.dp.toPx(), p, null)
+            if (spotAt.width < 1f) return@drawWithContent
+            held.renderEffect = lens.effect(spotAt.size, density, base, light, 0f, 0f, 0f, 9.dp.toPx(), p, 2.6f, null)
             held.setRoundRectOutline(cornerRadius = spotAt.height / 2)
             held.clip = true
+            held.alpha = (p * 4f).coerceAtMost(1f)
             held.topLeft = IntOffset(spotAt.left.roundToInt(), spotAt.top.roundToInt())
+            hot.colorFilter = ColorFilter.tint(ink)
+            hot.record { drawLayer(icons) }
             held.record(size = IntSize(spotAt.width.roundToInt(), spotAt.height.roundToInt())) {
+                drawRect(base)
                 translate(-spotAt.left, -spotAt.top) {
-                    translate(-at.x, -at.y) { drawLayer(source) }
-                    scale(1f + 0.1f * p, spotAt.center) { drawLayer(bar) }
+                    translate(source.at.x - at.x, source.at.y - at.y) { drawLayer(source.layer) }
                 }
-                drawRect(lit.copy(alpha = lit.alpha * maxOf(shown.value, p)))
+                drawRect(base.copy(alpha = 0.5f))
+                drawRect(lit.copy(alpha = lit.alpha * (1f - 0.55f * p)))
+                translate(-spotAt.left, -spotAt.top) { scale(1f + 0.14f * p, spotAt.center) { drawLayer(hot) } }
             }
             drawLayer(held)
         },
     ) {
         Box(
-            Modifier.fillMaxSize().drawWithContent {
-                if (lens == null) return@drawWithContent drawContent()
-                bar.record { this@drawWithContent.drawContent() }
-                drawLayer(bar)
-            }.glass(CircleShape, touch).drawBehind {
-                val a = if (lens != null && touch.press > 0.01f) 0f else maxOf(shown.value, touch.press.coerceIn(0f, 1f))
+            Modifier.fillMaxSize().glass(CircleShape, touch).drawBehind {
                 val r = pill()
+                val a = if (lens != null) (1f - touch.press * 4f).coerceIn(0f, 1f) * shown.value else maxOf(shown.value, touch.press.coerceIn(0f, 1f))
                 drawRoundRect(lit.copy(alpha = lit.alpha * a), r.topLeft, r.size, CornerRadius(r.height / 2))
             },
         ) {
-            Row(Modifier.fillMaxSize().padding(4.dp)) {
+            Row(
+                Modifier.fillMaxSize().drawWithContent {
+                    if (lens == null) return@drawWithContent drawContent()
+                    icons.record { this@drawWithContent.drawContent() }
+                    drawLayer(icons)
+                }.onGloballyPositioned { cells.strip = it }.then(if (scroll != null) Modifier.horizontalScroll(scroll) else Modifier).padding(4.dp),
+            ) {
                 repeat(count) { i ->
                     Box(
-                        Modifier.weight(1f).fillMaxHeight()
-                            .selectable(i == selected, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(i) },
+                        (if (scroll == null) Modifier.weight(1f) else Modifier).fillMaxHeight()
+                            .onGloballyPositioned { cells.items[i] = it; laid++ }
+                            .then(
+                                if (buttons) Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onSelect(i) }
+                                else Modifier.selectable(i == selected, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(i) },
+                            ),
                         contentAlignment = Alignment.Center,
                     ) { item(i) }
                 }
@@ -367,16 +485,18 @@ half4 main(float2 at) {
 """
 
 private interface Lens {
-    fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, touch: GlassTouch?): RenderEffect?
+    fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?): RenderEffect?
 }
 
-private fun lens(): Lens? = if (Build.VERSION.SDK_INT >= 33) runCatching { ShaderLens() }.getOrNull() else null
+private val shared: Lens? by lazy(LazyThreadSafetyMode.NONE) { if (Build.VERSION.SDK_INT >= 33) runCatching { ShaderLens() }.getOrNull() else null }
+
+private fun lens(): Lens? = shared
 
 @RequiresApi(33)
 private class ShaderLens : Lens {
     private val shader = RuntimeShader(LENS)
 
-    override fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, touch: GlassTouch?): RenderEffect? {
+    override fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?): RenderEffect? {
         val round = size.minDimension / 2
         if (round <= 0f) return null
         shader.setFloatUniform("size", size.width, size.height)
@@ -385,7 +505,7 @@ private class ShaderLens : Lens {
         shader.setFloatUniform("strength", strength)
         shader.setFloatUniform("dp", density)
         shader.setFloatUniform("pale", if (light) 1f else 0f)
-        shader.setFloatUniform("shine", if (light) 1.4f else 1f)
+        shader.setFloatUniform("shine", (if (light) 1.4f else 1f) * gleam)
         shader.setFloatUniform("cover", least, most)
         shader.setFloatUniform("finger", touch?.at?.x ?: 0f, touch?.at?.y ?: 0f)
         shader.setFloatUniform("press", touch?.press?.coerceIn(0f, 1f) ?: 0f)

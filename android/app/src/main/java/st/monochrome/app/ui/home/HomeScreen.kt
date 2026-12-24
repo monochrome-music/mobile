@@ -5,6 +5,10 @@ import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.headingCase
 import st.monochrome.app.ui.theme.MonoStyle
 import st.monochrome.app.i18n.savedMixTitle
+import st.monochrome.app.ui.components.GlassPage
+import st.monochrome.app.ui.components.GlassAction
+import st.monochrome.app.ui.components.GlassActions
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -177,88 +181,98 @@ fun HomeScreen(contentPadding: PaddingValues) {
         (fromRecents + extra).take(12)
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item(key = "header") {
-            Row(
-                Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(headingCase(greeting()), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = { mono.openCollection("history") }) { Icon(Icons.Rounded.History, stringResource(R.string.home_history), tint = Mono.Text) }
-                IconButton(onClick = mono.openSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.home_settings), tint = Mono.Text) }
+    val list = rememberLazyListState()
+    GlassPage(
+        greeting(),
+        onBack = null,
+        scrolled = { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 90 },
+        actions = {
+            GlassActions(
+                GlassAction(Icons.Rounded.History, stringResource(R.string.home_history)) { mono.openCollection("history") },
+                GlassAction(Icons.Rounded.Settings, stringResource(R.string.home_settings), mono.openSettings),
+            )
+        },
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = contentPadding) {
+            item(key = "header") {
+                Text(
+                    headingCase(greeting()),
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 124.dp, top = 8.dp, bottom = 12.dp),
+                )
             }
-        }
-        item(key = "tabs") {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(stringResource(R.string.home_tab_home), tab == 0) { tab = 0 }
-                Chip(stringResource(R.string.home_tab_explore), tab == 1) { tab = 1 }
-                if (showPicks) Chip(stringResource(R.string.home_tab_editors_picks), tab == 2) { tab = 2 }
-                Chip(stringResource(R.string.podcasts_title), false) { mono.navigate(PodcastsRoute) }
-                Chip(stringResource(R.string.unreleased_title), false) { mono.navigate(UnreleasedRoute) }
-            }
-        }
-
-        if (tab == 0) {
-            if (shortcuts.isNotEmpty()) item(key = "shortcuts") {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    shortcuts.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pair.forEach { ShortcutTile(it, Modifier.weight(1f)) }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
-                        }
-                    }
+            item(key = "tabs") {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.home_tab_home), tab == 0) { tab = 0 }
+                    Chip(stringResource(R.string.home_tab_explore), tab == 1) { tab = 1 }
+                    if (showPicks) Chip(stringResource(R.string.home_tab_editors_picks), tab == 2) { tab = 2 }
+                    Chip(stringResource(R.string.podcasts_title), false) { mono.navigate(PodcastsRoute) }
+                    Chip(stringResource(R.string.unreleased_title), false) { mono.navigate(UnreleasedRoute) }
                 }
             }
-            if (!hasActivity) {
-                item(key = "welcome") { Welcome() }
-            } else {
-                if (showJump && jump.isNotEmpty()) {
-                    item(key = "jumpHeader") {
-                        ShelfHeader(stringResource(R.string.home_jump_back_in), if (lib.recents.isNotEmpty()) Icons.Rounded.Delete else null, stringResource(R.string.home_clear_recents)) {
-                            mono.library.clearRecents()
-                        }
-                    }
-                    item(key = "jump") {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            items(jump, key = { it.key }) { j ->
-                                MediaCard(j.title, j.subtitle, j.artwork, j.onClick, width = 140.dp, circle = j.circle)
+
+            if (tab == 0) {
+                if (shortcuts.isNotEmpty()) item(key = "shortcuts") {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        shortcuts.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { ShortcutTile(it, Modifier.weight(1f)) }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
                 }
-                if (showSongs) {
-                    item(key = "songsHeader") {
-                        ShelfHeader(stringResource(R.string.home_recommended_songs), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !songs.loading) { feed.refreshSongs() }
+                if (!hasActivity) {
+                    item(key = "welcome") { Welcome() }
+                } else {
+                    if (showJump && jump.isNotEmpty()) {
+                        item(key = "jumpHeader") {
+                            ShelfHeader(stringResource(R.string.home_jump_back_in), if (lib.recents.isNotEmpty()) Icons.Rounded.Delete else null, stringResource(R.string.home_clear_recents)) {
+                                mono.library.clearRecents()
+                            }
+                        }
+                        item(key = "jump") {
+                            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                items(jump, key = { it.key }) { j ->
+                                    MediaCard(j.title, j.subtitle, j.artwork, j.onClick, width = 140.dp, circle = j.circle)
+                                }
+                            }
+                        }
                     }
-                    item(key = "songs") {
-                        SongsShelf(songs, stringResource(R.string.home_songs_empty), stringResource(R.string.home_songs_failed), stringResource(R.string.home_recommended_songs))
+                    if (showSongs) {
+                        item(key = "songsHeader") {
+                            ShelfHeader(stringResource(R.string.home_recommended_songs), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !songs.loading) { feed.refreshSongs() }
+                        }
+                        item(key = "songs") {
+                            SongsShelf(songs, stringResource(R.string.home_songs_empty), stringResource(R.string.home_songs_failed), stringResource(R.string.home_recommended_songs))
+                        }
+                    }
+                    if (showAlbums) {
+                        item(key = "albumsHeader") {
+                            ShelfHeader(stringResource(R.string.home_recommended_albums), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !albums.loading) { feed.refreshAlbums() }
+                        }
+                        item(key = "albums") {
+                            AlbumsShelf(albums, stringResource(R.string.home_albums_empty), stringResource(R.string.home_albums_failed))
+                        }
+                    }
+                    if (showArtists) {
+                        item(key = "artistsHeader") {
+                            ShelfHeader(stringResource(R.string.home_recommended_artists), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !artists.loading) { feed.refreshArtists() }
+                        }
+                        item(key = "artists") {
+                            ArtistsShelf(artists, stringResource(R.string.home_artists_empty), stringResource(R.string.home_artists_failed))
+                        }
                     }
                 }
-                if (showAlbums) {
-                    item(key = "albumsHeader") {
-                        ShelfHeader(stringResource(R.string.home_recommended_albums), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !albums.loading) { feed.refreshAlbums() }
-                    }
-                    item(key = "albums") {
-                        AlbumsShelf(albums, stringResource(R.string.home_albums_empty), stringResource(R.string.home_albums_failed))
-                    }
-                }
-                if (showArtists) {
-                    item(key = "artistsHeader") {
-                        ShelfHeader(stringResource(R.string.home_recommended_artists), Icons.Rounded.Refresh, stringResource(R.string.home_refresh), enabled = !artists.loading) { feed.refreshArtists() }
-                    }
-                    item(key = "artists") {
-                        ArtistsShelf(artists, stringResource(R.string.home_artists_empty), stringResource(R.string.home_artists_failed))
-                    }
-                }
+            } else if (tab == 1) {
+                exploreContent(genres.map { it.id to it.name }, genre, { id ->
+                    if (id == 0) genre = 0 else mono.navigate(GenreRoute(id, genres.firstOrNull { it.id == id }?.name.orEmpty()))
+                }, explore[genre] ?: ExploreFeed())
+            } else {
+                editorsPicks(picks)
             }
-        } else if (tab == 1) {
-            exploreContent(genres.map { it.id to it.name }, genre, { id ->
-                if (id == 0) genre = 0 else mono.navigate(GenreRoute(id, genres.firstOrNull { it.id == id }?.name.orEmpty()))
-            }, explore[genre] ?: ExploreFeed())
-        } else {
-            editorsPicks(picks)
+            item(key = "end") { Spacer(Modifier.height(24.dp)) }
         }
-        item(key = "end") { Spacer(Modifier.height(24.dp)) }
     }
 }
 

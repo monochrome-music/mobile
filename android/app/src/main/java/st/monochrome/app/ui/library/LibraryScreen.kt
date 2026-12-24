@@ -1,5 +1,10 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.components.GlassShelf
+import st.monochrome.app.ui.components.GlassActions
+import st.monochrome.app.ui.components.GlassAction
+import st.monochrome.app.ui.components.GlassTabs
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.AutoAwesome
 import st.monochrome.app.ui.playlist.SmartPlaylistDialog
 import st.monochrome.app.ui.theme.headingCase
@@ -21,7 +26,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -39,7 +43,6 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Person
@@ -47,13 +50,9 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryScrollableTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.flow.collectLatest
@@ -68,7 +67,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -122,47 +120,47 @@ fun LibraryScreen(contentPadding: PaddingValues) {
         return
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(headingCase(stringResource(R.string.library_title)), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = { mono.openCollection("history") }) { Icon(Icons.Rounded.History, stringResource(R.string.collection_history_title), tint = Mono.Text) }
-            IconButton(onClick = mono.openSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.library_settings), tint = Mono.Text) }
-        }
-        PinnedRow()
-        SecondaryScrollableTabRow(
-            selectedTabIndex = pager.currentPage,
-            containerColor = Color.Transparent,
-            contentColor = Mono.Text,
-            edgePadding = 12.dp,
-            minTabWidth = 0.dp,
-            indicator = {
-                TabRowDefaults.SecondaryIndicator(
-                    Modifier.tabIndicatorOffset(pager.currentPage, matchContentSize = true),
-                    color = if (accent == Mono.DefaultAccent) Mono.Text else accent,
-                )
-            },
-            divider = { HorizontalDivider(color = Mono.Divider) },
-        ) {
-            Tabs.forEachIndexed { i, title ->
-                Tab(
-                    selected = pager.currentPage == i,
-                    onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                    selectedContentColor = Mono.Text,
-                    unselectedContentColor = Mono.Muted,
-                    text = { Text(stringResource(title), style = MaterialTheme.typography.titleSmall, maxLines = 1) },
+    GlassShelf(
+        reset = pager.currentPage,
+        top = {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 4.dp).height(56.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(headingCase(stringResource(R.string.library_title)), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+                GlassActions(
+                    GlassAction(Icons.Rounded.History, stringResource(R.string.collection_history_title)) { mono.openCollection("history") },
+                    GlassAction(Icons.Rounded.Settings, stringResource(R.string.library_settings), mono.openSettings),
                 )
             }
-        }
-        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
+            PinnedRow()
+        },
+        bar = {
+            GlassTabs(
+                Tabs.size,
+                pager.targetPage,
+                { scope.launch { pager.animateScrollToPage(it) } },
+                Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(48.dp),
+                scroll = rememberScrollState(),
+            ) { i ->
+                Text(
+                    stringResource(Tabs[i]),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (pager.targetPage == i) Mono.Text else Mono.Muted,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        },
+    ) { room ->
+        val inner = PaddingValues(top = room.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
+        HorizontalPager(pager, Modifier.fillMaxSize(), key = { it }) { page ->
             when (page) {
-                0 -> LikedTracksPage(contentPadding)
-                1 -> AlbumsPage(contentPadding) { folderId = it }
-                2 -> ArtistsPage(contentPadding)
-                3 -> PlaylistsPage(contentPadding) { folderId = it }
-                else -> DownloadsPage(contentPadding)
+                0 -> LikedTracksPage(inner)
+                1 -> AlbumsPage(inner) { folderId = it }
+                2 -> ArtistsPage(inner)
+                3 -> PlaylistsPage(inner) { folderId = it }
+                else -> DownloadsPage(inner)
             }
         }
     }
@@ -196,7 +194,7 @@ private fun AlbumsPage(contentPadding: PaddingValues, openFolder: (String) -> Un
     LazyVerticalGrid(
         GridCells.Adaptive(MonoStyle.card(150.dp)),
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = contentPadding.calculateTopPadding() + 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -228,7 +226,7 @@ private fun ArtistsPage(contentPadding: PaddingValues) {
     LazyVerticalGrid(
         GridCells.Adaptive(MonoStyle.card(104.dp)),
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = contentPadding.calculateTopPadding() + 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
