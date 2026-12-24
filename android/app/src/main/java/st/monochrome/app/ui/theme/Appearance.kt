@@ -7,8 +7,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import st.monochrome.app.R
 import st.monochrome.core.AccentOption
 import st.monochrome.core.ThemeFontsLoader
 import st.monochrome.core.ThemeOption
@@ -56,7 +59,10 @@ object Appearance {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var fontLoader: ThemeFontsLoader? = null
     private var fontJob: Job? = null
-    private val families = HashMap<String, FontFamily>()
+    private val weights = listOf(400 to FontWeight.Normal, 500 to FontWeight.Medium, 600 to FontWeight.SemiBold, 700 to FontWeight.Bold, 800 to FontWeight.ExtraBold)
+    @OptIn(ExperimentalTextApi::class)
+    private val inter = FontFamily(weights.map { (w, weight) -> Font(R.font.inter, weight, variationSettings = FontVariation.Settings(FontVariation.weight(w))) })
+    private val families = hashMapOf(DEFAULT_FONT to inter)
 
     private var prefs: SharedPreferences? = null
     val themes: List<ThemeOption> by lazy { themeOptions() }
@@ -82,9 +88,9 @@ object Appearance {
         private set
     var saved by mutableStateOf<List<ThemeSpec>>(emptyList())
         private set
-    var bodyFont by mutableStateOf<FontFamily?>(null)
+    var bodyFont by mutableStateOf<FontFamily?>(inter)
         private set
-    var displayFont by mutableStateOf<FontFamily?>(null)
+    var displayFont by mutableStateOf<FontFamily?>(inter)
         private set
 
     val spec: ThemeSpec? get() = if (theme == CUSTOM) custom else null
@@ -148,15 +154,11 @@ object Appearance {
         val s = spec
         val loader = fontLoader
         fontJob?.cancel()
-        if (loader == null) {
-            bodyFont = null
-            displayFont = null
-            return
-        }
-        val body = s?.fonts?.body ?: DEFAULT_FONT
+        val body = s?.fonts?.body.orEmpty().ifBlank { DEFAULT_FONT }
         val display = s?.fonts?.display.orEmpty().ifBlank { body }
         bodyFont = families[body]
         displayFont = families[display]
+        if (loader == null || (bodyFont != null && displayFont != null)) return
         fontJob = scope.launch {
             val b = family(loader, body)
             bodyFont = b
@@ -167,7 +169,7 @@ object Appearance {
     private suspend fun family(loader: ThemeFontsLoader, name: String): FontFamily? {
         if (name.isBlank()) return null
         families[name]?.let { return it }
-        val fonts = listOf(400 to FontWeight.Normal, 500 to FontWeight.Medium, 600 to FontWeight.SemiBold, 700 to FontWeight.Bold, 800 to FontWeight.ExtraBold).mapNotNull { (w, weight) ->
+        val fonts = weights.mapNotNull { (w, weight) ->
             val path = runCatching { loader.fontFile(name, w.toUInt()) }.getOrNull() ?: return@mapNotNull null
             withContext(Dispatchers.IO) { runCatching { Font(File(path), weight) }.getOrNull() }
         }

@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.runtime.monotonicFrameClock
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -89,6 +92,26 @@ fun Modifier.glassSource(layer: GraphicsLayer): Modifier = if (!glassSupported) 
     drawLayer(layer)
 }
 
+private class SteadyClock(private val source: MonotonicFrameClock) : MonotonicFrameClock {
+    private var last = 0L
+    private var steady = 0L
+
+    override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = source.withFrameNanos { now ->
+        if (now != last) {
+            steady += (now - last).coerceIn(0L, 24_000_000L)
+            last = now
+        }
+        onFrame(steady)
+    }
+}
+
+@OptIn(ExperimentalComposeApi::class)
+@Composable
+private fun rememberSteadyScope(): CoroutineScope {
+    val scope = rememberCoroutineScope()
+    return remember { CoroutineScope(scope.coroutineContext + SteadyClock(scope.coroutineContext.monotonicFrameClock)) }
+}
+
 @Stable
 class GlassTouch(private val scope: CoroutineScope) {
     private val spring = Animatable(0f)
@@ -122,7 +145,7 @@ class GlassTouch(private val scope: CoroutineScope) {
 
 @Composable
 fun rememberGlassTouch(): GlassTouch {
-    val scope = rememberCoroutineScope()
+    val scope = rememberSteadyScope()
     return remember { GlassTouch(scope) }
 }
 
@@ -186,8 +209,8 @@ fun GlassTabs(
     modifier: Modifier = Modifier,
     item: @Composable BoxScope.(Int) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val touch = rememberGlassTouch()
+    val scope = rememberSteadyScope()
+    val touch = remember { GlassTouch(scope) }
     val spot = remember { Animatable(selected.coerceAtLeast(0).toFloat()) }
     val shown = animateFloatAsState(if (selected >= 0) 1f else 0f, tween(220), label = "pill")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
