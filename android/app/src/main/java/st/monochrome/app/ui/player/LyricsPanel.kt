@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.GlassMenu
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -49,7 +50,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -247,7 +247,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                 Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.lyrics_options), tint = Color.White.copy(alpha = 0.85f)) }
-                            DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = Mono.Raised) {
+                            GlassMenu(menu, onDismissRequest = { menu = false }) {
                                 if (synced != null) {
                                     Text(
                                         stringResource(R.string.lyrics_sync_offset, String.format(LocalConfiguration.current.locales[0], "%+.1f", offset / 1000.0)),

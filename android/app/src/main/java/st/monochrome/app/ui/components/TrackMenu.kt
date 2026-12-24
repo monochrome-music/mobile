@@ -33,7 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -85,12 +84,7 @@ fun TrackMenuSheet(track: Track, onDismiss: () -> Unit) {
         onDismiss()
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheet,
-        containerColor = Mono.Raised,
-        dragHandle = null,
-    ) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
             Row(Modifier.clickable { act { mono.openTrack(track.id) } }.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Artwork(track.cover, Modifier.size(52.dp), radius = 4.dp)

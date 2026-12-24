@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.components.GlassSheet
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
 import st.monochrome.app.ui.components.GlassAction
@@ -48,7 +49,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -181,7 +181,7 @@ fun PlaylistMenuSheet(playlistId: String, onDismiss: () -> Unit) {
     val current = state.folderOf(playlist.id)
     val pinned = playlist.id in state.pinned
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 PlaylistCover(playlist, Modifier.size(48.dp))
@@ -298,7 +298,7 @@ private fun AddToFolderSheet(folder: UserFolder, onDismiss: () -> Unit) {
     }
     val chosen = remember { mutableStateListOf<String>() }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.folders_add_to, folder.name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -355,7 +355,7 @@ private fun FolderAlbumsSheet(folder: UserFolder, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val chosen = remember { mutableStateListOf<String>().apply { addAll(folder.albums) } }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.folders_add_to, folder.name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.clickable
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -229,7 +229,7 @@ private fun <T> Choice(label: String, options: List<T>, name: (T) -> String, ena
             Text(label, color = Mono.Text)
             Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.padding(start = 4.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Mono.Raised) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { o ->
                 DropdownMenuItem(text = { Text(name(o), color = Mono.Text) }, onClick = {
                     open = false

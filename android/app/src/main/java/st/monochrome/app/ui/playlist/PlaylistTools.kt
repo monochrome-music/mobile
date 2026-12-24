@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -153,7 +153,7 @@ private fun PlaylistToolbar(tools: PlaylistTools, playlistId: String) {
                     tint = if (tools.sort == PlaylistSort.CUSTOM) Mono.Muted else Mono.Text,
                 )
             }
-            DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Mono.Raised) {
+            GlassMenu(open, onDismissRequest = { open = false }) {
                 PlaylistSort.entries.forEach { s ->
                     DropdownMenuItem(
                         text = { Text(stringResource(s.labelRes)) },

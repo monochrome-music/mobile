@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.GlassSheet
+import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.material.icons.outlined.Bedtime
 import android.content.res.Resources
 import android.os.SystemClock
@@ -34,13 +36,11 @@ import androidx.compose.material.icons.rounded.BedtimeOff
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -127,7 +127,7 @@ fun PlaybackQuickControls() {
             Indicator(c.speed != 1f, Modifier.clickable { speedMenu = true }) {
                 Text(speedLabel(c.speed, res), style = MaterialTheme.typography.labelLarge, color = tint(c.speed != 1f))
             }
-            DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }, containerColor = Mono.Raised) {
+            GlassMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
                 SPEEDS.forEach { s ->
                     DropdownMenuItem(
                         text = { Text(speedLabel(s, res), color = Mono.Text) },
@@ -193,7 +193,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
         done(res.getString(R.string.player_sleep_set_for, sleepMinutesLabel(m, res)))
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text(stringResource(R.string.player_sleep_timer), style = MaterialTheme.typography.titleMedium)

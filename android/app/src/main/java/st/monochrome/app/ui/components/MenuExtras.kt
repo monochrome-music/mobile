@@ -35,9 +35,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -167,11 +165,7 @@ fun TrackInfoSheet(track: Track, onDismiss: () -> Unit) {
     val album = page?.album
     val full = page?.tracks?.firstOrNull { it.id == track.id } ?: track
     val quality = mono.container.resolver.info(track.id)?.label ?: stringResource(mono.container.streaming.now.labelRes)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Mono.Raised,
-    ) {
+    GlassSheet(onDismissRequest = onDismiss, handle = true) {
         SelectionContainer {
             Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Text(track.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -237,12 +231,7 @@ fun EntityMenuButton(target: EntityTarget) {
 fun PodcastMenuButton(show: PodcastShow) {
     var open by remember { mutableStateOf(false) }
     MoreButton { open = true }
-    if (open) ModalBottomSheet(
-        onDismissRequest = { open = false },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Mono.Raised,
-        dragHandle = null,
-    ) {
+    if (open) GlassSheet(onDismissRequest = { open = false }) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Artwork(CoverArt.of(show.image, album = show.id), Modifier.size(52.dp), radius = 4.dp)
@@ -282,12 +271,7 @@ fun EntityMenuSheet(target: EntityTarget, onDismiss: () -> Unit) {
         block()
         onDismiss()
     }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Mono.Raised,
-        dragHandle = null,
-    ) {
+    GlassSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Artwork((target as? EntityTarget.OfAlbum)?.album?.cover ?: target.cover, Modifier.size(52.dp), radius = 4.dp, circle = target.kind == "artist")

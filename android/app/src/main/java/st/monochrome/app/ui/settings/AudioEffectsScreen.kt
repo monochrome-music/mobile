@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
 import androidx.compose.foundation.Canvas
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -183,7 +183,7 @@ private fun <T> FxMenu(title: String, options: List<Pair<T, String>>, selected: 
                 Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.size(14.dp))
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Mono.Raised) {
+        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (v, label) ->
                 DropdownMenuItem(
                     text = { Text(label, color = Mono.Text) },

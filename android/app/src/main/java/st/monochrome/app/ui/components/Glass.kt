@@ -3,6 +3,9 @@ package st.monochrome.app.ui.components
 import android.graphics.RuntimeShader
 import android.os.Build
 import android.os.SystemClock
+import android.view.View
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.geometry.lerp
@@ -93,14 +96,17 @@ import st.monochrome.app.ui.theme.MonoStyle
 import android.graphics.RenderEffect as AndroidRenderEffect
 
 @Stable
-class GlassSource(val layer: GraphicsLayer) {
+class GlassSource(val layer: GraphicsLayer, val view: View, val idle: Boolean) {
     var at by mutableStateOf(Offset.Zero)
+    var users by mutableIntStateOf(0)
+    var tick by mutableIntStateOf(0)
 }
 
 @Composable
-fun rememberGlassSource(): GlassSource {
+fun rememberGlassSource(idle: Boolean = false): GlassSource {
     val layer = rememberGraphicsLayer()
-    return remember(layer) { GlassSource(layer) }
+    val view = LocalView.current
+    return remember(layer, view) { GlassSource(layer, view, idle) }
 }
 
 val LocalGlassSource = staticCompositionLocalOf<GlassSource?> { null }
@@ -108,9 +114,12 @@ val LocalGlassSource = staticCompositionLocalOf<GlassSource?> { null }
 val glassSupported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && MonoStyle.blur
 
 fun Modifier.glassSource(source: GlassSource): Modifier = if (!glassSupported) this else onGloballyPositioned { source.at = it.positionInRoot() }.drawWithContent {
+    val used = source.users > 0
+    if (source.idle && !used) return@drawWithContent drawContent()
     source.layer.compositingStrategy = CompositingStrategy.Offscreen
     source.layer.record { this@drawWithContent.drawContent() }
     drawLayer(source.layer)
+    if (used) Snapshot.withoutReadObservation { source.tick++ }
 }
 
 class SteadyClock(private val source: MonotonicFrameClock, private val most: Long = 24_000_000L) : MonotonicFrameClock {
@@ -211,7 +220,7 @@ fun Modifier.glassButton(shape: Shape = CircleShape, scrolls: Boolean = false, f
         .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)
 }
 
-private fun DrawScope.glow(touch: GlassTouch, light: Boolean) {
+internal fun DrawScope.glow(touch: GlassTouch, light: Boolean) {
     val p = touch.press.coerceIn(0f, 1f)
     if (p <= 0.01f) return
     val c = Color.White
@@ -460,6 +469,7 @@ private const val LENS = """
 uniform shader content;
 uniform float2 size;
 uniform float bevel;
+uniform float corner;
 uniform float thick;
 uniform float dp;
 uniform float shine;
@@ -478,7 +488,7 @@ float carry(float slope, float height, float index) {
 
 half4 main(float2 at) {
     float2 mid = size * 0.5;
-    float round = min(mid.x, mid.y);
+    float round = corner;
     float2 from = at - mid;
     float2 off = from - clamp(from, round - mid, mid - round);
     float far = length(off);
@@ -510,21 +520,22 @@ half4 main(float2 at) {
 }
 """
 
-private interface Lens {
-    fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?): RenderEffect?
+internal interface Lens {
+    fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?, corner: Float = size.minDimension / 2): RenderEffect?
 }
 
 private val shared: Lens? by lazy(LazyThreadSafetyMode.NONE) { if (Build.VERSION.SDK_INT >= 33) runCatching { ShaderLens() }.getOrNull() else null }
 
-private fun lens(): Lens? = shared
+internal fun lens(): Lens? = shared
 
 @RequiresApi(33)
 private class ShaderLens : Lens {
     private val shader = RuntimeShader(LENS)
 
-    override fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?): RenderEffect? {
-        val round = size.minDimension / 2
+    override fun effect(size: Size, density: Float, tint: Color, light: Boolean, blur: Float, least: Float, most: Float, thick: Float, strength: Float, gleam: Float, touch: GlassTouch?, corner: Float): RenderEffect? {
+        val round = minOf(corner, size.minDimension / 2)
         if (round <= 0f) return null
+        shader.setFloatUniform("corner", round)
         shader.setFloatUniform("size", size.width, size.height)
         shader.setFloatUniform("bevel", minOf(18f * density, round))
         shader.setFloatUniform("thick", thick)

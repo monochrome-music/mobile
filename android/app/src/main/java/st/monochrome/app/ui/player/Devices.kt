@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.GlassSheet
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material.icons.outlined.Speaker
 import st.monochrome.app.ui.components.PressButton
@@ -22,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
-import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.TabletAndroid
@@ -31,9 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -105,7 +103,7 @@ fun DevicesSheet(onDismiss: () -> Unit) {
         onDispose { finder.stop() }
     }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised, dragHandle = null) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.devices_play_on_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(20.dp))
             HorizontalDivider(color = Mono.Divider)

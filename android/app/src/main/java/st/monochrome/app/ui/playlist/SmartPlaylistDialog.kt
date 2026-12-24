@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -123,7 +123,7 @@ private fun Choice(value: String, options: List<String>, label: (String) -> Int,
             )
             if (options.size > 1) Icon(Icons.Rounded.ExpandMore, null, tint = Mono.Muted, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Mono.Raised) {
+        GlassMenu(open, onDismissRequest = { open = false }) {
             options.forEach { o ->
                 DropdownMenuItem(
                     text = { Text(stringResource(label(o))) },

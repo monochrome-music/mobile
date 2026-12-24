@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.GlassSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,7 +49,7 @@ import st.monochrome.core.LyricsSync
 @Composable
 fun LyricsProvidersSheet(onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet, handle = true) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.lyrics_providers), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             LyricsProvidersList()
@@ -64,7 +64,7 @@ fun LyricsSourcesSheet(track: Track, onPick: (Lyrics) -> Unit, onDismiss: () -> 
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var sources by remember(track.id) { mutableStateOf<List<LyricsSource>?>(null) }
     LaunchedEffect(track.id) { sources = api.sources(track) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet, handle = true) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.lyrics_switch), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             val found = sources

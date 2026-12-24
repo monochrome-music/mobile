@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.artist
 
+import st.monochrome.app.ui.components.GlassSheet
+import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,12 +32,10 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -174,7 +174,7 @@ private fun LinksRow(links: List<SocialLink>) {
             var expanded by remember { mutableStateOf(false) }
             Box {
                 LinkChip(g.first().label, g.size) { if (g.size == 1) open(g.first().url) else expanded = true }
-                DropdownMenu(expanded, onDismissRequest = { expanded = false }, containerColor = Mono.Raised) {
+                GlassMenu(expanded, onDismissRequest = { expanded = false }) {
                     g.forEach { l -> DropdownMenuItem(text = { Text(l.text) }, onClick = { expanded = false; open(l.url) }) }
                 }
             }
@@ -186,7 +186,7 @@ private fun LinksRow(links: List<SocialLink>) {
                     Modifier.height(34.dp).width(40.dp).clip(CircleShape).background(Mono.Elevated).clickable { expanded = true },
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.artist_more_links), tint = Mono.Text) }
-                DropdownMenu(expanded, onDismissRequest = { expanded = false }, containerColor = Mono.Raised) {
+                GlassMenu(expanded, onDismissRequest = { expanded = false }) {
                     rest.flatten().forEach { l ->
                         DropdownMenuItem(
                             text = { Text(if (l.service == "web") l.text else l.label) },
@@ -288,7 +288,7 @@ internal fun LazyListScope.discographyButton(onClick: () -> Unit) {
 @Composable
 internal fun BioSheet(name: String, bio: String, source: String?, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet, handle = true) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.artist_biography), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
@@ -320,7 +320,7 @@ internal fun DiscographySheet(artist: Artist, onDismiss: () -> Unit) {
         runCatching { mono.container.pages.discography(artist.id) }.onSuccess { disco = it }.onFailure { failed = true }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Mono.Raised) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheet, handle = true) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.artist_discography_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(6.dp))

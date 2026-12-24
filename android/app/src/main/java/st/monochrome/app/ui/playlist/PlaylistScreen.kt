@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -49,7 +50,6 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -262,7 +262,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                             if (!reorder) Box {
                                 var more by remember { mutableStateOf(false) }
                                 IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) }
-                                DropdownMenu(more, onDismissRequest = { more = false }, containerColor = Mono.Raised) {
+                                GlassMenu(more, onDismissRequest = { more = false }) {
                                     if (manual) DropdownMenuItem(
                                         text = { Text(stringResource(if (shared == null) R.string.collab_action else if (mine) R.string.collab_people_and_link else R.string.collab_people_only)) },
                                         leadingIcon = { Icon(Icons.Rounded.GroupAdd, null, tint = Mono.Muted) },

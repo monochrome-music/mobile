@@ -1,6 +1,7 @@
 package st.monochrome.app.ui
 
 import st.monochrome.app.ui.components.rememberGlassSource
+import st.monochrome.app.ui.components.LocalGlassStage
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -311,10 +312,12 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
         else -> 88.dp
     }
     val backdrop = rememberGlassSource()
+    val playing = rememberGlassSource(idle = true)
+    val playerOpen = expanded && playerState.active
     val contentPadding = PaddingValues(bottom = bottomPad)
 
     val side = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-    CompositionLocalProvider(LocalMono provides actions, LocalAccent provides accent, LocalGlassSource provides backdrop) {
+    CompositionLocalProvider(LocalMono provides actions, LocalAccent provides accent, LocalGlassSource provides backdrop, LocalGlassStage provides if (playerOpen) playing else backdrop) {
         Box(Modifier.fillMaxSize().background(Mono.Black)) {
             NavHost(
                 nav,
@@ -395,7 +398,7 @@ fun MonoRoot(container: AppContainer, player: PlayerConnection, openPlayer: Muta
                 enter = slideInVertically(tween(320)) { it } + fadeIn(tween(200)),
                 exit = slideOutVertically(tween(280)) { it } + fadeOut(tween(280)),
             ) {
-                CompositionLocalProvider(LocalContentColor provides Color.White) { FullPlayer(onCollapse = { expanded = false }) }
+                CompositionLocalProvider(LocalContentColor provides Color.White, LocalGlassStage provides playing) { Box(Modifier.fillMaxSize().glassSource(playing)) { FullPlayer(onCollapse = { expanded = false }) } }
             }
 
             ChallengeHost(
