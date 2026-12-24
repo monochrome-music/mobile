@@ -76,11 +76,8 @@ struct FullPlayer: View {
                         TopBar(track: track)
                         panels(track)
                             .frame(maxHeight: .infinity)
-                        if let remote = devices.remote {
-                            RemoteCard(remote: remote)
-                        } else {
-                            SeekBar()
-                        }
+                        if devices.remote == nil || devices.casting != nil { SeekBar() }
+                        if let remote = devices.remote { RemoteCard(remote: remote) }
                         Controls()
                         HStack {
                             ToggleIcon(icon: "quote.bubble", active: router.panel == .lyrics) { switchPanel(.lyrics) }

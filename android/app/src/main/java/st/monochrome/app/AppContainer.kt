@@ -90,7 +90,7 @@ class AppContainer(private val context: Context) {
     val offline = Offline(context, downloads)
     val exporter = Exporter(context, core)
     val downloadFolder = DownloadFolder(context, core, downloads)
-    val connect = DeviceConnect(context, core.connect())
+    val connect = DeviceConnect(context, core.connect(), core.cast()) { streaming.now.name.lowercase() }
     val updater = Updater(context, http)
 
     init {

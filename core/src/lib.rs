@@ -4,6 +4,7 @@ mod account;
 mod audio;
 mod automix;
 mod blocking;
+mod cast;
 mod appearance;
 mod catalog;
 mod community_themes;
@@ -54,6 +55,7 @@ pub use automix::{
 };
 pub use blocking::{BlockedArtist, BlockedContent, BlockedEntry, Blocking};
 pub use appearance::*;
+pub use cast::{Cast, CastDevice, CastEnd, CastListener, CastStatus};
 pub use catalog::*;
 pub use community_themes::{CommunitySort, CommunityTheme, CommunityThemePage};
 pub use custom_covers::{cover_key, CoverKind, CustomCovers, CustomCoversState};
@@ -143,6 +145,7 @@ pub struct MonoCore {
     home: Arc<Home>,
     downloads: Arc<Downloads>,
     connect: Arc<connect::Connect>,
+    cast: Arc<Cast>,
     custom_covers: Arc<CustomCovers>,
     smart: Arc<SmartPlaylists>,
     shared: Arc<SharedPlaylists>,
@@ -183,7 +186,8 @@ impl MonoCore {
         let connect = connect::Connect::new(account.clone());
         let custom_covers = Arc::new(CustomCovers::new(&ctx.data_dir, listener.clone()));
         let smart = Arc::new(SmartPlaylists::new(ctx.file("listening.json"), library.clone(), playlists.clone()));
-        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, custom_covers, smart, shared })
+        let cast = Cast::new(streams.clone(), library.clone(), recommendations.clone(), smart.clone());
+        Arc::new(MonoCore { ctx, settings, listener, catalog, podcasts, unreleased, theme_fonts, session, streams, lyrics, library, playlists, recommendations, account, sync, home, downloads, connect, cast, custom_covers, smart, shared })
     }
 
     pub fn catalog(&self) -> Arc<Catalog> {
@@ -220,6 +224,10 @@ impl MonoCore {
 
     pub fn playlists(&self) -> Arc<Playlists> {
         self.playlists.clone()
+    }
+
+    pub fn cast(&self) -> Arc<Cast> {
+        self.cast.clone()
     }
 
     pub fn smart(&self) -> Arc<SmartPlaylists> {

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         vm.container.sync.refreshIfStale()
         vm.container.connect.reconnect()
+        vm.container.connect.resumeCast()
         vm.container.shared.setActive(true)
         vm.container.updater.onResume()
         vm.container.updater.checkIfDue()
@@ -63,6 +65,18 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         vm.container.shared.setActive(false)
         super.onStop()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val step = when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> 0.05
+            KeyEvent.KEYCODE_VOLUME_DOWN -> -0.05
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        val connect = vm.container.connect
+        val volume = connect.casting.value?.playback?.volume ?: return super.onKeyDown(keyCode, event)
+        connect.command("volume", (volume + step).coerceIn(0.0, 1.0))
+        return true
     }
 
     private fun handle(intent: Intent?) {

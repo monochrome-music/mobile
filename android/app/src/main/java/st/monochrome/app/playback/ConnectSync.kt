@@ -5,6 +5,8 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import st.monochrome.app.AppContainer
 import st.monochrome.core.ConnectPlayback
@@ -23,10 +25,11 @@ class ConnectSync(private val player: Player, private val container: AppContaine
     fun attach() {
         player.addListener(listener)
         connect.receiver = this
+        scope.launch { connect.casting.map { it != null }.distinctUntilChanged().collect { if (it) player.stop() } }
         scope.launch {
             while (true) {
                 delay(10_000)
-                if (player.isPlaying && connect.active) snapshot()?.let { connect.report(it, false) }
+                if (player.isPlaying && connect.active && connect.casting.value == null) snapshot()?.let { connect.report(it, false) }
             }
         }
     }
@@ -46,6 +49,15 @@ class ConnectSync(private val player: Player, private val container: AppContaine
         wasPlaying = playing
         lastId = id
         lastIndex = index
+        if (connect.casting.value != null) {
+            if (started) {
+                val p = snapshot()
+                player.pause()
+                player.stop()
+                if (p != null) connect.playLocal(p, "${player.currentMediaItem?.uid}:$index")
+            }
+            return
+        }
         if (!changed || SystemClock.uptimeMillis() < applyingUntil) return
         val p = snapshot() ?: return
         connect.report(p, started && !connect.active)
