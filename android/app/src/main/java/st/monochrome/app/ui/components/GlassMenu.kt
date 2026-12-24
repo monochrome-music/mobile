@@ -91,21 +91,21 @@ private fun stage(): GlassSource? {
     return stage
 }
 
-private fun DrawScope.pane(source: GlassSource?, behind: GraphicsLayer, at: Offset, r: Rect, corner: Float, base: Color) {
+private fun DrawScope.pane(source: GlassSource?, behind: GraphicsLayer, at: Offset, r: Rect, corner: Float, base: Color, deep: Boolean = false) {
     if (source == null || r.width < 1f || r.height < 1f) return drawRect(base, r.topLeft, r.size)
     source.tick
     val light = base.luminance() > 0.5f
     val lens = lens()
     val soft = 22.dp.toPx()
-    behind.renderEffect = lens?.effect(r.size, density, base, light, 9.dp.toPx(), 0.5f, 0.78f, 30.dp.toPx(), 1f, 1.15f, null, corner) ?: BlurEffect(soft, soft, TileMode.Clamp)
+    behind.renderEffect = lens?.effect(r.size, density, base, light, 9.dp.toPx(), if (deep) 0.72f else 0.5f, if (deep) 0.93f else 0.78f, 30.dp.toPx(), 1f, 1.15f, null, corner) ?: BlurEffect(soft, soft, TileMode.Clamp)
     behind.record(size = IntSize(r.width.roundToInt().coerceAtLeast(1), r.height.roundToInt().coerceAtLeast(1))) {
         translate(source.at.x - at.x - r.left, source.at.y - at.y - r.top) { drawLayer(source.layer) }
     }
     translate(r.left, r.top) { drawLayer(behind) }
-    if (lens == null) drawRect(base.copy(alpha = 0.76f), r.topLeft, r.size)
+    if (lens == null) drawRect(base.copy(alpha = if (deep) 0.88f else 0.76f), r.topLeft, r.size)
 }
 
-private class Spot(private val room: Int, private val edge: Int, private val top: Int, private val bottom: Int) : PopupPositionProvider {
+private class Spot(private val centered: Boolean, private val room: Int, private val edge: Int, private val top: Int, private val bottom: Int) : PopupPositionProvider {
     var at by mutableStateOf(Offset.Zero)
         private set
     var from by mutableStateOf(Rect.Zero)
@@ -115,7 +115,7 @@ private class Spot(private val room: Int, private val edge: Int, private val top
         val w = popupContentSize.width - room * 2
         val h = popupContentSize.height - room * 2
         val low = windowSize.height - bottom - edge
-        val x = (if (anchorBounds.center.x > windowSize.width / 2) anchorBounds.right - w else anchorBounds.left)
+        val x = (if (centered) anchorBounds.center.x - w / 2 else if (anchorBounds.center.x > windowSize.width / 2) anchorBounds.right - w else anchorBounds.left)
             .coerceIn(edge, (windowSize.width - edge - w).coerceAtLeast(edge))
         val y = (if (anchorBounds.top + h <= low) anchorBounds.top else anchorBounds.bottom - h).coerceIn(top + edge, (low - h).coerceAtLeast(top + edge))
         at = Offset(x.toFloat(), y.toFloat())
@@ -135,7 +135,7 @@ private class Cut(private val r: Rect, private val corner: Float) : Shape {
 }
 
 @Composable
-fun GlassMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun GlassMenu(expanded: Boolean, onDismissRequest: () -> Unit, centered: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val grown = remember { Animatable(0f) }
     LaunchedEffect(expanded) {
         if (expanded) grown.animateTo(1f, spring(0.78f, 360f)) else grown.animateTo(0f, spring(1f, 900f, 0.005f))
@@ -146,7 +146,7 @@ fun GlassMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
     val high = LocalWindowInfo.current.containerSize.height
-    val spot = remember(density, high) { with(density) { Spot(18.dp.roundToPx(), 12.dp.roundToPx(), insets.getTop(this), insets.getBottom(this)) } }
+    val spot = remember(density, high, centered) { with(density) { Spot(centered, 18.dp.roundToPx(), 12.dp.roundToPx(), insets.getTop(this), insets.getBottom(this)) } }
     val tallest = with(density) { (high - insets.getTop(this) - insets.getBottom(this)).toDp() - 24.dp }
     Popup(spot, onDismissRequest, PopupProperties(focusable = true, clippingEnabled = false)) {
         val behind = rememberGraphicsLayer()
@@ -198,6 +198,9 @@ fun GlassSheet(
     onDismissRequest: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     handle: Boolean = false,
+    base: Color = Mono.Elevated,
+    contentColor: Color = Mono.Text,
+    deep: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val source = stage()
@@ -210,22 +213,21 @@ fun GlassSheet(
         sheetState = sheetState,
         shape = RectangleShape,
         containerColor = Color.Transparent,
-        contentColor = Mono.Text,
+        contentColor = contentColor,
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0) },
     ) {
-        Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp).heightIn(max = tallest).fillMaxWidth().glassPane(source, 32.dp).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
+        Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp).heightIn(max = tallest).fillMaxWidth().glassPane(source, 32.dp, base, deep).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
             if (handle) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
-            content()
+            CompositionLocalProvider(LocalGlassSource provides null) { content() }
         }
     }
 }
 
-private fun Modifier.glassPane(source: GlassSource?, corner: Dp): Modifier = composed {
+private fun Modifier.glassPane(source: GlassSource?, corner: Dp, base: Color, deep: Boolean): Modifier = composed {
     val behind = rememberGraphicsLayer()
-    val base = Mono.Elevated
     var at by remember { mutableStateOf(Offset.Zero) }
     onGloballyPositioned { at = it.positionInWindow() }.clip(RoundedCornerShape(corner)).drawBehind {
-        pane(source, behind, at, Rect(Offset.Zero, size), corner.toPx().coerceAtMost(size.minDimension / 2), base)
+        pane(source, behind, at, Rect(Offset.Zero, size), corner.toPx().coerceAtMost(size.minDimension / 2), base, deep)
     }
 }

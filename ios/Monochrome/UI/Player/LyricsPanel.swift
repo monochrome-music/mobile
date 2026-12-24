@@ -496,9 +496,11 @@ private struct WordFlow: View {
     let lit: Bool
     let pos: Double
     var litScale: Double = 1
+    @Environment(\.layoutDirection) private var screen
 
     var body: some View {
-        FlowLayout(alignEnd: alignEnd, lineHeight: lineHeight) {
+        let reading = readingDirection
+        FlowLayout(alignEnd: alignEnd == (reading == screen), lineHeight: lineHeight) {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 HStack(spacing: 0) {
                     ForEach(Array(group.enumerated()), id: \.offset) { _, w in
@@ -507,6 +509,19 @@ private struct WordFlow: View {
                 }
             }
         }
+        .environment(\.layoutDirection, reading)
+    }
+
+    private var readingDirection: LayoutDirection {
+        for w in words {
+            for c in w.text.unicodeScalars where c.properties.isAlphabetic {
+                switch c.value {
+                case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFF: return .rightToLeft
+                default: return .leftToRight
+                }
+            }
+        }
+        return screen
     }
 
     private var groups: [[LyricWord]] {
@@ -531,6 +546,7 @@ private struct LitWord: View {
     let lit: Bool
     let litScale: Double
     let pos: Double
+    @Environment(\.layoutDirection) private var reading
 
     var body: some View {
         let span = Double(max(word.endMs - word.startMs, 1))
@@ -553,6 +569,8 @@ private struct LitWord: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .environment(\.layoutDirection, .leftToRight)
+                        .scaleEffect(x: reading == .rightToLeft ? -1 : 1)
                     }
                     .opacity(lit ? litScale : 0)
                     .animation(.easeOut(duration: lit ? 0.12 : 0.6), value: lit)

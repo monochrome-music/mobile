@@ -4,28 +4,30 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
+import st.monochrome.app.ui.components.ClearButton
+import st.monochrome.app.ui.components.ClearGroup
+import st.monochrome.app.ui.components.GlassMenu
+import st.monochrome.app.ui.components.LocalGlassSource
 import st.monochrome.app.ui.components.PressButton
+import st.monochrome.app.ui.components.glassSource
+import st.monochrome.app.ui.components.rememberGlassSource
+import st.monochrome.app.ui.theme.Mono
+import androidx.compose.foundation.layout.widthIn
 import st.monochrome.app.data.cover
 import st.monochrome.app.data.labelRes
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -43,8 +45,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -68,8 +68,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
@@ -81,8 +79,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -94,13 +90,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -115,10 +107,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -144,7 +133,6 @@ import st.monochrome.app.ui.mix.RadioLoadingLabel
 import st.monochrome.app.ui.components.Artwork
 import st.monochrome.app.ui.components.ExplicitBadge
 import st.monochrome.app.ui.theme.LocalAccent
-import st.monochrome.app.ui.theme.darken
 
 private enum class Panel { Art, Lyrics, Queue }
 
@@ -212,8 +200,9 @@ fun FullPlayer(onCollapse: () -> Unit) {
             }
             .background(Color.Black),
     ) {
-        AnimatedBackdrop(track.cover, accent, state.isPlaying)
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        val art = rememberGlassSource()
+        Box(Modifier.fillMaxSize().glassSource(art)) { AnimatedBackdrop(track.cover, accent, state.isPlaying) }
+        CompositionLocalProvider(LocalGlassSource provides art) { Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TopBar(track, state, onCollapse)
             SharedTransitionLayout(Modifier.weight(1f).fillMaxWidth()) {
                 AnimatedContent(
@@ -252,18 +241,22 @@ fun FullPlayer(onCollapse: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ToggleIcon(LyricsBubble, stringResource(R.string.player_lyrics), panel == Panel.Lyrics) {
-                    panel = if (panel == Panel.Lyrics) Panel.Art else Panel.Lyrics
+                ClearGroup(room = 0.dp) {
+                    ToggleIcon(LyricsBubble, stringResource(R.string.player_lyrics), panel == Panel.Lyrics) {
+                        panel = if (panel == Panel.Lyrics) Panel.Art else Panel.Lyrics
+                    }
                 }
                 Spacer(Modifier.weight(1f))
-                PlaybackQuickControls()
+                ClearGroup { PlaybackQuickControls() }
                 Spacer(Modifier.weight(1f))
-                DevicesButton()
-                ToggleIcon(Icons.AutoMirrored.Rounded.FormatListBulleted, stringResource(R.string.player_queue), panel == Panel.Queue) {
-                    panel = if (panel == Panel.Queue) Panel.Art else Panel.Queue
+                ClearGroup {
+                    DevicesButton()
+                    ToggleIcon(Icons.AutoMirrored.Rounded.FormatListBulleted, stringResource(R.string.player_queue), panel == Panel.Queue) {
+                        panel = if (panel == Panel.Queue) Panel.Art else Panel.Queue
+                    }
                 }
             }
-        }
+        } }
     }
 }
 
@@ -273,7 +266,7 @@ private fun TopBar(track: Track, state: PlayerState, onCollapse: () -> Unit) {
     val radio by mono.container.radio.state.collectAsStateWithLifecycle()
     val radioLoading by mono.container.radio.loading.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        PressButton(onClick = onCollapse, pressed = 0.88f, circle = GlassCircle) {
+        ClearButton(onClick = onCollapse) {
             Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_close), tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Column(
@@ -296,7 +289,7 @@ private fun TopBar(track: Track, state: PlayerState, onCollapse: () -> Unit) {
             )
             if (radioLoading) RadioLoadingLabel()
         }
-        PressButton(onClick = { mono.showTrackMenu(track) }, pressed = 0.88f, circle = GlassCircle) {
+        ClearButton(onClick = { mono.showTrackMenu(track) }) {
             Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.action_more), tint = Color.White)
         }
     }
@@ -400,8 +393,6 @@ private fun ArtPanel(track: Track, state: PlayerState, s: Shared, modifier: Modi
     }
 }
 
-private val GlassCircle = Color.White.copy(alpha = 0.12f)
-
 private val artRadius get() = MonoStyle.playerArtRadius(10.dp)
 private val artShape get() = RoundedCornerShape(artRadius)
 
@@ -447,7 +438,7 @@ private fun CompactHeader(track: Track, s: Shared) {
 private fun TitleRow(track: Track, s: Shared) {
     val mono = LocalMono.current
     Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 track.title,
                 style = MaterialTheme.typography.headlineSmall,
@@ -483,7 +474,7 @@ private fun LikeButton(track: Track, modifier: Modifier = Modifier) {
     val lib by mono.library.state.collectAsStateWithLifecycle()
     val liked = track.id in lib.likedIds
     val pop by animateFloatAsState(if (liked) 1f else 0.9f, spring(dampingRatio = 0.35f, stiffness = 600f), label = "like")
-    PressButton(onClick = { mono.library.toggleLike(track) }, modifier = modifier) {
+    ClearButton(onClick = { mono.library.toggleLike(track) }, modifier = modifier) {
         Icon(
             if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
             stringResource(if (liked) R.string.player_unlike else R.string.player_like),
@@ -553,9 +544,7 @@ private fun QualityBadge(trackId: String, playing: Boolean) {
     }
     if (info == null && probe == null) return
     val current = info
-    val shown = remember(trackId, q) { MutableTransitionState(false) }
-    var closedAt by remember { mutableLongStateOf(0L) }
-    val open = shown.targetState
+    var open by remember(trackId, q) { mutableStateOf(false) }
     val label = probe?.let { badgeLabel(it, LocalResources.current) } ?: if (current?.lossless == true) "FLAC" else current?.bitrate?.let { "${current.format.uppercase()} $it" } ?: "…"
     val chip by animateFloatAsState(if (open) 0.24f else 0.12f, tween(220), label = "chip")
     Box {
@@ -565,51 +554,19 @@ private fun QualityBadge(trackId: String, playing: Boolean) {
             color = Color.White.copy(alpha = 0.8f),
             modifier = Modifier.clip(RoundedCornerShape(4.dp))
                 .background(Color.White.copy(alpha = chip))
-                .clickable {
-                    if (System.currentTimeMillis() - closedAt > 300) shown.targetState = !shown.targetState
-                }
+                .clickable { open = true }
                 .padding(horizontal = 7.dp, vertical = 3.dp),
         )
-        if (shown.currentState || shown.targetState) Popup(
-            alignment = Alignment.BottomCenter,
-            offset = with(LocalDensity.current) { IntOffset(0, -30.dp.roundToPx()) },
-            onDismissRequest = {
-                if (shown.targetState) closedAt = System.currentTimeMillis()
-                shown.targetState = false
-            },
-            properties = PopupProperties(focusable = true),
-        ) {
-            val res = LocalResources.current
-            val rows = probe?.let { probeRows(it, current?.excluded ?: 0, current?.choice, res) } ?: listOf(
+        GlassMenu(open, onDismissRequest = { open = false }, centered = true) {
+            val rows = probe?.let { probeRows(it, current?.excluded ?: 0, current?.choice, LocalResources.current) } ?: listOf(
                 stringResource(R.string.player_quality_source) to stringResource(R.string.player_quality_auto),
                 stringResource(R.string.player_quality_format) to stringResource(R.string.player_quality_checking),
             )
-            AnimatedVisibility(
-                visibleState = shown,
-                enter = fadeIn(tween(180)) + scaleIn(spring(0.72f, 520f), initialScale = 0.82f, transformOrigin = TransformOrigin(0.5f, 1f)) +
-                    slideInVertically(spring(0.8f, 420f)) { it / 6 },
-                exit = fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.9f, transformOrigin = TransformOrigin(0.5f, 1f)) +
-                    slideOutVertically(tween(160)) { it / 10 },
-            ) {
-                Column(
-                    Modifier.padding(16.dp).width(230.dp).shadow(16.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xF01A1A1A)).padding(horizontal = 14.dp, vertical = 10.dp)
-                        .animateContentSize(spring(0.9f, 400f)),
-                ) {
-                    rows.forEachIndexed { i, (k, v) ->
-                        val t = transition
-                        val a by t.animateFloat({ tween(200, delayMillis = if (targetState == EnterExitState.Visible) 40 + i * 28 else 0) }, label = "r$i") {
-                            if (it == EnterExitState.Visible) 1f else 0f
-                        }
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 3.dp).graphicsLayer {
-                                alpha = a
-                                translationY = (1f - a) * 10f
-                            },
-                        ) {
-                            Text(k, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.weight(1f))
-                            Text(v, style = MaterialTheme.typography.bodySmall, color = Color.White)
-                        }
+            Column(Modifier.widthIn(min = 230.dp).padding(horizontal = 18.dp, vertical = 6.dp)) {
+                rows.forEach { (k, v) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(k, style = MaterialTheme.typography.bodySmall, color = Mono.Muted, modifier = Modifier.weight(1f).padding(end = 18.dp))
+                        Text(v, style = MaterialTheme.typography.bodySmall, color = Mono.Text)
                     }
                 }
             }
@@ -662,32 +619,20 @@ private fun Controls() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ToggleIcon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), state.shuffle, onClick = mono.player::toggleShuffle)
-            PressButton(onClick = mono.player::previous, size = 60.dp) {
-                Icon(Icons.Rounded.FastRewind, stringResource(R.string.player_previous), tint = Color.White, modifier = Modifier.size(44.dp))
+            ClearButton(onClick = mono.player::previous, size = 60.dp) {
+                Icon(Icons.Rounded.FastRewind, stringResource(R.string.player_previous), tint = Color.White, modifier = Modifier.size(36.dp))
             }
-            val press = remember { MutableInteractionSource() }
-            val pressed by press.collectIsPressedAsState()
-            val squish = animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.55f, stiffness = 600f), label = "sq")
             val loading = animateFloatAsState(if (state.buffering && state.playWhenReady) 1f else 0f, tween(250), label = "ld")
-            Box(
-                Modifier.size(76.dp)
-                    .graphicsLayer {
-                        scaleX = squish.value
-                        scaleY = squish.value
-                    }
-                    .clip(CircleShape).background(Color.White)
-                    .clickable(press, null, onClick = mono.player::toggle),
-                contentAlignment = Alignment.Center,
-            ) {
+            ClearButton(onClick = mono.player::toggle, size = 80.dp) {
                 if (loading.value > 0f) CircularProgressIndicator(
-                    color = Color.Black.copy(alpha = 0.25f),
+                    color = Color.White.copy(alpha = 0.4f),
                     strokeWidth = 3.dp,
                     modifier = Modifier.size(70.dp).graphicsLayer { alpha = loading.value },
                 )
-                PlayPauseIcon(state.playWhenReady, Color.Black, Modifier.size(38.dp))
+                PlayPauseIcon(state.playWhenReady, Color.White, Modifier.size(38.dp))
             }
-            PressButton(onClick = mono.player::next, enabled = state.hasNext, size = 60.dp) {
-                Icon(Icons.Rounded.FastForward, stringResource(R.string.player_next), tint = if (state.hasNext) Color.White else Color.White.copy(alpha = 0.3f), modifier = Modifier.size(44.dp))
+            ClearButton(onClick = mono.player::next, enabled = state.hasNext, size = 60.dp) {
+                Icon(Icons.Rounded.FastForward, stringResource(R.string.player_next), tint = if (state.hasNext) Color.White else Color.White.copy(alpha = 0.3f), modifier = Modifier.size(36.dp))
             }
             ToggleIcon(
                 if (state.repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
@@ -715,7 +660,7 @@ private fun ToggleIcon(icon: ImageVector, label: String, active: Boolean, onClic
             Icon(icon, label, tint = if (active) Color.White else Color.White.copy(alpha = 0.55f), modifier = Modifier.size(24.dp))
         }
         if (active) Box(
-            Modifier.align(Alignment.BottomCenter).offset(y = (-2).dp).size(4.dp).clip(CircleShape).background(Color.White),
+            Modifier.align(Alignment.BottomCenter).offset(y = (-5).dp).size(4.dp).clip(CircleShape).background(Color.White),
         )
     }
 }

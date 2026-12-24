@@ -79,7 +79,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +98,7 @@ import st.monochrome.app.data.artistLine
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.MessageState
+import st.monochrome.app.ui.components.glass
 import st.monochrome.app.ui.theme.Mono
 import st.monochrome.core.LyricsExport
 import st.monochrome.core.LyricsFormat
@@ -244,7 +248,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                 scope.launch { lyrics = mono.container.lyrics.get(track) }
                             }
                             Box(
-                                Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable { menu = true },
+                                Modifier.size(34.dp).glass(CircleShape, clear = true).clickable { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.lyrics_options), tint = Color.White.copy(alpha = 0.85f)) }
                             GlassMenu(menu, onDismissRequest = { menu = false }) {
@@ -310,7 +314,7 @@ private fun display(lines: List<LyricLine>, romaji: Boolean): List<LyricLine> {
 @Composable
 private fun Chip(title: String, on: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.height(34.dp).clip(CircleShape).background(if (on) Color.White else Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick).padding(horizontal = 12.dp),
+        Modifier.height(34.dp).then(if (on) Modifier.clip(CircleShape).background(Color.White) else Modifier.glass(CircleShape, clear = true)).clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = if (on) Color.Black else Color.White.copy(alpha = 0.85f))
@@ -453,6 +457,7 @@ private fun LineItem(
     val showBg = isActive || bgLive || bgLit.value > 0f
     val align = if (line.alignEnd) Alignment.End else Alignment.Start
     val showLit = isActive || lit.value > 0f
+    val flipped = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(
         Modifier.fillMaxWidth()
             .graphicsLayer {
@@ -460,7 +465,7 @@ private fun LineItem(
                 scaleY = scale.value
                 alpha = fade.value
                 compositingStrategy = CompositingStrategy.ModulateAlpha
-                transformOrigin = TransformOrigin(if (line.alignEnd) 1f else 0f, 0.5f)
+                transformOrigin = TransformOrigin(if (line.alignEnd != flipped) 1f else 0f, 0.5f)
             }
             .clip(RoundedCornerShape(14.dp))
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
@@ -494,13 +499,25 @@ private fun groups(words: List<LyricWord>): List<List<LyricWord>> {
     return out
 }
 
+private fun reading(words: List<LyricWord>, screen: LayoutDirection): LayoutDirection {
+    for (w in words) for (c in w.text) when (Character.getDirectionality(c)) {
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return LayoutDirection.Ltr
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return LayoutDirection.Rtl
+    }
+    return screen
+}
+
 @Composable
 private fun Words(words: List<LyricWord>, style: TextStyle, end: Boolean, showLit: Boolean, lit: () -> Float, smooth: MutableLongState) {
     val grouped = remember(words) { groups(words) }
-    FlowRow(horizontalArrangement = if (end) Arrangement.End else Arrangement.Start) {
-        grouped.forEach { group ->
-            Row {
-                group.forEach { w -> if (showLit) LitWord(w, style, lit, smooth) else Text(w.text, style = style, color = Dim) }
+    val screen = LocalLayoutDirection.current
+    val reading = remember(words, screen) { reading(words, screen) }
+    CompositionLocalProvider(LocalLayoutDirection provides reading) {
+        FlowRow(horizontalArrangement = if (end == (reading == screen)) Arrangement.End else Arrangement.Start) {
+            grouped.forEach { group ->
+                Row {
+                    group.forEach { w -> if (showLit) LitWord(w, style, lit, smooth) else Text(w.text, style = style, color = Dim) }
+                }
             }
         }
     }
@@ -533,7 +550,8 @@ private fun LitWord(word: LyricWord, style: TextStyle, lit: () -> Float, smooth:
                     drawContent()
                     val x = (size.width + edge) * p
                     drawRect(
-                        Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = x - edge, endX = x),
+                        if (layoutDirection == LayoutDirection.Rtl) Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = size.width - x, endX = size.width - x + edge)
+                        else Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = x - edge, endX = x),
                         blendMode = BlendMode.DstIn,
                     )
                 },

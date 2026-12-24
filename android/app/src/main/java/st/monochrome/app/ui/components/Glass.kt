@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.components
 
+import androidx.compose.foundation.layout.RowScope
 import android.graphics.RuntimeShader
 import android.os.Build
 import android.os.SystemClock
@@ -229,10 +230,10 @@ internal fun DrawScope.glow(touch: GlassTouch, light: Boolean) {
     drawRect(Brush.radialGradient(listOf(c.copy(alpha = k * p), c.copy(alpha = 0f)), touch.at, 90.dp.toPx()))
 }
 
-fun Modifier.glass(shape: Shape, touch: GlassTouch? = null): Modifier = composed {
+fun Modifier.glass(shape: Shape, touch: GlassTouch? = null, clear: Boolean = false): Modifier = composed {
     val source = LocalGlassSource.current
-    val base = Mono.Elevated
-    val light = base.luminance() > 0.5f
+    val base = if (clear) Color.White.copy(alpha = 0.12f) else Mono.Elevated
+    val light = !clear && base.luminance() > 0.5f
     if (source == null || !glassSupported) return@composed clip(shape).drawBehind {
         drawRect(base)
         touch?.let { glow(it, light) }
@@ -242,10 +243,10 @@ fun Modifier.glass(shape: Shape, touch: GlassTouch? = null): Modifier = composed
     var at by remember { mutableStateOf(Offset.Zero) }
     onGloballyPositioned { at = it.positionInRoot() }.clip(shape).drawBehind {
         val r = 22.dp.toPx()
-        behind.renderEffect = lens?.effect(size, density, base, light, (7f - 4f * (touch?.press ?: 0f).coerceIn(0f, 1f)).dp.toPx(), 0.46f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), 0.76f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), size.minDimension * 0.45f, 1f, 1f + (touch?.press ?: 0f).coerceIn(0f, 1f), touch) ?: BlurEffect(r, r, TileMode.Clamp)
+        behind.renderEffect = if (clear) lens?.effect(size, density, Color.White, false, 0f, 0.13f, 0.05f, minOf(size.minDimension * 0.45f, 24.dp.toPx()), 1f, 1.5f + (touch?.press ?: 0f).coerceIn(0f, 1f), touch) else lens?.effect(size, density, base, light, (7f - 4f * (touch?.press ?: 0f).coerceIn(0f, 1f)).dp.toPx(), 0.46f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), 0.76f - 0.2f * (touch?.press ?: 0f).coerceIn(0f, 1f), size.minDimension * 0.45f, 1f, 1f + (touch?.press ?: 0f).coerceIn(0f, 1f), touch) ?: BlurEffect(r, r, TileMode.Clamp)
         behind.record { translate(source.at.x - at.x, source.at.y - at.y) { drawLayer(source.layer) } }
         drawLayer(behind)
-        if (lens == null) drawRect(base.copy(alpha = 0.72f))
+        if (lens == null) drawRect(if (clear) base else base.copy(alpha = 0.72f))
         touch?.let { glow(it, light) }
     }
 }
@@ -618,7 +619,6 @@ fun PressButton(
     size: Dp = 48.dp,
     enabled: Boolean = true,
     pressed: Float = 0.86f,
-    circle: Color = Color.Transparent,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val press = remember { MutableInteractionSource() }
@@ -635,7 +635,34 @@ fun PressButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (circle != Color.Transparent) Box(Modifier.size(size - 4.dp).background(circle, CircleShape))
         content()
     }
+}
+
+@Composable
+fun ClearButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
+    enabled: Boolean = true,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val touch = rememberGlassTouch()
+    Box(
+        modifier.size(size).swell(touch, 8.dp).then(if (enabled) Modifier.glassTouch(touch) else Modifier)
+            .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(2.dp).glass(CircleShape, touch, clear = true),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+}
+
+@Composable
+fun ClearGroup(modifier: Modifier = Modifier, room: Dp = 4.dp, content: @Composable RowScope.() -> Unit) {
+    val touch = rememberGlassTouch()
+    Row(
+        modifier.swell(touch, 8.dp).glassTouch(touch).glass(CircleShape, touch, clear = true).padding(horizontal = room),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }

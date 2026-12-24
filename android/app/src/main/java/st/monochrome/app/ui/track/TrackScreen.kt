@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.track
 
+import st.monochrome.app.ui.components.GlassSheet
 import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.monoShadow
 import st.monochrome.app.ui.theme.MonoStyle
@@ -37,9 +38,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -144,7 +143,7 @@ private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: Paddin
                         )
                         Box(
                             Modifier.matchParentSize().background(
-                                Brush.verticalGradient(listOf(accent.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.7f), Color.Black)),
+                                Brush.verticalGradient(listOf(accent.copy(alpha = 0.55f), Mono.Black.copy(alpha = 0.7f), Mono.Black)),
                             ),
                         )
                         Column(
@@ -242,12 +241,8 @@ private fun TrackContent(track: Track, album: AlbumPage?, contentPadding: Paddin
     }
 
     if (lyrics) {
-        ModalBottomSheet(
-            onDismissRequest = { lyrics = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Mono.Raised,
-        ) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight(0.85f)) { LyricsPanel(track) }
+        GlassSheet(onDismissRequest = { lyrics = false }, base = Color(0xFF1C1C1E), contentColor = Color.White, deep = true) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(0.85f).padding(top = 16.dp)) { LyricsPanel(track) }
         }
     }
 }

@@ -168,7 +168,7 @@ private fun Indicator(active: Boolean, modifier: Modifier, content: @Composable 
     Box(modifier.clip(CircleShape).heightIn(min = 48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         content()
         if (active) Box(
-            Modifier.align(Alignment.BottomCenter).offset(y = (-2).dp).size(4.dp).clip(CircleShape).background(Color.White),
+            Modifier.align(Alignment.BottomCenter).offset(y = (-5).dp).size(4.dp).clip(CircleShape).background(Color.White),
         )
     }
 }
