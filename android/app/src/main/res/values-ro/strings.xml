@@ -402,7 +402,6 @@
     <string name="data_settings_toast_location_set">Descărcările vor fi salvate în %1$s</string>
     <string name="data_settings_location_title">Locația descărcărilor</string>
     <string name="data_settings_location_in_app">În aplicație · doar Monochrome vede aceste fișiere</string>
-    <string name="data_settings_location_folder">%1$s · Artist/Album/Piesă, vizibile pentru alte aplicații</string>
     <string name="data_settings_location_reset">În aplicație</string>
     <string name="data_settings_toast_location_in_app">Descărcările noi rămân în aplicație</string>
     <string name="data_settings_location_choose">Alege</string>

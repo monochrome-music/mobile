@@ -372,6 +372,8 @@ fun DownloadLocationRow() {
     val selected = stringResource(R.string.data_settings_selected_folder)
     val name = remember(folder, selected) { folder?.let { mover.label(it) ?: selected } }
     val inFolder = state.items.count { it.uri != null }
+    val failed by mover.failed.collectAsStateWithLifecycle()
+    val example = remember { mono.container.core.exportExample() }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         if (tree != null) {
             mover.choose(tree)
@@ -381,7 +383,7 @@ fun DownloadLocationRow() {
     val choose = { runCatching { pick.launch(null) }; Unit }
     DataRow(
         stringResource(R.string.data_settings_location_title),
-        if (name == null) stringResource(R.string.data_settings_location_in_app) else stringResource(R.string.data_settings_location_folder, name),
+        if (name == null) stringResource(R.string.data_settings_location_in_app) else "$name/$example",
         onClick = choose,
     ) {
         if (folder != null) SmallButton(stringResource(R.string.data_settings_location_reset)) {
@@ -390,6 +392,12 @@ fun DownloadLocationRow() {
         }
         SmallButton(stringResource(if (folder == null) R.string.data_settings_location_choose else R.string.data_settings_location_change), onClick = choose)
     }
+    if (folder != null && failed > 0) Text(
+        pluralStringResource(R.plurals.data_settings_location_failed, failed, failed),
+        style = MaterialTheme.typography.bodySmall,
+        color = Mono.Muted,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+    )
     if (folder != null || inFolder > 0) Text(
         if (folder != null) stringResource(R.string.data_settings_location_note)
         else pluralStringResource(R.plurals.data_settings_location_left_behind, inFolder, inFolder),

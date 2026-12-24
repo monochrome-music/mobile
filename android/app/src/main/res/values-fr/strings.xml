@@ -402,7 +402,6 @@
     <string name="data_settings_toast_location_set">Les téléchargements seront enregistrés dans %1$s</string>
     <string name="data_settings_location_title">Emplacement des téléchargements</string>
     <string name="data_settings_location_in_app">Dans l\'application · seul Monochrome voit ces fichiers</string>
-    <string name="data_settings_location_folder">%1$s · Artiste/Album/Titre, visible par les autres applications</string>
     <string name="data_settings_location_reset">Dans l\'app</string>
     <string name="data_settings_toast_location_in_app">Les nouveaux téléchargements restent dans l\'application</string>
     <string name="data_settings_location_choose">Choisir</string>

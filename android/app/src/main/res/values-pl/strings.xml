@@ -413,7 +413,6 @@
     <string name="data_settings_toast_location_set">Pobrane będą zapisywane w: %1$s</string>
     <string name="data_settings_location_title">Lokalizacja pobierania</string>
     <string name="data_settings_location_in_app">W aplikacji · tylko Monochrome widzi te pliki</string>
-    <string name="data_settings_location_folder">%1$s · Wykonawca/Album/Utwór, widoczne dla innych aplikacji</string>
     <string name="data_settings_location_reset">W aplikacji</string>
     <string name="data_settings_toast_location_in_app">Nowe pobrane pozostaną w aplikacji</string>
     <string name="data_settings_location_choose">Wybierz</string>

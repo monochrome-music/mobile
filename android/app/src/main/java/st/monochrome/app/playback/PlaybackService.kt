@@ -63,7 +63,7 @@ class PlaybackService : MediaLibraryService() {
         val settings = PlaybackSettings.get(this)
         val remote = RangedDataSource.Factory(dataSource) { settings.state.value.automix }
         val downloads = container.downloads
-        val sources = DefaultMediaSourceFactory(LocalFirstDataSource.Factory(this, remote, downloads::localPath))
+        val sources = DefaultMediaSourceFactory(LocalFirstDataSource.Factory(this, remote, container.downloadFolder::playable))
         lateinit var mixSink: MixSink
         player = ExoPlayer.Builder(this, DspRenderersFactory(this) { sink -> MixSink(sink).also { mixSink = it } })
             .setMediaSourceFactory(sources)

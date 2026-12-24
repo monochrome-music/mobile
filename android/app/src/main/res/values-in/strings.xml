@@ -380,7 +380,6 @@
     <string name="data_settings_toast_location_set">Unduhan akan disimpan ke %1$s</string>
     <string name="data_settings_location_title">Lokasi unduhan</string>
     <string name="data_settings_location_in_app">Di dalam aplikasi · hanya Monochrome yang bisa melihat file ini</string>
-    <string name="data_settings_location_folder">%1$s · Artis/Album/Lagu, terlihat oleh aplikasi lain</string>
     <string name="data_settings_location_reset">Di aplikasi</string>
     <string name="data_settings_toast_location_in_app">Unduhan baru tetap di dalam aplikasi</string>
     <string name="data_settings_location_choose">Pilih</string>

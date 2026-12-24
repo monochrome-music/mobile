@@ -380,7 +380,6 @@
     <string name="data_settings_toast_location_set">下載內容將儲存至「%1$s」</string>
     <string name="data_settings_location_title">下載位置</string>
     <string name="data_settings_location_in_app">App 內部 · 只有 Monochrome 能看到這些檔案</string>
-    <string name="data_settings_location_folder">%1$s · 藝人/專輯/歌曲，其他 App 也能看到</string>
     <string name="data_settings_location_reset">App 內部</string>
     <string name="data_settings_toast_location_in_app">新的下載內容會儲存在 App 內部</string>
     <string name="data_settings_location_choose">選擇</string>

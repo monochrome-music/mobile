@@ -413,7 +413,6 @@
     <string name="data_settings_toast_location_set">Загрузки будут сохраняться в: %1$s</string>
     <string name="data_settings_location_title">Место загрузок</string>
     <string name="data_settings_location_in_app">В приложении · эти файлы видит только Monochrome</string>
-    <string name="data_settings_location_folder">%1$s · Исполнитель/Альбом/Трек, видно другим приложениям</string>
     <string name="data_settings_location_reset">В приложении</string>
     <string name="data_settings_toast_location_in_app">Новые загрузки будут храниться в приложении</string>
     <string name="data_settings_location_choose">Выбрать</string>

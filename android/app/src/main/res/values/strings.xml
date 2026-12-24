@@ -947,12 +947,15 @@
     <string name="data_settings_location_title">Download location</string>
     <!-- Row subtitle when downloads are stored privately inside the app. -->
     <string name="data_settings_location_in_app">Inside the app · only Monochrome can see these files</string>
-    <!-- Row subtitle when downloads go to a user folder. %1$s is the folder name. "Artist/Album/Track" describes the folder layout. -->
-    <string name="data_settings_location_folder">%1$s · Artist/Album/Track, visible to other apps</string>
     <!-- Button: store downloads inside the app again. Short. -->
     <string name="data_settings_location_reset">In app</string>
     <!-- Toast after switching downloads back to app storage. -->
     <string name="data_settings_toast_location_in_app">New downloads stay inside the app</string>
+    <!-- Note when songs could not be saved to the chosen folder. %1$d = number of songs. "Change" is the button next to it. -->
+    <plurals name="data_settings_location_failed">
+        <item quantity="one">%1$d song couldn\'t be saved there and stayed in the app. Tap Change and pick the folder again.</item>
+        <item quantity="other">%1$d songs couldn\'t be saved there and stayed in the app. Tap Change and pick the folder again.</item>
+    </plurals>
     <!-- Button: pick a download folder. Short. -->
     <string name="data_settings_location_choose">Choose</string>
     <!-- Button: pick a different download folder. Short. -->

@@ -391,7 +391,6 @@
     <string name="data_settings_toast_location_set">Downloads worden opgeslagen in %1$s</string>
     <string name="data_settings_location_title">Downloadlocatie</string>
     <string name="data_settings_location_in_app">In de app · alleen Monochrome ziet deze bestanden</string>
-    <string name="data_settings_location_folder">%1$s · Artiest/Album/Nummer, zichtbaar voor andere apps</string>
     <string name="data_settings_location_reset">In app</string>
     <string name="data_settings_toast_location_in_app">Nieuwe downloads blijven in de app</string>
     <string name="data_settings_location_choose">Kiezen</string>

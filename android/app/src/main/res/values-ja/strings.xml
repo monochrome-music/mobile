@@ -380,7 +380,6 @@
     <string name="data_settings_toast_location_set">ダウンロードは%1$sに保存されます</string>
     <string name="data_settings_location_title">ダウンロード先</string>
     <string name="data_settings_location_in_app">アプリ内 · Monochromeだけがこれらのファイルにアクセスできます</string>
-    <string name="data_settings_location_folder">%1$s · アーティスト／アルバム／曲、他のアプリからも表示可能</string>
     <string name="data_settings_location_reset">アプリ内</string>
     <string name="data_settings_toast_location_in_app">新しいダウンロードはアプリ内に保存されます</string>
     <string name="data_settings_location_choose">選択</string>

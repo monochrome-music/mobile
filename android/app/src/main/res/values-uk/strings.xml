@@ -439,7 +439,6 @@
     <string name="data_settings_toast_location_set">Завантаження зберігатимуться в «%1$s»</string>
     <string name="data_settings_location_title">Місце завантаження</string>
     <string name="data_settings_location_in_app">У застосунку · ці файли бачить лише Monochrome</string>
-    <string name="data_settings_location_folder">%1$s · Виконавець/Альбом/Трек, видно іншим застосункам</string>
     <string name="data_settings_location_reset">У застосунку</string>
     <string name="data_settings_toast_location_in_app">Нові завантаження зберігатимуться в застосунку</string>
     <string name="data_settings_location_choose">Вибрати</string>

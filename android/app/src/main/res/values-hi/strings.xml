@@ -391,7 +391,6 @@
     <string name="data_settings_toast_location_set">डाउनलोड %1$s में सहेजे जाएँगे</string>
     <string name="data_settings_location_title">डाउनलोड की जगह</string>
     <string name="data_settings_location_in_app">ऐप के अंदर · इन फ़ाइलों को सिर्फ़ Monochrome देख सकता है</string>
-    <string name="data_settings_location_folder">%1$s · कलाकार/एल्बम/ट्रैक, दूसरे ऐप को दिखेंगी</string>
     <string name="data_settings_location_reset">ऐप में</string>
     <string name="data_settings_toast_location_in_app">नए डाउनलोड ऐप के अंदर ही रहेंगे</string>
     <string name="data_settings_location_choose">चुनें</string>

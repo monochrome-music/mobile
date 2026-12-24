@@ -380,7 +380,6 @@
     <string name="data_settings_toast_location_set">Bản tải xuống sẽ được lưu vào %1$s</string>
     <string name="data_settings_location_title">Vị trí tải xuống</string>
     <string name="data_settings_location_in_app">Trong ứng dụng · chỉ Monochrome xem được các tệp này</string>
-    <string name="data_settings_location_folder">%1$s · Nghệ sĩ/Album/Bài hát, ứng dụng khác xem được</string>
     <string name="data_settings_location_reset">Trong ứng dụng</string>
     <string name="data_settings_toast_location_in_app">Bản tải xuống mới sẽ lưu trong ứng dụng</string>
     <string name="data_settings_location_choose">Chọn</string>

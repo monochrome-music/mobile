@@ -380,7 +380,6 @@
     <string name="data_settings_toast_location_set">다운로드가 저장될 위치: %1$s</string>
     <string name="data_settings_location_title">다운로드 위치</string>
     <string name="data_settings_location_in_app">앱 내부 · Monochrome에서만 볼 수 있는 파일</string>
-    <string name="data_settings_location_folder">%1$s · 아티스트/앨범/곡, 다른 앱에서 볼 수 있음</string>
     <string name="data_settings_location_reset">앱 내부</string>
     <string name="data_settings_toast_location_in_app">새 다운로드는 앱 내부에 저장돼요</string>
     <string name="data_settings_location_choose">선택</string>

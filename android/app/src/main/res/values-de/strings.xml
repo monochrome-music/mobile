@@ -391,7 +391,6 @@
     <string name="data_settings_toast_location_set">Downloads werden in %1$s gespeichert</string>
     <string name="data_settings_location_title">Speicherort für Downloads</string>
     <string name="data_settings_location_in_app">In der App · nur Monochrome kann diese Dateien sehen</string>
-    <string name="data_settings_location_folder">%1$s · Künstler/Album/Titel, für andere Apps sichtbar</string>
     <string name="data_settings_location_reset">In der App</string>
     <string name="data_settings_toast_location_in_app">Neue Downloads bleiben in der App</string>
     <string name="data_settings_location_choose">Auswählen</string>

@@ -391,7 +391,6 @@
     <string name="data_settings_toast_location_set">İndirilenler şu klasöre kaydedilecek: %1$s</string>
     <string name="data_settings_location_title">İndirme konumu</string>
     <string name="data_settings_location_in_app">Uygulamanın içinde · bu dosyaları yalnızca Monochrome görebilir</string>
-    <string name="data_settings_location_folder">%1$s · Sanatçı/Albüm/Parça, diğer uygulamalar görebilir</string>
     <string name="data_settings_location_reset">Uygulama içi</string>
     <string name="data_settings_toast_location_in_app">Yeni indirmeler uygulamanın içinde kalacak</string>
     <string name="data_settings_location_choose">Seç</string>

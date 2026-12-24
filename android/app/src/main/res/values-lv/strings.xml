@@ -402,7 +402,6 @@
     <string name="data_settings_toast_location_set">Lejupielādes tiks saglabātas mapē %1$s</string>
     <string name="data_settings_location_title">Lejupielāžu atrašanās vieta</string>
     <string name="data_settings_location_in_app">Lietotnē · šos failus redz tikai Monochrome</string>
-    <string name="data_settings_location_folder">%1$s · Izpildītājs/Albums/Dziesma, redzams citām lietotnēm</string>
     <string name="data_settings_location_reset">Lietotnē</string>
     <string name="data_settings_toast_location_in_app">Jaunās lejupielādes paliek lietotnē</string>
     <string name="data_settings_location_choose">Izvēlēties</string>

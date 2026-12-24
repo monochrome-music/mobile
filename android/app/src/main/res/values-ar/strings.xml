@@ -435,7 +435,6 @@
     <string name="data_settings_toast_location_set">سيتم حفظ التنزيلات في %1$s</string>
     <string name="data_settings_location_title">موقع التنزيل</string>
     <string name="data_settings_location_in_app">داخل التطبيق · لا يمكن لغير Monochrome رؤية هذه الملفات</string>
-    <string name="data_settings_location_folder">%1$s · الفنان/الألبوم/الأغنية، مرئية للتطبيقات الأخرى</string>
     <string name="data_settings_location_reset">داخل التطبيق</string>
     <string name="data_settings_toast_location_in_app">ستبقى التنزيلات الجديدة داخل التطبيق</string>
     <string name="data_settings_location_choose">اختيار</string>
