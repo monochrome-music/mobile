@@ -903,9 +903,9 @@ pub(crate) mod tests {
 
     #[test]
     fn builds_play_urls() {
-        let r = "https://conductor.monochrome.st";
-        assert_eq!(play_url(r, "x:a/b", "lossless", SourceChoice::Automatic, None, ""), "https://conductor.monochrome.st/v2/play/x%3Aa%2Fb?q=lossless");
-        assert_eq!(play_url(r, "123", "high", SourceChoice::Automatic, Some("r1"), "t k"), "https://conductor.monochrome.st/v2/play/123?q=high&failed=r1&s=t%20k");
+        let r = "https://api.jukebox.work";
+        assert_eq!(play_url(r, "x:a/b", "lossless", SourceChoice::Automatic, None, ""), "https://api.jukebox.work/v2/play/x%3Aa%2Fb?q=lossless");
+        assert_eq!(play_url(r, "123", "high", SourceChoice::Automatic, Some("r1"), "t k"), "https://api.jukebox.work/v2/play/123?q=high&failed=r1&s=t%20k");
         assert_eq!(with_session("https://h/a".into(), "s"), "https://h/a?s=s");
     }
 

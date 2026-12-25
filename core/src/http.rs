@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use std::sync::RwLock;
 use std::time::Duration;
 
-pub const DEFAULT_API_ROOT: &str = "https://conductor.monochrome.st";
-const RETIRED_ROOTS: [&str; 3] = ["apiv2.monochrome.st", "apiv2n2.monochrome.st", "apiv2n3.monochrome.st"];
+pub const DEFAULT_API_ROOT: &str = "https://api.jukebox.work";
+const RETIRED_ROOTS: [&str; 4] = ["conductor.monochrome.st", "apiv2.monochrome.st", "apiv2n2.monochrome.st", "apiv2n3.monochrome.st"];
 const PROXY_SESSION: [(&str, &str); 9] = [
     ("lrc.red", "/"),
     ("lrclib.net", "/"),
@@ -171,22 +171,23 @@ mod tests {
     #[test]
     fn retires_old_roots() {
         assert_eq!(canonical_root("https://apiv2n2.monochrome.st".into()), DEFAULT_API_ROOT);
+        assert_eq!(canonical_root("https://conductor.monochrome.st".into()), DEFAULT_API_ROOT);
         assert_eq!(canonical_root("https://my.host/api".into()), "https://my.host/api");
     }
 
     #[test]
     fn proxies_session_hosts() {
-        assert_eq!(proxied("https://lrclib.net/api/get?track_name=a+b&duration=3", Some("t k")), Some("https://conductor.monochrome.st/v2/x/lrclib.net/api/get?track_name=a+b&duration=3&s=t%20k".into()));
-        assert_eq!(proxied("https://lrc.red/s/X.ttml", Some("t")), Some("https://conductor.monochrome.st/v2/x/lrc.red/s/X.ttml?s=t".into()));
-        assert_eq!(proxied("https://translate.googleapis.com/translate_a/single?client=gtx&q=%E3%81%82", Some("t")), Some("https://conductor.monochrome.st/v2/x/translate.googleapis.com/translate_a/single?client=gtx&q=%E3%81%82&s=t".into()));
-        assert_eq!(proxied("https://lrc.red/search.json?s=old&q=x", Some("t")), Some("https://conductor.monochrome.st/v2/x/lrc.red/search.json?q=x&s=t".into()));
+        assert_eq!(proxied("https://lrclib.net/api/get?track_name=a+b&duration=3", Some("t k")), Some("https://api.jukebox.work/v2/x/lrclib.net/api/get?track_name=a+b&duration=3&s=t%20k".into()));
+        assert_eq!(proxied("https://lrc.red/s/X.ttml", Some("t")), Some("https://api.jukebox.work/v2/x/lrc.red/s/X.ttml?s=t".into()));
+        assert_eq!(proxied("https://translate.googleapis.com/translate_a/single?client=gtx&q=%E3%81%82", Some("t")), Some("https://api.jukebox.work/v2/x/translate.googleapis.com/translate_a/single?client=gtx&q=%E3%81%82&s=t".into()));
+        assert_eq!(proxied("https://lrc.red/search.json?s=old&q=x", Some("t")), Some("https://api.jukebox.work/v2/x/lrc.red/search.json?q=x&s=t".into()));
     }
 
     #[test]
     fn proxies_open_hosts_without_session() {
-        assert_eq!(proxied("https://api.github.com/repos/jaakkopasanen/AutoEq/git/trees/master?recursive=1", None), Some("https://conductor.monochrome.st/v2/x/api.github.com/repos/jaakkopasanen/AutoEq/git/trees/master?recursive=1".into()));
-        assert_eq!(proxied("https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/a/b%20c.csv", Some("t")), Some("https://conductor.monochrome.st/v2/x/raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/a/b%20c.csv".into()));
-        assert_eq!(proxied("https://cdn.jsdelivr.net/gh/jaakkopasanen/AutoEq@master/results/a.csv", None), Some("https://conductor.monochrome.st/v2/x/cdn.jsdelivr.net/gh/jaakkopasanen/AutoEq@master/results/a.csv".into()));
+        assert_eq!(proxied("https://api.github.com/repos/jaakkopasanen/AutoEq/git/trees/master?recursive=1", None), Some("https://api.jukebox.work/v2/x/api.github.com/repos/jaakkopasanen/AutoEq/git/trees/master?recursive=1".into()));
+        assert_eq!(proxied("https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/a/b%20c.csv", Some("t")), Some("https://api.jukebox.work/v2/x/raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/a/b%20c.csv".into()));
+        assert_eq!(proxied("https://cdn.jsdelivr.net/gh/jaakkopasanen/AutoEq@master/results/a.csv", None), Some("https://api.jukebox.work/v2/x/cdn.jsdelivr.net/gh/jaakkopasanen/AutoEq@master/results/a.csv".into()));
     }
 
     #[test]
