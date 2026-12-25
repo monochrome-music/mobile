@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,7 +52,6 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -261,37 +262,37 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                             }) { Icon(Icons.Rounded.Share, stringResource(R.string.action_share), tint = Mono.Muted) }
                             if (!reorder) Box {
                                 var more by remember { mutableStateOf(false) }
-                                IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) }
+                                Quiet { IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) } }
                                 GlassMenu(more, onDismissRequest = { more = false }) {
-                                    if (manual) DropdownMenuItem(
+                                    if (manual) GlassItem(
                                         text = { Text(stringResource(if (shared == null) R.string.collab_action else if (mine) R.string.collab_people_and_link else R.string.collab_people_only)) },
-                                        leadingIcon = { Icon(Icons.Rounded.GroupAdd, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.GroupAdd, null) },
                                         onClick = { more = false; ask = Ask.People },
                                     )
-                                    if (mine) DropdownMenuItem(
+                                    if (mine) GlassItem(
                                         text = { Text(stringResource(R.string.playlist_edit_details)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                         onClick = { more = false; ask = Ask.Edit },
                                     )
-                                    if (smart != null && smartSupported(smart)) DropdownMenuItem(
+                                    if (smart != null && smartSupported(smart)) GlassItem(
                                         text = { Text(stringResource(R.string.smart_edit_rules)) },
-                                        leadingIcon = { Icon(Icons.Rounded.AutoAwesome, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.AutoAwesome, null) },
                                         onClick = { more = false; ask = Ask.Rules },
                                     )
-                                    if (tracks.isNotEmpty()) DropdownMenuItem(
+                                    if (tracks.isNotEmpty()) GlassItem(
                                         text = { Text(stringResource(R.string.action_start_radio)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Radio, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.Radio, null) },
                                         onClick = { more = false; mono.startRadio(tracks, playlist.name, "playlist") },
                                     )
-                                    if (manual && tracks.size > 1) DropdownMenuItem(
+                                    if (manual && tracks.size > 1) GlassItem(
                                         text = { Text(stringResource(R.string.playlist_reorder)) },
-                                        leadingIcon = { Icon(Icons.Rounded.SwapVert, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.SwapVert, null) },
                                         onClick = { more = false; reorder = true },
                                     )
                                     if (tracks.isNotEmpty()) PlaylistExportItems { more = false; export(it) }
-                                    DropdownMenuItem(
+                                    GlassItem(
                                         text = { Text(stringResource(if (mine) R.string.playlist_delete else R.string.collab_leave)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.Delete, null) },
                                         onClick = { more = false; ask = Ask.Delete },
                                     )
                                 }

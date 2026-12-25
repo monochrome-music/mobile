@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -224,17 +225,19 @@ private fun Option(
 @Composable
 private fun <T> Choice(label: String, options: List<T>, name: (T) -> String, enabled: Boolean = true, onPick: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { open = true }, enabled = enabled) {
-            Text(label, color = Mono.Text)
-            Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.padding(start = 4.dp))
-        }
-        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
-            options.forEach { o ->
-                DropdownMenuItem(text = { Text(name(o), color = Mono.Text) }, onClick = {
-                    open = false
-                    onPick(o)
-                })
+    Quiet {
+        Box {
+            TextButton(onClick = { open = true }, enabled = enabled) {
+                Text(label, color = Mono.Text)
+                Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.padding(start = 4.dp))
+            }
+            GlassMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { o ->
+                    GlassItem(text = { Text(name(o), color = Mono.Text) }, onClick = {
+                        open = false
+                        onPick(o)
+                    })
+                }
             }
         }
     }

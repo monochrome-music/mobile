@@ -1,7 +1,10 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassSheet
 import st.monochrome.app.ui.components.GlassMenu
+import st.monochrome.app.ui.components.GlassSplit
 import androidx.compose.material.icons.outlined.Bedtime
 import android.content.res.Resources
 import android.os.SystemClock
@@ -36,7 +39,6 @@ import androidx.compose.material.icons.rounded.BedtimeOff
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -123,29 +125,31 @@ fun PlaybackQuickControls() {
     var speedMenu by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            Indicator(c.speed != 1f, Modifier.clickable { speedMenu = true }) {
-                Text(speedLabel(c.speed, res), style = MaterialTheme.typography.labelLarge, color = tint(c.speed != 1f))
-            }
-            GlassMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
-                SPEEDS.forEach { s ->
-                    DropdownMenuItem(
-                        text = { Text(speedLabel(s, res), color = Mono.Text) },
-                        trailingIcon = { if (s == c.speed) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
-                        onClick = {
-                            speedMenu = false
-                            settings.update { it.copy(speed = s) }
+        Quiet {
+            Box {
+                Indicator(c.speed != 1f, Modifier.clickable { speedMenu = true }) {
+                    Text(speedLabel(c.speed, res), style = MaterialTheme.typography.labelLarge, color = tint(c.speed != 1f))
+                }
+                GlassMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
+                    SPEEDS.forEach { s ->
+                        GlassItem(
+                            text = { Text(speedLabel(s, res), color = Mono.Text) },
+                            trailingIcon = { if (s == c.speed) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
+                            onClick = {
+                                speedMenu = false
+                                settings.update { it.copy(speed = s) }
+                            },
+                        )
+                    }
+                    GlassSplit()
+                    GlassItem(
+                        text = { Text(stringResource(R.string.player_preserve_pitch), color = Mono.Text) },
+                        trailingIcon = {
+                            Switch(c.preservePitch, { on -> settings.update { it.copy(preservePitch = on) } }, colors = monoSwitchColors())
                         },
+                        onClick = { settings.update { it.copy(preservePitch = !it.preservePitch) } },
                     )
                 }
-                HorizontalDivider(color = Mono.Divider)
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.player_preserve_pitch), color = Mono.Text) },
-                    trailingIcon = {
-                        Switch(c.preservePitch, { on -> settings.update { it.copy(preservePitch = on) } }, colors = monoSwitchColors())
-                    },
-                    onClick = { settings.update { it.copy(preservePitch = !it.preservePitch) } },
-                )
             }
         }
         Indicator(sleep.active, Modifier.clickable { sleepSheet = true }) {

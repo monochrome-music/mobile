@@ -112,7 +112,7 @@ private fun GlassStage(strength: () -> Float, slide: () -> Int, header: @Composa
         CompositionLocalProvider(LocalGlassSource provides source) {
             Box(Modifier.fillMaxWidth().offset { IntOffset(0, slide()) }) {
                 Box(Modifier.matchParentSize().frost(strength))
-                header()
+                Quiet(header)
             }
         }
     }

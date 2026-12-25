@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.artist
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassSheet
 import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.foundation.background
@@ -32,7 +34,6 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -172,26 +173,30 @@ private fun LinksRow(links: List<SocialLink>) {
     ) {
         items(primary, key = { it.first().service }) { g ->
             var expanded by remember { mutableStateOf(false) }
-            Box {
-                LinkChip(g.first().label, g.size) { if (g.size == 1) open(g.first().url) else expanded = true }
-                GlassMenu(expanded, onDismissRequest = { expanded = false }) {
-                    g.forEach { l -> DropdownMenuItem(text = { Text(l.text) }, onClick = { expanded = false; open(l.url) }) }
+            Quiet {
+                Box {
+                    LinkChip(g.first().label, g.size) { if (g.size == 1) open(g.first().url) else expanded = true }
+                    GlassMenu(expanded, onDismissRequest = { expanded = false }) {
+                        g.forEach { l -> GlassItem(text = { Text(l.text) }, onClick = { expanded = false; open(l.url) }) }
+                    }
                 }
             }
         }
         if (rest.isNotEmpty()) item(key = "more") {
             var expanded by remember { mutableStateOf(false) }
-            Box {
-                Box(
-                    Modifier.height(34.dp).width(40.dp).clip(CircleShape).background(Mono.Elevated).clickable { expanded = true },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.artist_more_links), tint = Mono.Text) }
-                GlassMenu(expanded, onDismissRequest = { expanded = false }) {
-                    rest.flatten().forEach { l ->
-                        DropdownMenuItem(
-                            text = { Text(if (l.service == "web") l.text else l.label) },
-                            onClick = { expanded = false; open(l.url) },
-                        )
+            Quiet {
+                Box {
+                    Box(
+                        Modifier.height(34.dp).width(40.dp).clip(CircleShape).background(Mono.Elevated).clickable { expanded = true },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.artist_more_links), tint = Mono.Text) }
+                    GlassMenu(expanded, onDismissRequest = { expanded = false }) {
+                        rest.flatten().forEach { l ->
+                            GlassItem(
+                                text = { Text(if (l.service == "web") l.text else l.label) },
+                                onClick = { expanded = false; open(l.url) },
+                            )
+                        }
                     }
                 }
             }

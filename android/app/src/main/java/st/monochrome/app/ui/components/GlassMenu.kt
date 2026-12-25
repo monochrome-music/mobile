@@ -1,5 +1,19 @@
 package st.monochrome.app.ui.components
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.util.lerp
+import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
@@ -45,7 +59,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -91,18 +104,28 @@ private fun stage(): GlassSource? {
     return stage
 }
 
-private fun DrawScope.pane(source: GlassSource?, behind: GraphicsLayer, at: Offset, r: Rect, corner: Float, base: Color, deep: Boolean = false) {
-    if (source == null || r.width < 1f || r.height < 1f) return drawRect(base, r.topLeft, r.size)
+private fun toned(base: Color) = if (base.luminance() > 0.5f) lerp(base, Color.White, 0.2f) else lerp(base, Color.White, 0.08f)
+
+private fun DrawScope.pane(source: GlassSource?, behind: GraphicsLayer, at: Offset, r: Rect, corner: Float, base: Color, deep: Boolean = false, bud: Offset = Offset.Zero, budRound: Float = 0f, merge: Float = 0f) {
+    if (r.width < 1f || r.height < 1f) return
+    val round = corner.coerceAtMost(r.minDimension / 2)
+    val tone = toned(base)
+    if (source == null) return drawRoundRect(base, r.topLeft, r.size, CornerRadius(round))
     source.tick
-    val light = base.luminance() > 0.5f
-    val lens = lens()
+    var all = r
+    if (budRound > 0.5f) all = Rect(minOf(r.left, bud.x - budRound), minOf(r.top, bud.y - budRound), maxOf(r.right, bud.x + budRound), maxOf(r.bottom, bud.y + budRound))
+    all = Rect(floor(all.left - 2f), floor(all.top - 2f), ceil(all.right + 2f), ceil(all.bottom + 2f))
     val soft = 22.dp.toPx()
-    behind.renderEffect = lens?.effect(r.size, density, base, light, 9.dp.toPx(), if (deep) 0.72f else 0.5f, if (deep) 0.93f else 0.78f, 30.dp.toPx(), 1f, 1.15f, null, corner) ?: BlurEffect(soft, soft, TileMode.Clamp)
-    behind.record(size = IntSize(r.width.roundToInt().coerceAtLeast(1), r.height.roundToInt().coerceAtLeast(1))) {
-        translate(source.at.x - at.x - r.left, source.at.y - at.y - r.top) { drawLayer(source.layer) }
+    val slab = slab()
+    behind.renderEffect = slab?.effect(all.size, density, r.translate(-all.topLeft), round, bud - all.topLeft, budRound, merge, tone, base.luminance() > 0.5f, deep) ?: BlurEffect(soft, soft, TileMode.Clamp)
+    behind.record(size = IntSize(all.width.roundToInt().coerceAtLeast(1), all.height.roundToInt().coerceAtLeast(1))) {
+        translate(source.at.x - at.x - all.left, source.at.y - at.y - all.top) { drawLayer(source.layer) }
     }
-    translate(r.left, r.top) { drawLayer(behind) }
-    if (lens == null) drawRect(base.copy(alpha = if (deep) 0.88f else 0.76f), r.topLeft, r.size)
+    if (slab != null) translate(all.left, all.top) { drawLayer(behind) }
+    else clipPath(Path().apply { addRoundRect(RoundRect(r, CornerRadius(round))) }) {
+        translate(all.left, all.top) { drawLayer(behind) }
+        drawRect(tone.copy(alpha = if (deep) 0.88f else 0.76f), r.topLeft, r.size)
+    }
 }
 
 private class Spot(private val centered: Boolean, private val room: Int, private val edge: Int, private val top: Int, private val bottom: Int) : PopupPositionProvider {
@@ -134,63 +157,117 @@ private class Cut(private val r: Rect, private val corner: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) = Outline.Rounded(RoundRect(r, CornerRadius(corner)))
 }
 
+private fun <T> response(seconds: Float, damping: Float, near: T? = null) = spring(damping, (2 * PI.toFloat() / seconds).let { it * it }, near)
+
+private class Pour {
+    val open = Animatable(0f)
+    val travel = Animatable(0f)
+    val kick = Animatable(0f)
+    val zoom = Animatable(1.305f)
+    var left by mutableFloatStateOf(-1f)
+
+    suspend fun pour() = coroutineScope {
+        left = -1f
+        launch { open.animateTo(1f, response(0.35f, 0.75f)) }
+        launch { travel.animateTo(1f, response(0.2f, 1f)) }
+        launch { kick.animateTo(0f, response(0.38f, 0.64f), 7f) }
+        if (open.value < 0.05f) zoom.snapTo(1.305f)
+        launch { zoom.animateTo(1f, response(0.61f, 0.75f)) }
+    }
+
+    suspend fun drain() = coroutineScope {
+        left = open.value.coerceIn(0f, 1f)
+        launch { travel.animateTo(0f, response(0.36f, 1f)) }
+        launch { kick.animateTo(0f, response(0.335f, 0.81f)) }
+        open.animateTo(0f, response(0.36f, 1f, 0.004f))
+    }
+
+    val shown: Float
+        get() {
+            val t = open.value.coerceIn(0f, 1f)
+            return if (left < 0f) t else (left - (left - t) / 0.3f).coerceIn(0f, 1f)
+        }
+}
+
+private class Flow(val panel: Rect, val corner: Float, val bud: Offset, val budRound: Float)
+
+private fun Density.flow(pour: Pour, from: Rect, size: Size): Flow {
+    val h = pour.open.value.coerceAtLeast(0f)
+    val g = h.coerceAtMost(1f)
+    val button = from.center
+    val mid = Offset(size.width / 2, size.height / 2)
+    val sx = if (mid.x < button.x) -1f else 1f
+    val sy = if (mid.y < button.y) -1f else 1f
+    val seed = 18.dp.toPx()
+    val go = (mid - button) * 0.25f * pour.travel.value
+    val w = seed + (size.width - seed) * h
+    val tall = w / size.width * (size.width + (size.height - size.width) * h)
+    val x = lerp(button.x + go.x - sx * seed / 2, mid.x - sx * size.width / 2, h) + sx * w / 2
+    val y = lerp(button.y + go.y - sy * seed / 2, mid.y - sy * size.height / 2, h) + sy * tall / 2 + pour.kick.value * (mid.y - button.y)
+    val panel = Rect(x - w / 2, y - tall / 2, x + w / 2, y + tall / 2)
+    val round = (from.minDimension / 2).coerceIn(10.dp.toPx(), 24.dp.toPx())
+    return Flow(panel, lerp(seed / 2, 32.dp.toPx(), g), button + go, round * (1f - 0.75f * g) * ((1f - g) / 0.2f).coerceAtMost(1f))
+}
+
 @Composable
 fun GlassMenu(expanded: Boolean, onDismissRequest: () -> Unit, centered: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val grown = remember { Animatable(0f) }
-    LaunchedEffect(expanded) {
-        if (expanded) grown.animateTo(1f, spring(0.78f, 360f)) else grown.animateTo(0f, spring(1f, 900f, 0.005f))
-    }
-    val away by remember { derivedStateOf { grown.value == 0f } }
+    val pour = remember { Pour() }
+    LaunchedEffect(expanded) { if (expanded) pour.pour() else if (pour.open.value != 0f) pour.drain() }
+    val away by remember { derivedStateOf { pour.open.value == 0f } }
     if (!expanded && away) return
     val source = stage()
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
     val high = LocalWindowInfo.current.containerSize.height
-    val spot = remember(density, high, centered) { with(density) { Spot(centered, 18.dp.roundToPx(), 12.dp.roundToPx(), insets.getTop(this), insets.getBottom(this)) } }
+    val spot = remember(density, high, centered) { with(density) { Spot(centered, ROOM.roundToPx(), 12.dp.roundToPx(), insets.getTop(this), insets.getBottom(this)) } }
     val tallest = with(density) { (high - insets.getTop(this) - insets.getBottom(this)).toDp() - 24.dp }
-    Popup(spot, onDismissRequest, PopupProperties(focusable = true, clippingEnabled = false)) {
+    Popup(spot, onDismissRequest, PopupProperties(focusable = expanded, clippingEnabled = false)) {
         val behind = rememberGraphicsLayer()
         val base = Mono.Elevated
-        val touch = rememberGlassTouch()
-        val shape = { size: Size, density: Density ->
-            val t = grown.value
-            val full = Rect(Offset.Zero, size)
-            val r = lerpFree(spot.from, full, t)
-            val start = minOf(spot.from.minDimension / 2, with(density) { 24.dp.toPx() })
-            r to (start + (with(density) { 26.dp.toPx() } - start) * t.coerceIn(0f, 1f)).coerceAtMost(r.minDimension / 2)
-        }
-        Box(
-            Modifier.padding(18.dp).swell(touch, 6.dp, 0.03f).glassTouch(touch, scrolls = true).graphicsLayer {
-                val (r, corner) = shape(size, this)
-                clip = true
-                this.shape = Cut(r, corner)
-                alpha = (grown.value / 0.12f).coerceIn(0f, 1f)
-            }.drawBehind {
-                val (r, corner) = shape(size, this)
-                pane(source, behind, spot.at, r, corner, base)
-                glow(touch, base.luminance() > 0.5f)
-            },
-        ) {
-            CompositionLocalProvider(LocalContentColor provides Mono.Text) {
-                Column(
-                    Modifier.graphicsLayer {
-                        val (r, _) = shape(size, this)
-                        val k = r.width / size.width.coerceAtLeast(1f)
-                        transformOrigin = TransformOrigin(0f, 0f)
-                        scaleX = k
-                        scaleY = k
-                        translationX = r.left
-                        translationY = r.top
-                        alpha = ((grown.value - 0.25f) / 0.5f).coerceIn(0f, 1f)
-                    }.widthIn(168.dp, 300.dp).heightIn(max = tallest).width(IntrinsicSize.Max).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
-                    content = content,
-                )
+        val leave by rememberUpdatedState(onDismissRequest)
+        Box(Modifier.pointerInput(Unit) { detectTapGestures { leave() } }.padding(ROOM)) {
+            Box(
+                Modifier.pointerInput(Unit) { detectTapGestures {} }
+                    .graphicsLayer {
+                        alpha = (pour.open.value / 0.08f).coerceIn(0f, 1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }.drawBehind {
+                        val f = flow(pour, spot.from, size)
+                        pane(source, behind, spot.at, f.panel, f.corner, base, bud = f.bud, budRound = f.budRound, merge = 16.dp.toPx())
+                    },
+            ) {
+                CompositionLocalProvider(LocalContentColor provides Mono.Text) { Quiet {
+                    Box(
+                        Modifier.graphicsLayer {
+                            val f = flow(pour, spot.from, size)
+                            clip = true
+                            shape = Cut(f.panel, f.corner.coerceAtMost(f.panel.minDimension / 2))
+                        },
+                    ) {
+                        Column(
+                            Modifier.graphicsLayer {
+                                val f = flow(pour, spot.from, size)
+                                val up = spot.from.center.y > size.height / 2
+                                val k = pour.zoom.value
+                                transformOrigin = TransformOrigin(0.5f, if (up) 1f else 0f)
+                                scaleX = k
+                                scaleY = k
+                                translationX = f.panel.center.x - size.width / 2
+                                translationY = if (up) f.panel.bottom - size.height else f.panel.top
+                                alpha = pour.shown
+                                val haze = 7.dp.toPx() * (1f - pour.open.value.coerceIn(0f, 1f))
+                                renderEffect = if (haze > 0.5f && glassSupported) BlurEffect(haze, haze, TileMode.Decal) else null
+                            }.widthIn(if (centered) 168.dp else 250.dp, 312.dp).heightIn(max = tallest).width(IntrinsicSize.Max).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                            content = content,
+                        )
+                    }
+                } }
             }
         }
     }
 }
 
-private fun lerpFree(a: Rect, b: Rect, t: Float) = Rect(lerp(a.topLeft, b.topLeft, t), lerp(a.bottomRight, b.bottomRight, t))
+private val ROOM = 40.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -219,7 +296,7 @@ fun GlassSheet(
     ) {
         Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp).heightIn(max = tallest).fillMaxWidth().glassPane(source, 32.dp, base, deep).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
             if (handle) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
-            CompositionLocalProvider(LocalGlassSource provides null) { content() }
+            CompositionLocalProvider(LocalGlassSource provides null) { Quiet { content() } }
         }
     }
 }

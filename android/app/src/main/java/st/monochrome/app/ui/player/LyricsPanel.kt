@@ -1,6 +1,8 @@
 package st.monochrome.app.ui.player
 
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
+import st.monochrome.app.ui.components.GlassSplit
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -50,8 +52,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -248,7 +248,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                 scope.launch { lyrics = mono.container.lyrics.get(track) }
                             }
                             Box(
-                                Modifier.size(34.dp).glass(CircleShape, clear = true).clickable { menu = true },
+                                Modifier.size(34.dp).glass(CircleShape, clear = true).clickable(remember { MutableInteractionSource() }, null) { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.lyrics_options), tint = Color.White.copy(alpha = 0.85f)) }
                             GlassMenu(menu, onDismissRequest = { menu = false }) {
@@ -257,21 +257,21 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                         stringResource(R.string.lyrics_sync_offset, String.format(LocalConfiguration.current.locales[0], "%+.1f", offset / 1000.0)),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = Mono.Muted,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
                                     )
                                     MenuRow(Icons.Rounded.Remove, stringResource(R.string.lyrics_earlier)) { setOffset(offset - 500) }
                                     MenuRow(Icons.Rounded.Add, stringResource(R.string.lyrics_later)) { setOffset(offset + 500) }
                                     MenuRow(Icons.Rounded.Refresh, stringResource(R.string.lyrics_reset_offset), enabled = offset != 0L) { setOffset(0) }
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                                    GlassSplit()
                                 }
                                 if (japanese) {
-                                    DropdownMenuItem(
+                                    GlassItem(
                                         text = { Text(stringResource(R.string.lyrics_romaji)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Translate, null, tint = Mono.Muted) },
+                                        leadingIcon = { Icon(Icons.Rounded.Translate, null) },
                                         trailingIcon = { Checkbox(romaji, onCheckedChange = null) },
                                         onClick = { romaji = !romaji; setPref("lyricsRomajiMode", romaji) },
                                     )
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                                    GlassSplit()
                                 }
                                 if (synced != null) {
                                     MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_ttml)) { menu = false; export(LyricsFormat.TTML, file = false) }
@@ -281,7 +281,7 @@ fun LyricsPanel(track: Track, modifier: Modifier = Modifier) {
                                 }
                                 MenuRow(Icons.Rounded.Share, stringResource(R.string.lyrics_share_text)) { menu = false; export(LyricsFormat.PLAIN, file = false) }
                                 MenuRow(Icons.Rounded.Download, stringResource(R.string.lyrics_save_text)) { menu = false; export(LyricsFormat.PLAIN, file = true) }
-                                HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                                GlassSplit()
                                 MenuRow(Icons.Rounded.SwapHoriz, stringResource(R.string.lyrics_switch)) { menu = false; sourcesOpen = true }
                                 MenuRow(Icons.Rounded.Tune, stringResource(R.string.lyrics_providers)) { menu = false; providersOpen = true }
                             }
@@ -314,7 +314,7 @@ private fun display(lines: List<LyricLine>, romaji: Boolean): List<LyricLine> {
 @Composable
 private fun Chip(title: String, on: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.height(34.dp).then(if (on) Modifier.clip(CircleShape).background(Color.White) else Modifier.glass(CircleShape, clear = true)).clickable(onClick = onClick).padding(horizontal = 12.dp),
+        Modifier.height(34.dp).then(if (on) Modifier.clip(CircleShape).background(Color.White) else Modifier.glass(CircleShape, clear = true)).clickable(remember { MutableInteractionSource() }, null, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = if (on) Color.Black else Color.White.copy(alpha = 0.85f))
@@ -323,9 +323,9 @@ private fun Chip(title: String, on: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun MenuRow(icon: ImageVector, title: String, enabled: Boolean = true, onClick: () -> Unit) {
-    DropdownMenuItem(
+    GlassItem(
         text = { Text(title) },
-        leadingIcon = { Icon(icon, null, tint = Mono.Muted) },
+        leadingIcon = { Icon(icon, null) },
         enabled = enabled,
         onClick = onClick,
     )

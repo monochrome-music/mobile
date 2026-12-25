@@ -663,6 +663,5 @@ fun ClearGroup(modifier: Modifier = Modifier, room: Dp = 4.dp, content: @Composa
     Row(
         modifier.swell(touch, 8.dp).glassTouch(touch).glass(CircleShape, touch, clear = true).padding(horizontal = room),
         verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+    ) { Quiet { content() } }
 }

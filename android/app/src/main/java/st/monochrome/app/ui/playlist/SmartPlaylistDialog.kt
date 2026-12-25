@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -107,29 +108,31 @@ private fun flagLabel(value: String): Int = if (value == "true") R.string.smart_
 @Composable
 private fun Choice(value: String, options: List<String>, label: (String) -> Int, modifier: Modifier = Modifier, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Row(
-            Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(8.dp)).background(Mono.Elevated)
-                .clickable(enabled = options.size > 1) { open = true }.padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(label(value)),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Mono.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (options.size > 1) Icon(Icons.Rounded.ExpandMore, null, tint = Mono.Muted, modifier = Modifier.size(18.dp))
-        }
-        GlassMenu(open, onDismissRequest = { open = false }) {
-            options.forEach { o ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label(o))) },
-                    trailingIcon = { if (o == value) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
-                    onClick = { open = false; onPick(o) },
+    Quiet {
+        Box(modifier) {
+            Row(
+                Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(8.dp)).background(Mono.Elevated)
+                    .clickable(enabled = options.size > 1) { open = true }.padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(label(value)),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Mono.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (options.size > 1) Icon(Icons.Rounded.ExpandMore, null, tint = Mono.Muted, modifier = Modifier.size(18.dp))
+            }
+            GlassMenu(open, onDismissRequest = { open = false }) {
+                options.forEach { o ->
+                    GlassItem(
+                        text = { Text(stringResource(label(o))) },
+                        trailingIcon = { if (o == value) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
+                        onClick = { open = false; onPick(o) },
+                    )
+                }
             }
         }
     }

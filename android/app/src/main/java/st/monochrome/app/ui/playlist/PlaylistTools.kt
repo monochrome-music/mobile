@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.R
 import androidx.compose.ui.res.stringResource
@@ -30,7 +32,6 @@ import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -146,16 +147,18 @@ private fun PlaylistToolbar(tools: PlaylistTools, playlistId: String) {
         InlineSearchField(tools.query, { tools.query = it }, stringResource(R.string.playlist_search_hint), Modifier.weight(1f))
         Box {
             var open by remember { mutableStateOf(false) }
-            IconButton(onClick = { open = true }) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.Sort,
-                    stringResource(R.string.playlist_sort_description, stringResource(tools.sort.labelRes)),
-                    tint = if (tools.sort == PlaylistSort.CUSTOM) Mono.Muted else Mono.Text,
-                )
+            Quiet {
+                IconButton(onClick = { open = true }) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.Sort,
+                        stringResource(R.string.playlist_sort_description, stringResource(tools.sort.labelRes)),
+                        tint = if (tools.sort == PlaylistSort.CUSTOM) Mono.Muted else Mono.Text,
+                    )
+                }
             }
             GlassMenu(open, onDismissRequest = { open = false }) {
                 PlaylistSort.entries.forEach { s ->
-                    DropdownMenuItem(
+                    GlassItem(
                         text = { Text(stringResource(s.labelRes)) },
                         trailingIcon = { if (s == tools.sort) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
                         onClick = {
@@ -266,14 +269,14 @@ fun rememberPlaylistExport(playlist: UserPlaylist): (Boolean) -> Unit {
 
 @Composable
 fun PlaylistExportItems(onExport: (Boolean) -> Unit) {
-    DropdownMenuItem(
+    GlassItem(
         text = { Text(stringResource(R.string.playlist_export_csv)) },
-        leadingIcon = { Icon(Icons.Rounded.TableChart, null, tint = Mono.Muted) },
+        leadingIcon = { Icon(Icons.Rounded.TableChart, null) },
         onClick = { onExport(false) },
     )
-    DropdownMenuItem(
+    GlassItem(
         text = { Text(stringResource(R.string.playlist_export_json)) },
-        leadingIcon = { Icon(Icons.Rounded.DataObject, null, tint = Mono.Muted) },
+        leadingIcon = { Icon(Icons.Rounded.DataObject, null) },
         onClick = { onExport(true) },
     )
 }

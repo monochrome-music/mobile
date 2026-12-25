@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
@@ -33,7 +35,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -172,24 +173,26 @@ private fun Chip(title: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun <T> FxMenu(title: String, options: List<Pair<T, String>>, selected: T, modifier: Modifier, onSelect: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Column(
-            Modifier.fillMaxWidth().background(Mono.Raised, RoundedCornerShape(10.dp)).clickable { expanded = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Text(title.uppercase(LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelSmall, color = Mono.Faint)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(options.firstOrNull { it.first == selected }?.second ?: "", style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.size(14.dp))
+    Quiet {
+        Box(modifier) {
+            Column(
+                Modifier.fillMaxWidth().background(Mono.Raised, RoundedCornerShape(10.dp)).clickable { expanded = true }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text(title.uppercase(LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelSmall, color = Mono.Faint)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(options.firstOrNull { it.first == selected }?.second ?: "", style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                    Icon(Icons.Rounded.UnfoldMore, null, tint = Mono.Muted, modifier = Modifier.size(14.dp))
+                }
             }
-        }
-        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { (v, label) ->
-                DropdownMenuItem(
-                    text = { Text(label, color = Mono.Text) },
-                    trailingIcon = { if (v == selected) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
-                    onClick = { expanded = false; onSelect(v) },
-                )
+            GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (v, label) ->
+                    GlassItem(
+                        text = { Text(label, color = Mono.Text) },
+                        trailingIcon = { if (v == selected) Icon(Icons.Rounded.Check, null, tint = Mono.Text) },
+                        onClick = { expanded = false; onSelect(v) },
+                    )
+                }
             }
         }
     }

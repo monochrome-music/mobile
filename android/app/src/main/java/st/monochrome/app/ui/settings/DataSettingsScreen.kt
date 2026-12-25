@@ -1,5 +1,7 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import android.content.Context
 import st.monochrome.app.ui.components.GlassPage
@@ -20,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -239,10 +240,10 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
             )
             DataRow(stringResource(R.string.data_settings_cover_size_title), stringResource(R.string.data_settings_cover_size_detail, settings.coverSize), onClick = { pickingCover = true }) {
                 Box {
-                    IconButton(onClick = { pickingCover = true }) { Icon(Icons.Rounded.UnfoldMore, stringResource(R.string.data_settings_cover_size_title), tint = Mono.Muted) }
+                    Quiet { IconButton(onClick = { pickingCover = true }) { Icon(Icons.Rounded.UnfoldMore, stringResource(R.string.data_settings_cover_size_title), tint = Mono.Muted) } }
                     GlassMenu(pickingCover, onDismissRequest = { pickingCover = false }) {
                         coverSizes.forEach { s ->
-                            DropdownMenuItem(
+                            GlassItem(
                                 text = { Text(stringResource(R.string.data_settings_cover_size_value, s), color = if (s == settings.coverSize) Mono.Text else Mono.Muted) },
                                 onClick = {
                                     pickingCover = false
