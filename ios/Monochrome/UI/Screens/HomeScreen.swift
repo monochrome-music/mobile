@@ -413,7 +413,7 @@ private struct Welcome: View {
 
 private struct WelcomeSearchLabel: View {
     var body: some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 26, *), ThemeLook.glass {
             row(icon: Mono.text, text: Mono.muted)
                 .glassEffect(.regular, in: .capsule)
         } else {

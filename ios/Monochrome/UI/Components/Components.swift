@@ -21,7 +21,7 @@ struct IconButton: View {
     let action: () -> Void
 
     var body: some View {
-        if glass, ThemeLook.blur, #available(iOS 26, *) {
+        if glass, ThemeLook.glass, #available(iOS 26, *) {
             Button(action: action) {
                 Image(systemName: icon)
                     .font(.system(size: size * 0.9, weight: .semibold))
@@ -280,7 +280,7 @@ struct Toast: View {
 
 private struct ToastChrome: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             content.foregroundStyle(Mono.text).glassEffect(.regular, in: .capsule)
         } else {
             content

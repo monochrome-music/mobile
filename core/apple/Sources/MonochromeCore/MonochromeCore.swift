@@ -16509,14 +16509,16 @@ public func FfiConverterTypeThemeColors_lift(_ buf: RustBuffer) throws -> ThemeC
 
 public struct ThemeEffects: Equatable, Hashable {
     public var blur: Bool
+    public var glass: Bool
     public var shadows: Bool
     public var glow: Double
     public var borders: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blur: Bool, shadows: Bool, glow: Double, borders: Bool) {
+    public init(blur: Bool, glass: Bool, shadows: Bool, glow: Double, borders: Bool) {
         self.blur = blur
+        self.glass = glass
         self.shadows = shadows
         self.glow = glow
         self.borders = borders
@@ -16539,6 +16541,7 @@ public struct FfiConverterTypeThemeEffects: FfiConverterRustBuffer {
         return
             try ThemeEffects(
                 blur: FfiConverterBool.read(from: &buf), 
+                glass: FfiConverterBool.read(from: &buf), 
                 shadows: FfiConverterBool.read(from: &buf), 
                 glow: FfiConverterDouble.read(from: &buf), 
                 borders: FfiConverterBool.read(from: &buf)
@@ -16547,6 +16550,7 @@ public struct FfiConverterTypeThemeEffects: FfiConverterRustBuffer {
 
     public static func write(_ value: ThemeEffects, into buf: inout [UInt8]) {
         FfiConverterBool.write(value.blur, into: &buf)
+        FfiConverterBool.write(value.glass, into: &buf)
         FfiConverterBool.write(value.shadows, into: &buf)
         FfiConverterDouble.write(value.glow, into: &buf)
         FfiConverterBool.write(value.borders, into: &buf)

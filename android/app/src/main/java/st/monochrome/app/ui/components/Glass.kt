@@ -112,7 +112,7 @@ fun rememberGlassSource(idle: Boolean = false): GlassSource {
 
 val LocalGlassSource = staticCompositionLocalOf<GlassSource?> { null }
 
-val glassSupported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && MonoStyle.blur
+val glassSupported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && MonoStyle.glass
 
 fun Modifier.glassSource(source: GlassSource): Modifier = if (!glassSupported) this else onGloballyPositioned { source.at = it.positionInRoot() }.drawWithContent {
     val used = source.users > 0
@@ -196,7 +196,7 @@ fun Modifier.glassTouch(touch: GlassTouch, scrolls: Boolean = false): Modifier =
     }
 }
 
-fun Modifier.swell(touch: GlassTouch, by: Dp = 12.dp, most: Float = 0.14f): Modifier = graphicsLayer {
+fun Modifier.swell(touch: GlassTouch, by: Dp = 12.dp, most: Float = 0.14f): Modifier = if (!glassSupported) this else graphicsLayer {
     val k = 1f + (by.toPx() / size.width.coerceAtLeast(1f)).coerceAtMost(most) * touch.press
     val far = 26.dp.toPx()
     val dx = pull(touch.at.x, size.width, far) * touch.press
@@ -327,7 +327,8 @@ fun GlassTabs(
     val plate = rememberGraphicsLayer()
     val icons = rememberGraphicsLayer()
     val held = rememberGraphicsLayer()
-    val drop = remember(source, buttons) { if (source != null && !buttons && glassSupported) drop() else null }
+    val lively = glassSupported
+    val drop = remember(source, buttons, lively) { if (source != null && !buttons && lively) drop() else null }
     val jelly = remember { Jelly(scope) { spot.velocity } }
     var at by remember { mutableStateOf(Offset.Zero) }
     val lit = Mono.Text.copy(alpha = 0.14f)
@@ -351,7 +352,7 @@ fun GlassTabs(
         laid
         scroll?.value
         val cell = cells.at(spot.value) ?: return Rect.Zero
-        val p = if (buttons) 0f else touch.press
+        val p = if (buttons || !glassSupported) 0f else touch.press
         val soft = jelly.value * p.coerceIn(0f, 1f)
         val wide = (cell.y + size.height * 0.3f * p) * (1f - 0.22f * soft)
         val tall = (size.height - 8.dp.toPx() + (size.height * 0.19f + 8.dp.toPx()) * p) * (1f + 0.09f * soft)

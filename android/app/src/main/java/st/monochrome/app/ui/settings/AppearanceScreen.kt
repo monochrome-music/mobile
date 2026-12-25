@@ -2,6 +2,7 @@ package st.monochrome.app.ui.settings
 
 import st.monochrome.app.ui.components.GlassPage
 import st.monochrome.app.ui.components.GlassTop
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +55,7 @@ import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.monoSwitchColors
 import st.monochrome.app.ui.theme.Appearance
 import st.monochrome.app.ui.theme.Mono
+import st.monochrome.app.ui.theme.MonoStyle
 import st.monochrome.app.ui.theme.color
 import st.monochrome.core.ThemeOption
 import kotlin.math.roundToInt
@@ -109,6 +111,16 @@ fun AppearanceScreen(contentPadding: PaddingValues) {
             } else {
                 Toggle(stringResource(R.string.appearance_dynamic_colors_title), stringResource(R.string.appearance_dynamic_colors_detail), Appearance.dynamicColors, Appearance::updateDynamicColors)
                 AccentPicker()
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Line()
+                Heading(stringResource(R.string.appearance_group_effects))
+                Toggle(
+                    stringResource(R.string.appearance_glass_title),
+                    stringResource(if (Appearance.liquidGlass && !MonoStyle.themeGlass) R.string.appearance_glass_detail_theme else R.string.appearance_glass_detail),
+                    Appearance.liquidGlass,
+                    Appearance::updateLiquidGlass,
+                )
             }
             Line()
             Heading(stringResource(R.string.appearance_group_text))

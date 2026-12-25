@@ -78,6 +78,8 @@ object Appearance {
         private set
     var squareCover by mutableStateOf(false)
         private set
+    var liquidGlass by mutableStateOf(true)
+        private set
     var systemDark by mutableStateOf(true)
         private set
     var colors by mutableStateOf(MonoColors(themePalette("monochrome", true, "")))
@@ -105,6 +107,7 @@ object Appearance {
         dynamicColors = p.getBoolean("dynamic_colors", true)
         fontScale = p.getFloat("font_scale", 1f).coerceIn(FONT_SCALES)
         squareCover = p.getBoolean("square_cover", false)
+        liquidGlass = p.getBoolean("liquid_glass", true)
         custom = p.getString("custom_theme", null)?.let { runCatching { themeDecode(it) }.getOrNull() }
         saved = p.getString("saved_themes", null).orEmpty().lines().filter { it.isNotBlank() }
             .mapNotNull { runCatching { themeDecode(it) }.getOrNull() }.take(MAX_SAVED)
@@ -207,6 +210,11 @@ object Appearance {
     fun updateSquareCover(on: Boolean) {
         squareCover = on
         prefs?.edit()?.putBoolean("square_cover", on)?.apply()
+    }
+
+    fun updateLiquidGlass(on: Boolean) {
+        liquidGlass = on
+        prefs?.edit()?.putBoolean("liquid_glass", on)?.apply()
     }
 
     fun updateSystemDark(dark: Boolean) {

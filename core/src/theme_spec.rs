@@ -61,6 +61,7 @@ pub struct ThemeLayout {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
 pub struct ThemeEffects {
     pub blur: bool,
+    pub glass: bool,
     pub shadows: bool,
     pub glow: f64,
     pub borders: bool,
@@ -219,6 +220,7 @@ pub fn validate(input: &Value) -> ThemeSpec {
         },
         effects: ThemeEffects {
             blur: flag(effects.get("blur"), true),
+            glass: flag(effects.get("glass"), flag(effects.get("blur"), true)),
             shadows: flag(effects.get("shadows"), true),
             glow: number(effects.get("glow"), 0.0, 1.0, 0.0),
             borders: flag(effects.get("borders"), true),
@@ -395,6 +397,18 @@ mod tests {
         assert_eq!((t.scale.text, t.scale.radius), (1.4, 0.0));
         assert_eq!(t.layout.player, "floating");
         assert_eq!(t.effects.glow, 0.0);
+    }
+
+    #[test]
+    fn glass_follows_blur_until_set() {
+        let glass = |effects: Value| validate(&json!({ "effects": effects })).effects.glass;
+        assert!(glass(json!({})));
+        assert!(!glass(json!({"blur": false})));
+        assert!(glass(json!({"blur": false, "glass": true})));
+        assert!(!glass(json!({"blur": true, "glass": false})));
+        let mut t = theme_presets().remove(1);
+        t.effects.glass = false;
+        assert_eq!(theme_decode(theme_encode(t.clone())), Some(t));
     }
 
     #[test]

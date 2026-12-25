@@ -479,6 +479,7 @@ private fun EditorBody() {
 
         SubHeading(stringResource(R.string.theme_effects))
         SwitchRow(stringResource(R.string.theme_blur), spec.effects.blur) { v -> edit { it.copy(effects = it.effects.copy(blur = v)) } }
+        SwitchRow(stringResource(R.string.theme_glass), spec.effects.glass) { v -> edit { it.copy(effects = it.effects.copy(glass = v)) } }
         SwitchRow(stringResource(R.string.theme_shadows), spec.effects.shadows) { v -> edit { it.copy(effects = it.effects.copy(shadows = v)) } }
         SwitchRow(stringResource(R.string.theme_borders), spec.effects.borders) { v -> edit { it.copy(effects = it.effects.copy(borders = v)) } }
 

@@ -431,9 +431,11 @@ struct EditorScaffold<Content: View>: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.foregroundStyle(Mono.muted)
                 }
+                .solidWithoutGlass()
                 ToolbarItem(placement: .confirmationAction) {
                     Button(confirm, action: onSave).foregroundStyle(canSave ? Mono.text : Mono.faint).disabled(!canSave).fontWeight(.semibold)
                 }
+                .solidWithoutGlass()
             }
             .sheetBarBackground()
         }

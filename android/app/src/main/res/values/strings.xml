@@ -620,6 +620,14 @@
     <!-- Appearance settings section header (shown uppercased): settings for the full-screen player. Short. -->
     <string name="appearance_group_player">Player</string>
     <!-- Appearance toggle title: tint the UI with colors from album artwork. -->
+    <!-- Settings section heading (shown uppercase). Short. -->
+    <string name="appearance_group_effects">Effects</string>
+    <!-- Switch in Appearance. Short. Liquid Glass is a design style name. -->
+    <string name="appearance_glass_title">Liquid Glass</string>
+    <!-- Subtitle of the Liquid Glass switch. -->
+    <string name="appearance_glass_detail">See-through bars, buttons and menus. Turn off for solid ones.</string>
+    <!-- Subtitle of the Liquid Glass switch when the chosen theme has turned the effect off. -->
+    <string name="appearance_glass_detail_theme">The theme you\'re using turns this off</string>
     <string name="appearance_dynamic_colors_title">Dynamic colors</string>
     <!-- Appearance toggle subtitle. -->
     <string name="appearance_dynamic_colors_detail">Tint screens with colors from the album art</string>
@@ -833,6 +841,8 @@
     <string name="theme_effects">Effects</string>
     <!-- Switch: blurred artwork behind album and playlist headers. Short. -->
     <string name="theme_blur">Blurred backgrounds</string>
+    <!-- Switch: see-through glass look for bars, buttons and menus. Short. Liquid Glass is a design style name. -->
+    <string name="theme_glass">Liquid Glass</string>
     <!-- Switch: drop shadows under artwork. Short. -->
     <string name="theme_shadows">Shadows</string>
     <!-- Switch: divider lines between items. Short. -->

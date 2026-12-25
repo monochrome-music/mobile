@@ -2813,11 +2813,20 @@
 /* Section title. Short. Used in ThemeStudio. */
 "Effects" = "Effects";
 
-/* Toggle: translucent glass effects. Short. Used in ThemeStudio. */
-"Blur" = "Blur";
+/* Accessibility label of the back button in the top bar. Short. Used in Glass. */
+"Back" = "Back";
 
-/* Subtitle of the Blur toggle. Used in ThemeStudio. */
-"Translucent glass bars and controls" = "Translucent glass bars and controls";
+/* Toggle: Apple's see-through glass look. Short. Liquid Glass is Apple's name for it. Used in ThemeStudio and AppearanceScreen. */
+"Liquid Glass" = "Liquid Glass";
+
+/* Subtitle of the Liquid Glass toggle in the theme editor. Used in ThemeStudio. */
+"See-through bars, buttons and menus" = "See-through bars, buttons and menus";
+
+/* Subtitle of the Liquid Glass toggle. Used in AppearanceScreen. */
+"See-through bars, buttons and menus. Turn off for solid ones." = "See-through bars, buttons and menus. Turn off for solid ones.";
+
+/* Subtitle of the Liquid Glass toggle when the chosen theme has turned the effect off. Used in AppearanceScreen. */
+"The theme you're using turns this off" = "The theme you're using turns this off";
 
 /* Toggle. Short. Used in ThemeStudio. */
 "Shadows" = "Shadows";

@@ -28,6 +28,11 @@ struct AppearanceScreen: View {
                     accentPicker(appearance)
                     divider()
                 }
+                if #available(iOS 26, *) {
+                    title("Effects")
+                    row("Liquid Glass", appearance.liquidGlass && !ThemeLook.themeGlass ? "The theme you're using turns this off" : "See-through bars, buttons and menus. Turn off for solid ones.", isOn: $appearance.liquidGlass)
+                    divider()
+                }
                 title("Text size")
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {

@@ -10,7 +10,7 @@ struct RootView: View {
     var body: some View {
         @Bindable var router = router
         Group {
-            if #available(iOS 26.1, *) {
+            if #available(iOS 26.1, *), ThemeLook.glass {
                 GlassRoot()
             } else {
                 legacy

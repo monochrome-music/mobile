@@ -81,6 +81,9 @@ final class Appearance: @unchecked Sendable {
     var squareCover: Bool {
         didSet { defaults.set(squareCover, forKey: "appearance.squareCover") }
     }
+    var liquidGlass: Bool {
+        didSet { defaults.set(liquidGlass, forKey: "appearance.liquidGlass") }
+    }
     var systemDark = true {
         didSet { if oldValue != systemDark, theme == "system" { resolve() } }
     }
@@ -96,6 +99,7 @@ final class Appearance: @unchecked Sendable {
         let scale = d.double(forKey: "appearance.fontScale")
         fontScale = scale == 0 ? 1 : min(max(scale, Self.fontScales.lowerBound), Self.fontScales.upperBound)
         squareCover = d.bool(forKey: "appearance.squareCover")
+        liquidGlass = d.object(forKey: "appearance.liquidGlass") as? Bool ?? true
         let dark = UITraitCollection.current.userInterfaceStyle != .light
         systemDark = dark
         colors = MonoColors(Self.palette(id: t, systemDark: dark, accent: ac))

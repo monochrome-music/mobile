@@ -491,7 +491,7 @@ private struct ThemeEditor: View {
             picker("Headings", value: spec.layout.headings, options: [("normal", "Normal"), ("upper", "Upper"), ("lower", "Lower")]) { v in store.edit { $0.layout.headings = v } }
 
             ThemeSectionTitle(text: "Effects")
-            toggle("Blur", "Translucent glass bars and controls", isOn: spec.effects.blur) { v in store.edit { $0.effects.blur = v } }
+            toggle("Liquid Glass", "See-through bars, buttons and menus", isOn: spec.effects.glass) { v in store.edit { $0.effects.glass = v } }
             toggle("Shadows", "Drop shadows under covers and popups", isOn: spec.effects.shadows) { v in store.edit { $0.effects.shadows = v } }
             toggle("Borders", "Outlines and dividers", isOn: spec.effects.borders) { v in store.edit { $0.effects.borders = v } }
             slider("Glow", value: spec.effects.glow, range: 0...1, step: 0.05) { v in store.edit { $0.effects.glow = v } }

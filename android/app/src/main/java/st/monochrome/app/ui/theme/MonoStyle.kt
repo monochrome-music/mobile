@@ -37,6 +37,8 @@ object MonoStyle {
         }
     val headings: String get() = s?.layout?.headings ?: "normal"
     val blur: Boolean get() = s?.effects?.blur ?: true
+    val themeGlass: Boolean get() = s?.effects?.glass ?: true
+    val glass: Boolean get() = Appearance.liquidGlass && themeGlass
     val shadows: Boolean get() = s?.effects?.shadows ?: true
     val borders: Boolean get() = s?.effects?.borders ?: true
     val glow: Float get() = s?.effects?.glow?.toFloat() ?: 0f

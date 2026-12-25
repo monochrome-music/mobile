@@ -29,6 +29,7 @@ struct BlockedContentScreen: View {
                     Button("Clear all", role: .destructive) { clearing = true }
                         .foregroundStyle(Mono.error)
                 }
+                .solidWithoutGlass()
             }
         }
         .alert("Clear all blocked content?", isPresented: $clearing) {

@@ -6,7 +6,7 @@ extension EnvironmentValues {
 
 extension View {
     @ViewBuilder func glassCircle(fallback: Color = .clear) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             glassEffect(.regular.interactive(), in: .circle)
         } else {
             background(fallback, in: Circle())
@@ -14,7 +14,7 @@ extension View {
     }
 
     @ViewBuilder func glassCapsule(fallback: Color) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             glassEffect(.regular, in: .capsule)
         } else {
             background(fallback, in: Capsule())
@@ -22,7 +22,7 @@ extension View {
     }
 
     @ViewBuilder func glassPanel(radius: CGFloat, fallback: Color) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             glassEffect(.regular, in: .rect(cornerRadius: radius))
         } else {
             background(fallback, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
@@ -30,15 +30,15 @@ extension View {
     }
 
     @ViewBuilder func sheetBackground() -> some View {
-        if #available(iOS 26, *) { self } else { presentationBackground(Mono.raised) }
+        if #available(iOS 26, *), ThemeLook.glass { self } else { presentationBackground(Mono.raised) }
     }
 
     @ViewBuilder func sheetChrome() -> some View {
-        if #available(iOS 26, *) { self } else { presentationBackground(Mono.raised).presentationCornerRadius(24) }
+        if #available(iOS 26, *), ThemeLook.glass { self } else { presentationBackground(Mono.raised).presentationCornerRadius(24) }
     }
 
     @ViewBuilder func sheetBarBackground() -> some View {
-        if #available(iOS 26, *) { self } else { toolbarBackground(Mono.raised, for: .navigationBar) }
+        if #available(iOS 26, *), ThemeLook.glass { self } else { toolbarBackground(Mono.raised, for: .navigationBar) }
     }
 
     func stretchy() -> some View {
@@ -58,7 +58,7 @@ extension View {
 
 extension View {
     @ViewBuilder func glassField(radius: CGFloat? = nil, fallback: Color = Mono.elevated) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             if let radius { glassEffect(.regular.interactive(), in: .rect(cornerRadius: radius)) }
             else { glassEffect(.regular.interactive(), in: .capsule) }
         } else {
@@ -68,7 +68,7 @@ extension View {
     }
 
     @ViewBuilder func glassChip(selected: Bool, on: Color = Mono.text, off: Color = Mono.elevated) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             glassEffect(selected ? .regular.tint(on).interactive() : .regular.interactive(), in: .capsule)
         } else {
             background(selected ? on : off, in: Capsule())
@@ -76,7 +76,7 @@ extension View {
     }
 
     @ViewBuilder func glassCircleToggle(selected: Bool, off: Color = Mono.elevated) -> some View {
-        if #available(iOS 26, *), ThemeLook.blur {
+        if #available(iOS 26, *), ThemeLook.glass {
             glassEffect(selected ? .regular.interactive() : .identity, in: .circle)
         } else {
             background(selected ? off : .clear, in: Circle())
@@ -89,5 +89,42 @@ extension View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(large ? .large : .inline)
             .toolbar(.visible, for: .navigationBar)
+            .modifier(SolidBack())
+    }
+}
+
+private struct SolidBack: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var presented
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            let solid = !ThemeLook.glass && presented
+            content
+                .navigationBarBackButtonHidden(solid)
+                .toolbar {
+                    if solid {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button { dismiss() } label: {
+                                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold))
+                            }
+                            .accessibilityLabel("Back")
+                        }
+                        .sharedBackgroundVisibility(.hidden)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
+extension ToolbarContent {
+    @ToolbarContentBuilder func solidWithoutGlass() -> some ToolbarContent {
+        if #available(iOS 26, *) {
+            sharedBackgroundVisibility(ThemeLook.glass ? .automatic : .hidden)
+        } else {
+            self
+        }
     }
 }

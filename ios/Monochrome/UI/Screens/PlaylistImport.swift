@@ -69,11 +69,13 @@ private struct PlaylistImportSheet: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { cancel() }.foregroundStyle(Mono.muted)
                     }
+                    .solidWithoutGlass()
                     if task == nil {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Import") { start() }
                                 .foregroundStyle(canImport ? Mono.text : Mono.faint).disabled(!canImport).fontWeight(.semibold)
                         }
+                        .solidWithoutGlass()
                     }
                 }
             }

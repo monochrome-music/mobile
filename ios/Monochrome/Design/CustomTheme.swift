@@ -125,7 +125,8 @@ enum ThemeLook {
     static var radiusScale: CGFloat { CGFloat(spec?.scale.radius ?? 1) }
     static var density: CGFloat { CGFloat(spec?.scale.density ?? 1) }
     static var shadows: Bool { spec?.effects.shadows ?? true }
-    static var blur: Bool { spec?.effects.blur ?? true }
+    static var themeGlass: Bool { spec?.effects.glass ?? true }
+    static var glass: Bool { Appearance.shared.liquidGlass && themeGlass }
     static var glow: Double { spec?.effects.glow ?? 0 }
 
     static var covers: CoverShape {
