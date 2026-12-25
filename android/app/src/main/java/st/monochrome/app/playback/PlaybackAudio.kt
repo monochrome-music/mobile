@@ -305,6 +305,7 @@ class PlaybackAudio(
             .setMediaSourceFactory(sources)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), false)
             .build()
+        if (player.audioSessionId != C.AUDIO_SESSION_ID_UNSET) f.audioSessionId = player.audioSessionId
         f.playbackParameters = player.playbackParameters
         f.volume = 0f
         f.setMediaItem(item, at)

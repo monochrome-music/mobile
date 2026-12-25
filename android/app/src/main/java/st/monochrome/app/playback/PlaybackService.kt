@@ -38,6 +38,7 @@ class PlaybackService : MediaLibraryService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var sync: ConnectSync? = null
     private var watch: QueueWatch? = null
+    private var notice: AudioSessionNotice? = null
     private val retries = HashMap<String, Int>()
     private val reported = HashSet<String>()
     private var autoJob: Job? = null
@@ -79,6 +80,7 @@ class PlaybackService : MediaLibraryService() {
         watch = QueueWatch(player, container, scope)
         player.addListener(ScrobbleListener(player, container.core.smart()))
         player.addListener(ResumeListener(this, scope))
+        notice = AudioSessionNotice(this, player.audioSessionId).also(player::addListener)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 val index = player.currentMediaItemIndex
@@ -245,6 +247,7 @@ class PlaybackService : MediaLibraryService() {
         sync?.detach()
         sync = null
         watch?.release()
+        notice?.close()
         audio?.release()
         scope.cancel()
         session?.run {
