@@ -170,8 +170,7 @@ fun LibraryScreen(contentPadding: PaddingValues) {
 private fun LikedTracksPage(contentPadding: PaddingValues) {
     val mono = LocalMono.current
     val lib by mono.library.state.collectAsStateWithLifecycle()
-    val tracks = remember(lib.liked) { lib.liked.map { it.track } }
-    LikedTracksList(tracks, contentPadding)
+    LikedTracksList(lib.liked, contentPadding)
 }
 
 @Composable

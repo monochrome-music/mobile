@@ -45,7 +45,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -239,14 +238,13 @@ fun LazyListScope.playlistTrackItems(tools: PlaylistTools, playlist: UserPlaylis
 @Composable
 fun rememberPlaylistExport(playlist: UserPlaylist): (Boolean) -> Unit {
     val mono = LocalMono.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
     val current by rememberUpdatedState(playlist)
     fun write(uri: android.net.Uri?, json: Boolean) {
         if (uri == null) return
         val p = current
         if (p.tracks.any { it.track.albumId != null }) mono.toast(mono.str(R.string.playlist_export_fetching))
-        scope.launch {
+        mono.container.scope.launch {
             try {
                 val content = mono.container.playlistIO.export(p, json)
                 withContext(Dispatchers.IO) {

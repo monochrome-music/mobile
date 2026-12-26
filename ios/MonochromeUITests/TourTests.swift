@@ -81,6 +81,27 @@ final class TourTests: XCTestCase {
         shot("update_share_sheet", wait: 2)
     }
 
+    func testLikedTools() {
+        app.launch()
+        app.buttons["Library"].firstMatch.tap()
+        let export = app.buttons["Export playlist"].firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout: 10))
+        shot("liked_tools")
+        export.tap()
+        let csv = app.buttons["Export as CSV"].firstMatch
+        XCTAssertTrue(csv.waitForExistence(timeout: 5))
+        shot("liked_export_menu", wait: 0.6)
+        csv.tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 45))
+        shot("liked_export_sheet", wait: 2)
+        app.terminate()
+        app.launch()
+        app.buttons["Library"].firstMatch.tap()
+        app.buttons["Start radio"].firstMatch.tap()
+        XCTAssertTrue(label("Started radio based on playlist").waitForExistence(timeout: 5))
+        shot("liked_radio", wait: 0.3)
+    }
+
     func testExplore() {
         app.launch()
         shot("home")

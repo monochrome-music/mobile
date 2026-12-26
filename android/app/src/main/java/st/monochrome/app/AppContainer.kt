@@ -93,8 +93,10 @@ class AppContainer(private val context: Context) {
     val connect = DeviceConnect(context, core.connect(), core.cast()) { streaming.now.name.lowercase() }
     val updater = Updater(context, http)
 
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     init {
-        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+        scope.launch {
             downloads.state.map { it.pending > 0 }.distinctUntilChanged().collect { if (it) DownloadService.start(context) }
         }
     }

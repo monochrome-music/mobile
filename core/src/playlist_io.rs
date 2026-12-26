@@ -289,6 +289,8 @@ impl MonoCore {
     }
 }
 
+const EXPORT_DETAILS_WAIT: Duration = Duration::from_secs(30);
+
 async fn enrich(catalog: &Arc<Catalog>, tracks: &[SavedTrack]) -> HashMap<String, AlbumPage> {
     let ids: indexmap::IndexSet<String> = tracks.iter().filter_map(|s| s.track.album_id.clone()).collect();
     futures::stream::iter(ids)
@@ -297,6 +299,7 @@ async fn enrich(catalog: &Arc<Catalog>, tracks: &[SavedTrack]) -> HashMap<String
             async move { c.album_inner(&id).await.ok().map(|p| (id, p)) }
         })
         .buffer_unordered(4)
+        .take_until(tokio::time::sleep(EXPORT_DETAILS_WAIT))
         .filter_map(|x| async { x })
         .collect()
         .await

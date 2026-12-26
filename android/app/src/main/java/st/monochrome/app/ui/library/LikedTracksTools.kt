@@ -1,5 +1,16 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.playlist.rememberPlaylistExport
+import st.monochrome.app.ui.playlist.PlaylistExportItems
+import st.monochrome.app.ui.mix.startRadio
+import st.monochrome.app.ui.components.Quiet
+import st.monochrome.app.ui.components.GlassMenu
+import st.monochrome.app.ui.components.GlassItem
+import st.monochrome.app.data.UserPlaylist
+import st.monochrome.app.data.SavedTrack
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.foundation.layout.Box
 import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.MonoStyle
 import androidx.compose.ui.res.pluralStringResource
@@ -59,9 +70,11 @@ import st.monochrome.app.ui.playlist.InlineSearchField
 import st.monochrome.app.ui.theme.Mono
 
 @Composable
-fun LikedTracksList(tracks: List<Track>, contentPadding: PaddingValues) {
+fun LikedTracksList(liked: List<SavedTrack>, contentPadding: PaddingValues) {
     val mono = LocalMono.current
     val from = stringResource(R.string.liked_play_source)
+    val tracks = remember(liked) { liked.map { it.track } }
+    val export = rememberPlaylistExport(remember(liked, from) { UserPlaylist(id = "liked", name = from, tracks = liked) })
     val prefs = LocalContext.current.getSharedPreferences("ui", Context.MODE_PRIVATE)
     var cards by remember { mutableStateOf(prefs.getBoolean("liked_cards", false)) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -78,7 +91,7 @@ fun LikedTracksList(tracks: List<Track>, contentPadding: PaddingValues) {
     }
 
     val header: @Composable (Modifier) -> Unit = { m ->
-        LikedHeader(tracks, query, { query = it }, cards, m) {
+        LikedHeader(tracks, query, { query = it }, cards, m, export) {
             cards = !cards
             prefs.edit().putBoolean("liked_cards", cards).apply()
         }
@@ -119,7 +132,7 @@ fun LikedTracksList(tracks: List<Track>, contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun LikedHeader(tracks: List<Track>, query: String, onQuery: (String) -> Unit, cards: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+private fun LikedHeader(tracks: List<Track>, query: String, onQuery: (String) -> Unit, cards: Boolean, modifier: Modifier, onExport: (Boolean) -> Unit, onToggle: () -> Unit) {
     val mono = LocalMono.current
     val from = stringResource(R.string.liked_play_source)
     val downloads by mono.downloads.state.collectAsStateWithLifecycle()
@@ -149,6 +162,18 @@ private fun LikedHeader(tracks: List<Track>, query: String, onQuery: (String) ->
                     if (cards) stringResource(R.string.liked_list_view) else stringResource(R.string.liked_card_view),
                     tint = Mono.Muted,
                 )
+            }
+            Box {
+                var more by remember { mutableStateOf(false) }
+                Quiet { IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) } }
+                GlassMenu(more, onDismissRequest = { more = false }) {
+                    GlassItem(
+                        text = { Text(stringResource(R.string.action_start_radio)) },
+                        leadingIcon = { Icon(Icons.Rounded.Radio, null) },
+                        onClick = { more = false; mono.startRadio(tracks.shuffled(), from, "playlist") },
+                    )
+                    PlaylistExportItems { more = false; onExport(it) }
+                }
             }
         }
         Row(Modifier.padding(top = 4.dp, bottom = 8.dp)) {

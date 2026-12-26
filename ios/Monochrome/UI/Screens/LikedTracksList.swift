@@ -5,6 +5,8 @@ struct LikedTracksList: View {
     @Environment(PlayerEngine.self) private var player
     @Environment(DownloadStore.self) private var downloads
     @Environment(Router.self) private var router
+    @Environment(AppModel.self) private var model
+    @Environment(LibraryStore.self) private var library
     @AppStorage("library.likedCards") private var cards = false
     @State private var query = ""
 
@@ -56,6 +58,14 @@ struct LikedTracksList: View {
         }
     }
 
+    private var exported: UserPlaylist {
+        UserPlaylist(
+            id: "liked", name: String(localized: "Liked Tracks"),
+            tracks: library.state.liked.map { SavedTrack(track: $0.value, addedAt: $0.at) },
+            createdAt: .now, updatedAt: .now
+        )
+    }
+
     @ViewBuilder private var downloadAll: some View {
         let status = downloads.status(tracks)
         HStack {
@@ -71,6 +81,11 @@ struct LikedTracksList: View {
                 }
             }
             Spacer()
+            IconButton(icon: "dot.radiowaves.left.and.right", size: 18, color: Mono.muted, frame: 38) {
+                model.startRadio(tracks.shuffled(), title: String(localized: "Liked Tracks"), type: "playlist")
+            }
+            .accessibilityLabel("Start radio")
+            PlaylistExportButton(playlist: exported)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 6)
