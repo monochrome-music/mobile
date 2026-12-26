@@ -128,8 +128,8 @@ class AutoLibrary(private val context: Context, private val packageName: String,
         isForPlayback: Boolean,
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
         val saved = withContext(Dispatchers.IO) { ResumeQueue.load(context) } ?: throw UnsupportedOperationException()
-        val current = saved.tracks[saved.index]
-        val playable = saved.tracks.filter { it === current || container.offline.canPlay(it) }
+        val current = saved.items[saved.index]
+        val playable = saved.items.filter { it === current || container.offline.canPlay(it.track) }
         if (isForPlayback) {
             container.radio.set(null)
             mediaSession.player.shuffleModeEnabled = saved.shuffle
@@ -137,7 +137,7 @@ class AutoLibrary(private val context: Context, private val packageName: String,
         }
         val q = container.streaming.now
         MediaSession.MediaItemsWithStartPosition(
-            playable.map { it.toMediaItem(q) },
+            playable.map { it.track.toMediaItem(q, it.source, it.from) },
             playable.indexOfFirst { it === current },
             saved.positionMs,
         )

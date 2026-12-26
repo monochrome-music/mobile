@@ -32,7 +32,7 @@ struct MonochromeApp: App {
                 }
                 .onChange(of: phase, initial: true) { _, p in
                     if p == .active { model.data.shared.setActive(active: true); model.account.refreshIfStale(); model.devices.reconnect(); Updater.shared.checkIfDue() }
-                    if p == .background { model.data.shared.setActive(active: false) }
+                    if p == .background { model.player.saveQueue(); model.data.shared.setActive(active: false) }
                 }
         }
     }

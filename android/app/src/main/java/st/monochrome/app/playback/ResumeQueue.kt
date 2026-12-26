@@ -9,13 +9,16 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import st.monochrome.app.data.Track
 import st.monochrome.core.decodeTrack
 
-data class SavedQueue(val tracks: List<Track>, val index: Int, val positionMs: Long, val shuffle: Boolean, val repeat: Int)
+data class SavedItem(val track: Track, val source: QueueSource, val from: String?)
+
+data class SavedQueue(val items: List<SavedItem>, val index: Int, val positionMs: Long, val shuffle: Boolean, val repeat: Int)
 
 object ResumeQueue {
     private const val BEFORE = 50
@@ -27,9 +30,16 @@ object ResumeQueue {
         val json = JSONObject(synchronized(this) { file(context).readFully() }.decodeToString())
         val list = json.getJSONArray("tracks")
         val index = json.getInt("index")
-        val tracks = (0 until list.length()).map { decodeTrack(list.getString(it)) }
-        val current = tracks.getOrNull(index) ?: return null
-        val kept = tracks.filterNotNull()
+        val sources = json.optJSONArray("sources")
+        val from = json.optJSONArray("from")
+        val items = (0 until list.length()).map { i ->
+            decodeTrack(list.getString(i))?.let { track ->
+                val source = QueueSource.entries.firstOrNull { it.name == sources?.optString(i) } ?: QueueSource.Context
+                SavedItem(track, source, from?.optString(i)?.ifEmpty { null })
+            }
+        }
+        val current = items.getOrNull(index) ?: return null
+        val kept = items.filterNotNull()
         SavedQueue(kept, kept.indexOfFirst { it === current }, json.getLong("position"), json.getBoolean("shuffle"), json.getInt("repeat"))
     }.getOrNull()
 
@@ -53,17 +63,24 @@ object ResumeQueue {
         val from = (at - BEFORE).coerceAtLeast(0)
         val to = (at + AFTER).coerceAtMost(player.mediaItemCount)
         val tracks = JSONArray()
+        val sources = JSONArray()
+        val origins = JSONArray()
         var index = 0
         for (i in from until to) {
-            val encoded = player.getMediaItemAt(i).encodedTrack ?: continue
+            val item = player.getMediaItemAt(i)
+            val encoded = item.encodedTrack ?: continue
             if (i == at) index = tracks.length()
             tracks.put(encoded)
+            sources.put(item.source.name)
+            origins.put(item.from.orEmpty())
         }
         if (tracks.length() == 0) return null
         return JSONObject()
             .put("tracks", tracks)
+            .put("sources", sources)
+            .put("from", origins)
             .put("index", index)
-            .put("position", player.currentPosition.coerceAtLeast(0))
+            .put("position", if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition.coerceAtLeast(0))
             .put("shuffle", player.shuffleModeEnabled)
             .put("repeat", player.repeatMode)
             .toString()
@@ -72,16 +89,31 @@ object ResumeQueue {
 
 class ResumeListener(private val context: Context, private val scope: CoroutineScope) : Player.Listener {
     private var job: Job? = null
+    private var ticker: Job? = null
 
     override fun onEvents(player: Player, events: Player.Events) {
+        if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
+            ticker?.cancel()
+            ticker = if (!player.isPlaying) null else scope.launch {
+                while (true) {
+                    delay(10_000)
+                    save(player)
+                }
+            }
+        }
         if (!events.containsAny(
                 Player.EVENT_TIMELINE_CHANGED,
                 Player.EVENT_MEDIA_ITEM_TRANSITION,
+                Player.EVENT_POSITION_DISCONTINUITY,
                 Player.EVENT_PLAY_WHEN_READY_CHANGED,
                 Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
                 Player.EVENT_REPEAT_MODE_CHANGED,
             )
         ) return
+        save(player)
+    }
+
+    private fun save(player: Player) {
         val json = ResumeQueue.snapshot(player) ?: return
         val previous = job
         job = scope.launch(Dispatchers.IO) {

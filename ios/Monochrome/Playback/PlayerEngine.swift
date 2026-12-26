@@ -5,8 +5,8 @@ import Observation
 import QuartzCore
 import UIKit
 
-enum QueueSource: String, Sendable { case context, queue, auto }
-enum RepeatMode: Sendable { case off, all, one }
+enum QueueSource: String, Codable, Sendable { case context, queue, auto }
+enum RepeatMode: String, Codable, Sendable { case off, all, one }
 
 struct QueueItem: Identifiable, Equatable, Sendable {
     let id = UUID()
@@ -65,6 +65,8 @@ final class PlayerEngine {
     @ObservationIgnored var connectEvent: ((Bool) -> Void)?
     @ObservationIgnored var connectRoute: ((String) -> Bool)?
     @ObservationIgnored var connectVolume: Double = 1 { didSet { applyVolume() } }
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var savedAt: CFTimeInterval = 0
     let audio = PlaybackAudio()
 
     init(data: MonoData, library: LibraryStore, downloads: DownloadStore) {
@@ -76,6 +78,7 @@ final class PlayerEngine {
         observe()
         setupAudio()
         RemoteCommands.install(self)
+        restoreQueue()
     }
 
     var current: QueueItem? { items.indices.contains(index) ? items[index] : nil }
@@ -383,6 +386,7 @@ final class PlayerEngine {
     private func streamKey(_ id: String) -> String { "\(id)|\(library.state.quality.rawValue)|\(data.sourceChoice(trackId: id).rawValue)" }
 
     private func queueChanged() {
+        scheduleSave()
         preloadNext()
         topUp()
     }
@@ -647,6 +651,7 @@ final class PlayerEngine {
             MainActor.assumeIsolated {
                 self?.syncTime()
                 self?.crossfadeTick()
+                self?.saveTick()
             }
         }
     }
@@ -810,7 +815,39 @@ final class PlayerEngine {
         data.playback(cur.track, session: cur.id.uuidString, playing: isPlaying)
     }
 
+    private func restoreQueue() {
+        guard let saved = SavedQueue.load() else { return }
+        items = saved.items.map { QueueItem(track: $0.track, source: $0.source, from: $0.from, seq: $0.seq) }
+        index = saved.index
+        shuffle = saved.shuffle
+        repeatMode = saved.repeatMode
+        durationMs = items[index].track.durationMs
+        nextSeq = max(nextSeq, items.map(\.seq).max() ?? 0)
+        setAnchor(saved.positionMs, rate: 0)
+    }
+
+    private func scheduleSave() {
+        guard saveTask == nil else { return }
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            self?.saveQueue()
+        }
+    }
+
+    private func saveTick() {
+        if isPlaying, CACurrentMediaTime() - savedAt > 10 { saveQueue() }
+    }
+
+    func saveQueue() {
+        saveTask?.cancel()
+        saveTask = nil
+        guard !casting, active else { return }
+        savedAt = CACurrentMediaTime()
+        SavedQueue(items: items, index: index, positionMs: ended ? 0 : positionMs(), shuffle: shuffle, repeatMode: repeatMode).save()
+    }
+
     func updateNowPlaying() {
+        scheduleSave()
         if !casting {
             countPlay()
             ScrobbleHook.shared.update(current, playing: isPlaying)

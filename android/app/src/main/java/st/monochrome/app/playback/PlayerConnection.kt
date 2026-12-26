@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.stateIn
 import st.monochrome.app.MonoApp
 import st.monochrome.app.R
@@ -74,6 +75,7 @@ class PlayerConnection(context: Context, private val library: Library) {
     val remote: Boolean get() = connect.status.value.remote?.track != null
 
     init {
+        val app = context.applicationContext
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         scope.launch {
             val c = MediaController.Builder(context, token).buildAsync().await()
@@ -84,7 +86,18 @@ class PlayerConnection(context: Context, private val library: Library) {
             sync()
             pending.forEach { it(c) }
             pending.clear()
+            restore(app, c)
         }
+    }
+
+    private suspend fun restore(context: Context, c: MediaController) {
+        if (c.mediaItemCount > 0) return
+        val saved = withContext(Dispatchers.IO) { ResumeQueue.load(context) } ?: return
+        if (c.mediaItemCount > 0 || !c.isConnected) return
+        val q = streaming.now
+        c.shuffleModeEnabled = saved.shuffle
+        c.repeatMode = saved.repeat
+        c.setMediaItems(saved.items.map { it.track.toMediaItem(q, it.source, it.from) }, saved.index, saved.positionMs)
     }
 
     private fun remoteState(p: ConnectPlayback): PlayerState {
