@@ -291,6 +291,47 @@ final class TourTests: XCTestCase {
         XCTAssertTrue(app.buttons["Edit rules"].waitForExistence(timeout: 5))
     }
 
+    func testPlaylistLink() {
+        app.launch()
+        app.buttons["Library"].firstMatch.tap()
+        app.buttons["Playlists and Mixes"].firstMatch.tap()
+        app.buttons["New smart playlist"].firstMatch.swipeLeft()
+        app.buttons["Import playlist"].firstMatch.tap()
+        let field = app.textFields["Paste a playlist link"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        shot("link_form")
+        field.tap()
+        field.typeText("https://example.com/nope")
+        app.buttons["Import"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["That isn't a playlist link we can read."].waitForExistence(timeout: 15))
+        shot("link_invalid")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
+        field.typeText("https://tidal.com/browse/playlist/664afeaa-e4e8-4cb9-af3e-f3511bc0a2a9")
+        app.buttons["Import"].firstMatch.tap()
+        shot("link_reading", wait: 0.4)
+        shot("link_matching", wait: 2.5)
+        let ok = app.buttons["OK"].firstMatch
+        if ok.waitForExistence(timeout: 60) {
+            shot("link_missing")
+            for _ in 0..<8 where !ok.isHittable { app.swipeUp() }
+            ok.tap()
+        }
+        XCTAssertTrue(app.staticTexts["Most Listened"].firstMatch.waitForExistence(timeout: 10))
+        shot("link_playlist", wait: 3)
+        let more = app.buttons["More options"].firstMatch
+        more.tap()
+        shot("link_menu")
+        app.buttons["Check for new songs"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No new songs"].waitForExistence(timeout: 30))
+        shot("link_checked", wait: 0.3)
+        more.tap()
+        app.buttons["Stop adding new songs"].firstMatch.tap()
+        shot("link_stopped")
+        more.tap()
+        XCTAssertFalse(app.buttons["Stop adding new songs"].waitForExistence(timeout: 2))
+    }
+
     func testSharedPlaylist() throws {
         let env = ProcessInfo.processInfo.environment
         guard let code = env["JOIN_CODE"], let email = env["JOIN_EMAIL"], let password = env["JOIN_PASSWORD"] else { throw XCTSkip("Needs a local account server") }

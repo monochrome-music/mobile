@@ -30,6 +30,7 @@ mod models;
 mod pins;
 mod pages;
 mod playlist_io;
+mod playlist_link;
 mod playlists;
 mod podcasts;
 mod theme_spec;

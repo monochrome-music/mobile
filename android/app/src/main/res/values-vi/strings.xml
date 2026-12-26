@@ -834,7 +834,6 @@
     <string name="playlist_import_missing_clip_label">Bài hát bị thiếu</string>
     <string name="playlist_import_progress_title">Đang nhập bài hát từ %1$s</string>
     <string name="playlist_import_progress_body">Quá trình này có thể mất một lúc tùy theo độ dài danh sách phát. Vui lòng chờ.</string>
-    <string name="playlist_import_from_file">Nhập bài hát từ tệp</string>
     <string name="playlist_import_strict_title">Khớp album nghiêm ngặt</string>
     <string name="playlist_import_strict_body">Chỉ khớp bài hát từ cùng một album.</string>
     <string name="playlist_import_choose_file">Chọn tệp</string>
@@ -1083,4 +1082,24 @@
     <plurals name="unreleased_available_count">
         <item quantity="other">%1$d bài khả dụng</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Nhập từ liên kết hoặc tệp</string>
+    <string name="playlist_import_link">Liên kết</string>
+    <string name="playlist_import_link_label">Dán liên kết danh sách phát</string>
+    <string name="playlist_import_link_hint">Dùng được với danh sách phát công khai trên Spotify, Apple Music, YouTube Music, Deezer và Tidal. Tidal chỉ cho xem 50 bài đầu tiên.</string>
+    <string name="playlist_import_link_follow">Bài hát mới được thêm mỗi khi bạn mở danh sách phát. Không có gì bị xóa.</string>
+    <string name="playlist_import_link_reading">Đang đọc danh sách phát…</string>
+    <string name="playlist_import_link_partial">Chỉ đọc được %1$s bài đầu tiên từ %2$s.</string>
+    <string name="playlist_link_check">Kiểm tra bài hát mới</string>
+    <string name="playlist_link_from">Từ %1$s</string>
+    <string name="playlist_link_added">Bài hát mới đã thêm: %1$s</string>
+    <string name="playlist_link_up_to_date">Không có bài hát mới</string>
+    <string name="playlist_link_failed">Không thể kiểm tra bài hát mới</string>
+    <string name="playlist_link_stop">Ngừng thêm bài hát mới</string>
+    <string name="playlist_link_stopped">Bài hát mới sẽ không được thêm nữa</string>
+    <string name="core_link_invalid">Đây không phải liên kết danh sách phát mà chúng tôi đọc được.</string>
+    <string name="core_link_not_found">Không tìm thấy danh sách phát. Hãy chắc chắn nó ở chế độ công khai.</string>
+    <string name="core_link_busy">Quá nhiều liên kết trong thời gian ngắn. Hãy thử lại sau vài phút.</string>
+    <string name="core_link_failed">Hiện không đọc được danh sách phát này. Hãy thử lại sau.</string>
+    <string name="core_link_empty">Danh sách phát này không có bài hát nào.</string>
 </resources>

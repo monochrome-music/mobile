@@ -1429,9 +1429,6 @@
 /* Menu action: pin the playlist to the top of the Library. Short. Used in Sheets. */
 "Pin to top" = "تثبيت في الأعلى";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "استيراد أغانٍ من ملف";
-
 /* Button: shows fewer tracks. Short. Used in ArtistSections. */
 "Show less" = "عرض أقل";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "المزيد من الأعمال غير المنشورة لـ %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "استيراد من رابط أو ملف";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "رابط";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "ألصق رابط قائمة تشغيل";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "يعمل مع قوائم التشغيل العامة على Spotify, Apple Music, YouTube Music, Deezer وTidal. لا يعرض Tidal لنا سوى أول 50 أغنية.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "تُضاف الأغاني الجديدة كلما فتحت قائمة التشغيل، ولا يُحذف أي شيء أبدًا.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "جارٍ قراءة قائمة التشغيل…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "تعذّرت قراءة أكثر من أول %1$@ من أغاني %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "البحث عن أغانٍ جديدة";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "من %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "الأغاني الجديدة المضافة: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "لا توجد أغانٍ جديدة";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "تعذّر البحث عن أغانٍ جديدة";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "إيقاف إضافة الأغاني الجديدة";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "لن تُضاف أغانٍ جديدة بعد الآن";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "هذا ليس رابط قائمة تشغيل يمكننا قراءته.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "لم يُعثر على قائمة التشغيل. تأكد من أنها عامة.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "روابط كثيرة في وقت قصير. حاول مجددًا بعد بضع دقائق.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "تعذّرت قراءة قائمة التشغيل الآن. حاول لاحقًا.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "لا توجد أغانٍ في قائمة التشغيل هذه.";

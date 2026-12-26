@@ -930,7 +930,6 @@
     <string name="playlist_import_missing_clip_label">Brakujące utwory</string>
     <string name="playlist_import_progress_title">Importowanie utworów z pliku %1$s</string>
     <string name="playlist_import_progress_body">Może to chwilę potrwać w zależności od rozmiaru playlisty. Prosimy o cierpliwość.</string>
-    <string name="playlist_import_from_file">Importuj utwory z pliku</string>
     <string name="playlist_import_strict_title">Ścisłe dopasowanie albumu</string>
     <string name="playlist_import_strict_body">Dopasowuj tylko utwory z tego samego albumu.</string>
     <string name="playlist_import_choose_file">Wybierz plik</string>
@@ -1206,4 +1205,24 @@
         <item quantity="many">%1$d dostępnych</item>
         <item quantity="other">%1$d dostępnego</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importuj z linku lub pliku</string>
+    <string name="playlist_import_link">Link</string>
+    <string name="playlist_import_link_label">Wklej link do playlisty</string>
+    <string name="playlist_import_link_hint">Działa z publicznymi playlistami z Spotify, Apple Music, YouTube Music, Deezer i Tidal. Tidal pokazuje nam tylko pierwsze 50 utworów.</string>
+    <string name="playlist_import_link_follow">Nowe utwory są dodawane przy każdym otwarciu playlisty. Nic nigdy nie jest usuwane.</string>
+    <string name="playlist_import_link_reading">Odczytywanie playlisty…</string>
+    <string name="playlist_import_link_partial">Liczba utworów odczytanych z %2$s jest ograniczona do pierwszych %1$s.</string>
+    <string name="playlist_link_check">Sprawdź nowe utwory</string>
+    <string name="playlist_link_from">Z %1$s</string>
+    <string name="playlist_link_added">Dodane nowe utwory: %1$s</string>
+    <string name="playlist_link_up_to_date">Brak nowych utworów</string>
+    <string name="playlist_link_failed">Nie udało się sprawdzić nowych utworów</string>
+    <string name="playlist_link_stop">Przestań dodawać nowe utwory</string>
+    <string name="playlist_link_stopped">Nowe utwory nie będą już dodawane</string>
+    <string name="core_link_invalid">To nie jest link do playlisty, który możemy odczytać.</string>
+    <string name="core_link_not_found">Nie znaleziono playlisty. Sprawdź, czy jest publiczna.</string>
+    <string name="core_link_busy">Zbyt wiele linków w krótkim czasie. Spróbuj ponownie za kilka minut.</string>
+    <string name="core_link_failed">Nie można teraz odczytać tej playlisty. Spróbuj później.</string>
+    <string name="core_link_empty">Ta playlista nie zawiera utworów.</string>
 </resources>

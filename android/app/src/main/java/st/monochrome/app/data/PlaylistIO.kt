@@ -7,6 +7,7 @@ import st.monochrome.core.MonoCore
 import st.monochrome.core.detectImportFormat
 import st.monochrome.core.exportFileName
 import st.monochrome.core.filterTracks
+import st.monochrome.core.linkServiceName
 import st.monochrome.core.missingTracksCsv
 import st.monochrome.core.missingTracksFileName
 import st.monochrome.core.parsePlaylist
@@ -17,6 +18,9 @@ typealias ImportEntry = st.monochrome.core.ImportEntry
 typealias ParsedPlaylist = st.monochrome.core.ParsedPlaylist
 typealias ImportedPlaylist = st.monochrome.core.ImportedPlaylist
 typealias ImportResult = st.monochrome.core.ImportResult
+typealias PlaylistLink = st.monochrome.core.PlaylistLink
+typealias LinkImport = st.monochrome.core.LinkImport
+typealias LinkCheck = st.monochrome.core.LinkCheck
 typealias PlaylistSort = st.monochrome.core.PlaylistSort
 
 class PlaylistIO internal constructor(private val core: MonoCore) {
@@ -25,10 +29,22 @@ class PlaylistIO internal constructor(private val core: MonoCore) {
     fun setSort(id: String, sort: PlaylistSort) = core.setPlaylistSort(id, sort)
 
     suspend fun import(playlist: ParsedPlaylist, strictAlbum: Boolean, onProgress: (Int, Int, String, String) -> Unit): ImportResult =
-        core.importPlaylist(playlist, strictAlbum, object : ImportProgressListener {
-            override fun onProgress(current: UInt, total: UInt, title: String, artist: String) =
-                onProgress(current.toInt(), total.toInt(), title, artist)
-        })
+        core.importPlaylist(playlist, strictAlbum, listener(onProgress))
+
+    suspend fun importLink(url: String, onProgress: (Int, Int, String, String) -> Unit): LinkImport =
+        core.importPlaylistLink(url, listener(onProgress))
+
+    fun createLinked(name: String, description: String, isPublic: Boolean, list: LinkImport): UserPlaylist =
+        core.createLinkedPlaylist(name, list.tracks, description, isPublic, list.link)
+
+    suspend fun checkLink(id: String, manual: Boolean): LinkCheck = core.checkPlaylistLink(id, manual)
+
+    fun stopLink(id: String) = core.stopPlaylistLink(id)
+
+    private fun listener(onProgress: (Int, Int, String, String) -> Unit) = object : ImportProgressListener {
+        override fun onProgress(current: UInt, total: UInt, title: String, artist: String) =
+            onProgress(current.toInt(), total.toInt(), title, artist)
+    }
 
     suspend fun export(playlist: UserPlaylist, json: Boolean): String =
         if (json) core.exportPlaylistJson(playlist) else core.exportPlaylistCsv(playlist)
@@ -54,6 +70,8 @@ class PlaylistIO internal constructor(private val core: MonoCore) {
         fun fileName(name: String, ext: String): String = exportFileName(name, ext)
     }
 }
+
+val PlaylistLink.serviceName: String get() = linkServiceName(service)
 
 val ImportFormat.label: String get() = when (this) {
     ImportFormat.CSV -> "CSV"

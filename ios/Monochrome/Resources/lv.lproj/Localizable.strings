@@ -1590,9 +1590,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Ikviens ar saiti var to skatīt.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Importēt dziesmas no faila";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Stingra albumu atbilstība";
 
@@ -2567,3 +2564,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Vēl neizdotā mūzika: %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Importēt no saites vai faila";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Saite";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Ielīmē atskaņošanas saraksta saiti";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Darbojas ar publiskiem sarakstiem no Spotify, Apple Music, YouTube Music, Deezer un Tidal. Tidal mums rāda tikai pirmās 50 dziesmas.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Jaunas dziesmas tiek pievienotas katru reizi, kad atver sarakstu. Nekas netiek noņemts.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Nolasa sarakstu…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "No %2$@ izdevās nolasīt tikai pirmās %1$@ dziesmas.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Meklēt jaunas dziesmas";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "No %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Pievienotas jaunas dziesmas: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Jaunu dziesmu nav";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Neizdevās meklēt jaunas dziesmas";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Vairs nepievienot jaunas dziesmas";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Jaunas dziesmas vairs netiks pievienotas";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Šī nav saraksta saite, ko varam nolasīt.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Saraksts nav atrasts. Pārliecinies, ka tas ir publisks.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Pārāk daudz saišu īsā laikā. Mēģini vēlreiz pēc dažām minūtēm.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Šobrīd sarakstu nevar nolasīt. Mēģini vēlāk.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Šajā sarakstā nav dziesmu.";

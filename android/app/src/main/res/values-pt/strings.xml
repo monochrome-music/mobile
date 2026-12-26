@@ -947,7 +947,6 @@
     <string name="playlist_import_missing_clip_label">Músicas não encontradas</string>
     <string name="playlist_import_progress_title">Importando músicas de %1$s</string>
     <string name="playlist_import_progress_body">Isso pode levar um tempo, dependendo do tamanho da playlist. Tenha paciência.</string>
-    <string name="playlist_import_from_file">Importar músicas de um arquivo</string>
     <string name="playlist_import_strict_title">Correspondência estrita de álbum</string>
     <string name="playlist_import_strict_body">Só associar músicas do mesmo álbum.</string>
     <string name="playlist_import_choose_file">Escolher arquivo</string>
@@ -1217,4 +1216,24 @@
         <item quantity="many">%1$d disponíveis</item>
         <item quantity="other">%1$d disponíveis</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importar de um link ou arquivo</string>
+    <string name="playlist_import_link">Link</string>
+    <string name="playlist_import_link_label">Cole o link de uma playlist</string>
+    <string name="playlist_import_link_hint">Funciona com playlists públicas do Spotify, Apple Music, YouTube Music, Deezer e Tidal. O Tidal só nos mostra as primeiras 50 músicas.</string>
+    <string name="playlist_import_link_follow">Músicas novas são adicionadas sempre que você abre a playlist. Nada é removido.</string>
+    <string name="playlist_import_link_reading">Lendo a playlist…</string>
+    <string name="playlist_import_link_partial">Só foi possível ler as primeiras %1$s músicas do %2$s.</string>
+    <string name="playlist_link_check">Procurar músicas novas</string>
+    <string name="playlist_link_from">Do %1$s</string>
+    <string name="playlist_link_added">Músicas novas adicionadas: %1$s</string>
+    <string name="playlist_link_up_to_date">Nenhuma música nova</string>
+    <string name="playlist_link_failed">Não foi possível procurar músicas novas</string>
+    <string name="playlist_link_stop">Parar de adicionar músicas novas</string>
+    <string name="playlist_link_stopped">Músicas novas não serão mais adicionadas</string>
+    <string name="core_link_invalid">Esse não é um link de playlist que conseguimos ler.</string>
+    <string name="core_link_not_found">Playlist não encontrada. Verifique se ela é pública.</string>
+    <string name="core_link_busy">Muitos links em pouco tempo. Tente de novo em alguns minutos.</string>
+    <string name="core_link_failed">Não foi possível ler a playlist agora. Tente mais tarde.</string>
+    <string name="core_link_empty">Essa playlist não tem músicas.</string>
 </resources>

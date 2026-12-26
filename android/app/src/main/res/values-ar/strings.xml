@@ -994,7 +994,6 @@
     <string name="playlist_import_missing_clip_label">الأغاني المفقودة</string>
     <string name="playlist_import_progress_title">جارٍ استيراد الأغاني من %1$s</string>
     <string name="playlist_import_progress_body">قد يستغرق هذا بعض الوقت حسب حجم قائمة التشغيل. يُرجى الانتظار.</string>
-    <string name="playlist_import_from_file">استيراد أغانٍ من ملف</string>
     <string name="playlist_import_strict_title">مطابقة صارمة للألبوم</string>
     <string name="playlist_import_strict_body">مطابقة الأغاني من الألبوم نفسه فقط.</string>
     <string name="playlist_import_choose_file">اختيار ملف</string>
@@ -1288,4 +1287,24 @@
         <item quantity="many">%1$d أغنية متاحة</item>
         <item quantity="other">%1$d أغنية متاحة</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">استيراد من رابط أو ملف</string>
+    <string name="playlist_import_link">رابط</string>
+    <string name="playlist_import_link_label">ألصق رابط قائمة تشغيل</string>
+    <string name="playlist_import_link_hint">يعمل مع قوائم التشغيل العامة على Spotify, Apple Music, YouTube Music, Deezer وTidal. لا يعرض Tidal لنا سوى أول 50 أغنية.</string>
+    <string name="playlist_import_link_follow">تُضاف الأغاني الجديدة كلما فتحت قائمة التشغيل، ولا يُحذف أي شيء أبدًا.</string>
+    <string name="playlist_import_link_reading">جارٍ قراءة قائمة التشغيل…</string>
+    <string name="playlist_import_link_partial">تعذّرت قراءة أكثر من أول %1$s من أغاني %2$s.</string>
+    <string name="playlist_link_check">البحث عن أغانٍ جديدة</string>
+    <string name="playlist_link_from">من %1$s</string>
+    <string name="playlist_link_added">الأغاني الجديدة المضافة: %1$s</string>
+    <string name="playlist_link_up_to_date">لا توجد أغانٍ جديدة</string>
+    <string name="playlist_link_failed">تعذّر البحث عن أغانٍ جديدة</string>
+    <string name="playlist_link_stop">إيقاف إضافة الأغاني الجديدة</string>
+    <string name="playlist_link_stopped">لن تُضاف أغانٍ جديدة بعد الآن</string>
+    <string name="core_link_invalid">هذا ليس رابط قائمة تشغيل يمكننا قراءته.</string>
+    <string name="core_link_not_found">لم يُعثر على قائمة التشغيل. تأكد من أنها عامة.</string>
+    <string name="core_link_busy">روابط كثيرة في وقت قصير. حاول مجددًا بعد بضع دقائق.</string>
+    <string name="core_link_failed">تعذّرت قراءة قائمة التشغيل الآن. حاول لاحقًا.</string>
+    <string name="core_link_empty">لا توجد أغانٍ في قائمة التشغيل هذه.</string>
 </resources>

@@ -475,7 +475,7 @@ extension UserPlaylist {
     init(_ p: MonochromeCore.UserPlaylist) {
         self.init(
             id: p.id, name: p.name, tracks: p.tracks.map(SavedTrack.init), cover: p.cover, description: p.description,
-            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic, smart: p.smart, shared: p.shared
+            createdAt: date(p.createdAt), updatedAt: date(p.updatedAt), isPublic: p.isPublic, smart: p.smart, shared: p.shared, link: p.link
         )
     }
 }

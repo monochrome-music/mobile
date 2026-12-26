@@ -834,7 +834,6 @@
     <string name="playlist_import_missing_clip_label">缺失的歌曲</string>
     <string name="playlist_import_progress_title">正在从 %1$s 导入歌曲</string>
     <string name="playlist_import_progress_body">根据歌单大小，这可能需要一些时间，请耐心等待。</string>
-    <string name="playlist_import_from_file">从文件导入歌曲</string>
     <string name="playlist_import_strict_title">严格匹配专辑</string>
     <string name="playlist_import_strict_body">仅匹配同一专辑中的歌曲。</string>
     <string name="playlist_import_choose_file">选择文件</string>
@@ -1083,4 +1082,24 @@
     <plurals name="unreleased_available_count">
         <item quantity="other">%1$d 首可播放</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">从链接或文件导入</string>
+    <string name="playlist_import_link">链接</string>
+    <string name="playlist_import_link_label">粘贴歌单链接</string>
+    <string name="playlist_import_link_hint">支持 Spotify、Apple Music、YouTube Music、Deezer 和 Tidal 的公开歌单。Tidal 只能读取前 50 首歌曲。</string>
+    <string name="playlist_import_link_follow">每次打开歌单时都会添加新歌曲，不会移除任何内容。</string>
+    <string name="playlist_import_link_reading">正在读取歌单…</string>
+    <string name="playlist_import_link_partial">只能从 %2$s 读取前 %1$s 首歌曲。</string>
+    <string name="playlist_link_check">检查新歌曲</string>
+    <string name="playlist_link_from">来自 %1$s</string>
+    <string name="playlist_link_added">已添加新歌曲：%1$s</string>
+    <string name="playlist_link_up_to_date">没有新歌曲</string>
+    <string name="playlist_link_failed">无法检查新歌曲</string>
+    <string name="playlist_link_stop">停止添加新歌曲</string>
+    <string name="playlist_link_stopped">不再添加新歌曲</string>
+    <string name="core_link_invalid">这不是我们能读取的歌单链接。</string>
+    <string name="core_link_not_found">找不到该歌单，请确认它是公开的。</string>
+    <string name="core_link_busy">短时间内链接过多，请几分钟后再试。</string>
+    <string name="core_link_failed">暂时无法读取该歌单，请稍后再试。</string>
+    <string name="core_link_empty">该歌单中没有歌曲。</string>
 </resources>

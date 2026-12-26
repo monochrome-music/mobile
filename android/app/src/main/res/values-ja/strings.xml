@@ -834,7 +834,6 @@
     <string name="playlist_import_missing_clip_label">見つからなかった曲</string>
     <string name="playlist_import_progress_title">%1$sから曲をインポート中</string>
     <string name="playlist_import_progress_body">プレイリストのサイズによっては時間がかかる場合があります。しばらくお待ちください。</string>
-    <string name="playlist_import_from_file">ファイルから曲をインポート</string>
     <string name="playlist_import_strict_title">アルバムを厳密に照合</string>
     <string name="playlist_import_strict_body">同じアルバムの曲のみを照合します。</string>
     <string name="playlist_import_choose_file">ファイルを選択</string>
@@ -1083,4 +1082,24 @@
     <plurals name="unreleased_available_count">
         <item quantity="other">%1$d曲再生可能</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">リンクまたはファイルからインポート</string>
+    <string name="playlist_import_link">リンク</string>
+    <string name="playlist_import_link_label">プレイリストのリンクを貼り付け</string>
+    <string name="playlist_import_link_hint">Spotify, Apple Music, YouTube Music, Deezer、Tidalの公開プレイリストに対応しています。Tidalは最初の50曲までしか読み込めません。</string>
+    <string name="playlist_import_link_follow">プレイリストを開くたびに新しい曲が追加されます。曲が削除されることはありません。</string>
+    <string name="playlist_import_link_reading">プレイリストを読み込み中…</string>
+    <string name="playlist_import_link_partial">%2$sから読み込めたのは最初の%1$s曲だけです。</string>
+    <string name="playlist_link_check">新しい曲を確認</string>
+    <string name="playlist_link_from">%1$sから</string>
+    <string name="playlist_link_added">追加された新しい曲：%1$s</string>
+    <string name="playlist_link_up_to_date">新しい曲はありません</string>
+    <string name="playlist_link_failed">新しい曲を確認できませんでした</string>
+    <string name="playlist_link_stop">新しい曲の追加をやめる</string>
+    <string name="playlist_link_stopped">新しい曲は今後追加されません</string>
+    <string name="core_link_invalid">読み込めるプレイリストのリンクではありません。</string>
+    <string name="core_link_not_found">プレイリストが見つかりません。公開されているか確認してください。</string>
+    <string name="core_link_busy">短時間にリンクが多すぎます。数分後にもう一度お試しください。</string>
+    <string name="core_link_failed">今はこのプレイリストを読み込めません。後でもう一度お試しください。</string>
+    <string name="core_link_empty">このプレイリストには曲がありません。</string>
 </resources>

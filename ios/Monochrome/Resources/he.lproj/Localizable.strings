@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "כל מי שיש לו את הקישור יכול לצפות בו.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "ייבוא שירים מקובץ";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "התאמת אלבום מחמירה";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "עוד חומרים גנוזים של %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "ייבוא מקישור או מקובץ";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "קישור";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "הדבקת קישור לפלייליסט";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "עובד עם פלייליסטים ציבוריים ב־Spotify, Apple Music, YouTube Music, Deezer ו־Tidal. ‏Tidal מציג לנו רק את 50 השירים הראשונים.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "שירים חדשים נוספים בכל פתיחה של הפלייליסט. שום דבר לא מוסר.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "קוראים את הפלייליסט…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "אפשר היה לקרוא רק את %1$@ השירים הראשונים מ־%2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "חיפוש שירים חדשים";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "מתוך %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "שירים חדשים שנוספו: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "אין שירים חדשים";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "חיפוש השירים החדשים נכשל";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "הפסקת הוספה של שירים חדשים";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "שירים חדשים לא יתווספו יותר";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "זה לא קישור לפלייליסט שאפשר לקרוא.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "הפלייליסט לא נמצא. כדאי לוודא שהוא ציבורי.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "יותר מדי קישורים בזמן קצר. אפשר לנסות שוב בעוד כמה דקות.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "אי אפשר לקרוא את הפלייליסט כרגע. אפשר לנסות שוב מאוחר יותר.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "אין שירים בפלייליסט הזה.";

@@ -834,7 +834,6 @@
     <string name="playlist_import_missing_clip_label">Lagu yang hilang</string>
     <string name="playlist_import_progress_title">Mengimpor Lagu dari %1$s</string>
     <string name="playlist_import_progress_body">Proses ini bisa memakan waktu, tergantung ukuran playlist-mu. Harap bersabar.</string>
-    <string name="playlist_import_from_file">Impor lagu dari file</string>
     <string name="playlist_import_strict_title">Pencocokan album ketat</string>
     <string name="playlist_import_strict_body">Hanya cocokkan lagu dari album yang sama.</string>
     <string name="playlist_import_choose_file">Pilih file</string>
@@ -1083,4 +1082,24 @@
     <plurals name="unreleased_available_count">
         <item quantity="other">%1$d tersedia</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Impor dari tautan atau file</string>
+    <string name="playlist_import_link">Tautan</string>
+    <string name="playlist_import_link_label">Tempel tautan playlist</string>
+    <string name="playlist_import_link_hint">Bisa untuk playlist publik di Spotify, Apple Music, YouTube Music, Deezer, dan Tidal. Tidal hanya menampilkan 50 lagu pertama.</string>
+    <string name="playlist_import_link_follow">Lagu baru ditambahkan setiap kali kamu membuka playlist. Tidak ada yang pernah dihapus.</string>
+    <string name="playlist_import_link_reading">Membaca playlist…</string>
+    <string name="playlist_import_link_partial">Hanya %1$s lagu pertama yang bisa dibaca dari %2$s.</string>
+    <string name="playlist_link_check">Cek lagu baru</string>
+    <string name="playlist_link_from">Dari %1$s</string>
+    <string name="playlist_link_added">Lagu baru ditambahkan: %1$s</string>
+    <string name="playlist_link_up_to_date">Tidak ada lagu baru</string>
+    <string name="playlist_link_failed">Tidak bisa mengecek lagu baru</string>
+    <string name="playlist_link_stop">Berhenti menambahkan lagu baru</string>
+    <string name="playlist_link_stopped">Lagu baru tidak akan ditambahkan lagi</string>
+    <string name="core_link_invalid">Itu bukan tautan playlist yang bisa kami baca.</string>
+    <string name="core_link_not_found">Playlist tidak ditemukan. Pastikan playlist itu publik.</string>
+    <string name="core_link_busy">Terlalu banyak tautan dalam waktu singkat. Coba lagi beberapa menit lagi.</string>
+    <string name="core_link_failed">Playlist itu belum bisa dibaca. Coba lagi nanti.</string>
+    <string name="core_link_empty">Playlist itu tidak berisi lagu.</string>
 </resources>

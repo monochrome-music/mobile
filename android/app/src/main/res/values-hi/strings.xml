@@ -866,7 +866,6 @@
     <string name="playlist_import_missing_clip_label">छूटे हुए ट्रैक</string>
     <string name="playlist_import_progress_title">%1$s से ट्रैक इंपोर्ट हो रहे हैं</string>
     <string name="playlist_import_progress_body">प्लेलिस्ट के साइज़ के हिसाब से इसमें कुछ समय लग सकता है। कृपया थोड़ा इंतज़ार करें।</string>
-    <string name="playlist_import_from_file">फ़ाइल से ट्रैक इंपोर्ट करें</string>
     <string name="playlist_import_strict_title">सख़्त एल्बम मैचिंग</string>
     <string name="playlist_import_strict_body">सिर्फ़ उसी एल्बम के ट्रैक मैच करें।</string>
     <string name="playlist_import_choose_file">फ़ाइल चुनें</string>
@@ -1124,4 +1123,24 @@
         <item quantity="one">%1$d उपलब्ध</item>
         <item quantity="other">%1$d उपलब्ध</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">लिंक या फ़ाइल से इंपोर्ट करें</string>
+    <string name="playlist_import_link">लिंक</string>
+    <string name="playlist_import_link_label">प्लेलिस्ट का लिंक पेस्ट करें</string>
+    <string name="playlist_import_link_hint">Spotify, Apple Music, YouTube Music, Deezer और Tidal की सार्वजनिक प्लेलिस्ट के साथ काम करता है। Tidal हमें सिर्फ़ पहले 50 गाने दिखाता है।</string>
+    <string name="playlist_import_link_follow">प्लेलिस्ट खोलने पर नए गाने जुड़ जाते हैं। कुछ भी कभी हटाया नहीं जाता।</string>
+    <string name="playlist_import_link_reading">प्लेलिस्ट पढ़ी जा रही है…</string>
+    <string name="playlist_import_link_partial">%2$s से सिर्फ़ पहले %1$s गाने पढ़े जा सके।</string>
+    <string name="playlist_link_check">नए गाने खोजें</string>
+    <string name="playlist_link_from">%1$s से</string>
+    <string name="playlist_link_added">नए गाने जोड़े गए: %1$s</string>
+    <string name="playlist_link_up_to_date">कोई नया गाना नहीं</string>
+    <string name="playlist_link_failed">नए गाने नहीं खोजे जा सके</string>
+    <string name="playlist_link_stop">नए गाने जोड़ना बंद करें</string>
+    <string name="playlist_link_stopped">अब नए गाने नहीं जोड़े जाएँगे</string>
+    <string name="core_link_invalid">यह ऐसा प्लेलिस्ट लिंक नहीं है जिसे हम पढ़ सकें।</string>
+    <string name="core_link_not_found">प्लेलिस्ट नहीं मिली। देखें कि वह सार्वजनिक है।</string>
+    <string name="core_link_busy">कम समय में बहुत ज़्यादा लिंक। कुछ मिनट बाद फिर कोशिश करें।</string>
+    <string name="core_link_failed">अभी यह प्लेलिस्ट नहीं पढ़ी जा सकी। बाद में फिर कोशिश करें।</string>
+    <string name="core_link_empty">इस प्लेलिस्ट में कोई गाना नहीं है।</string>
 </resources>

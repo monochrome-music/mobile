@@ -52,6 +52,11 @@ fun coreText(text: String): UiText = when (val m = runCatching { coreMessage(tex
     is CoreMessage.SharedSignIn -> UiText.Res(R.string.core_shared_sign_in)
     is CoreMessage.SharedOwnerOnly -> UiText.Res(R.string.core_shared_owner_only)
     is CoreMessage.SharedOffline -> UiText.Res(R.string.core_shared_offline)
+    is CoreMessage.LinkInvalid -> UiText.Res(R.string.core_link_invalid)
+    is CoreMessage.LinkNotFound -> UiText.Res(R.string.core_link_not_found)
+    is CoreMessage.LinkBusy -> UiText.Res(R.string.core_link_busy)
+    is CoreMessage.LinkFailed -> UiText.Res(R.string.core_link_failed)
+    is CoreMessage.LinkEmpty -> UiText.Res(R.string.core_link_empty)
 }
 
 fun Resources.coreString(text: String): String = coreText(text).resolve(this)

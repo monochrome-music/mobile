@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Его сможет просмотреть любой, у кого есть ссылка.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Импорт треков из файла";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Строгое совпадение альбома";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Ещё неизданное исполнителя %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Импорт по ссылке или из файла";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Ссылка";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Вставьте ссылку на плейлист";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Работает с открытыми плейлистами Spotify, Apple Music, YouTube Music, Deezer и Tidal. Tidal показывает нам только первые 50 треков.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Новые треки добавляются при каждом открытии плейлиста. Ничего не удаляется.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Чтение плейлиста…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Из %2$@ удалось прочитать только первые треки: %1$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Проверить новые треки";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Из %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Добавлено новых треков: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Новых треков нет";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Не удалось проверить новые треки";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Не добавлять новые треки";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Новые треки больше не будут добавляться";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Это не ссылка на плейлист, которую мы можем прочитать.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Плейлист не найден. Проверьте, что он открытый.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Слишком много ссылок за короткое время. Попробуйте через несколько минут.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Сейчас не удаётся прочитать плейлист. Попробуйте позже.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "В этом плейлисте нет треков.";

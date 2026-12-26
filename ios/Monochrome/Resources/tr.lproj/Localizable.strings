@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Bağlantıya sahip olan herkes görüntüleyebilir.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Parçaları bir dosyadan içe aktar";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Katı albüm eşleştirme";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "%@ tarafından daha fazla yayımlanmamış parça";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Bağlantıdan veya dosyadan içe aktar";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Bağlantı";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Çalma listesi bağlantısı yapıştır";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Spotify, Apple Music, YouTube Music, Deezer ve Tidal'daki herkese açık listelerle çalışır. Tidal bize yalnızca ilk 50 parçayı gösterir.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Listeyi her açtığında yeni parçalar eklenir. Hiçbir şey kaldırılmaz.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Çalma listesi okunuyor…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "%2$@ listesinden yalnızca ilk %1$@ parça okunabildi.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Yeni parçaları denetle";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Kaynak: %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Eklenen yeni parçalar: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Yeni parça yok";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Yeni parçalar denetlenemedi";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Yeni parça eklemeyi durdur";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Artık yeni parça eklenmeyecek";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Bu, okuyabildiğimiz bir çalma listesi bağlantısı değil.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Çalma listesi bulunamadı. Herkese açık olduğundan emin ol.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Kısa sürede çok fazla bağlantı. Birkaç dakika sonra tekrar dene.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Çalma listesi şu anda okunamıyor. Daha sonra tekrar dene.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Bu çalma listesinde parça yok.";

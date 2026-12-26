@@ -1612,9 +1612,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Anyone with the link can view it.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Import tracks from a file";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Strict album matching";
 
@@ -3202,3 +3199,60 @@
 
 /* Button: don't show the update banner again for this version. */
 "Skip this version" = "Skip this version";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Import from a link or file";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Link";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Paste a playlist link";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "New songs are added whenever you open the playlist. Nothing is ever removed.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Reading the playlist...";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Only the first %1$@ songs could be read from %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Check for new songs";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "From %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "New songs added: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "No new songs";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Could not check for new songs";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Stop adding new songs";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "New songs won't be added anymore";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "That isn't a playlist link we can read.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "That playlist wasn't found. Make sure it's public.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Too many links in a short time. Try again in a few minutes.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Couldn't read that playlist right now. Try again later.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "That playlist has no songs in it.";

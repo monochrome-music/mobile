@@ -898,7 +898,6 @@
     <string name="playlist_import_missing_clip_label">Brani mancanti</string>
     <string name="playlist_import_progress_title">Importazione dei brani da %1$s</string>
     <string name="playlist_import_progress_body">Potrebbe volerci un po\', a seconda delle dimensioni della playlist. Attendi.</string>
-    <string name="playlist_import_from_file">Importa brani da un file</string>
     <string name="playlist_import_strict_title">Corrispondenza rigorosa degli album</string>
     <string name="playlist_import_strict_body">Abbina solo brani dello stesso album.</string>
     <string name="playlist_import_choose_file">Scegli file</string>
@@ -1165,4 +1164,24 @@
         <item quantity="many">%1$d disponibili</item>
         <item quantity="other">%1$d disponibili</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importa da un link o un file</string>
+    <string name="playlist_import_link">Link</string>
+    <string name="playlist_import_link_label">Incolla il link di una playlist</string>
+    <string name="playlist_import_link_hint">Funziona con le playlist pubbliche di Spotify, Apple Music, YouTube Music, Deezer e Tidal. Tidal ci mostra solo i primi 50 brani.</string>
+    <string name="playlist_import_link_follow">I nuovi brani vengono aggiunti ogni volta che apri la playlist. Non viene mai rimosso nulla.</string>
+    <string name="playlist_import_link_reading">Lettura della playlist…</string>
+    <string name="playlist_import_link_partial">È stato possibile leggere solo i primi %1$s brani da %2$s.</string>
+    <string name="playlist_link_check">Cerca nuovi brani</string>
+    <string name="playlist_link_from">Da %1$s</string>
+    <string name="playlist_link_added">Nuovi brani aggiunti: %1$s</string>
+    <string name="playlist_link_up_to_date">Nessun nuovo brano</string>
+    <string name="playlist_link_failed">Impossibile cercare nuovi brani</string>
+    <string name="playlist_link_stop">Non aggiungere più nuovi brani</string>
+    <string name="playlist_link_stopped">I nuovi brani non verranno più aggiunti</string>
+    <string name="core_link_invalid">Non è un link di playlist che possiamo leggere.</string>
+    <string name="core_link_not_found">Playlist non trovata. Controlla che sia pubblica.</string>
+    <string name="core_link_busy">Troppi link in poco tempo. Riprova tra qualche minuto.</string>
+    <string name="core_link_failed">Al momento non è possibile leggere la playlist. Riprova più tardi.</string>
+    <string name="core_link_empty">Questa playlist non contiene brani.</string>
 </resources>

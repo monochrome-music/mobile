@@ -866,7 +866,6 @@
     <string name="playlist_import_missing_clip_label">Fehlende Titel</string>
     <string name="playlist_import_progress_title">Titel werden aus %1$s importiert</string>
     <string name="playlist_import_progress_body">Das kann je nach Größe deiner Playlist eine Weile dauern. Bitte hab etwas Geduld.</string>
-    <string name="playlist_import_from_file">Titel aus einer Datei importieren</string>
     <string name="playlist_import_strict_title">Strikter Albumabgleich</string>
     <string name="playlist_import_strict_body">Nur Titel aus demselben Album zuordnen.</string>
     <string name="playlist_import_choose_file">Datei auswählen</string>
@@ -1124,4 +1123,24 @@
         <item quantity="one">%1$d verfügbar</item>
         <item quantity="other">%1$d verfügbar</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Aus Link oder Datei importieren</string>
+    <string name="playlist_import_link">Link</string>
+    <string name="playlist_import_link_label">Playlist-Link einfügen</string>
+    <string name="playlist_import_link_hint">Funktioniert mit öffentlichen Playlists von Spotify, Apple Music, YouTube Music, Deezer und Tidal. Tidal zeigt uns nur die ersten 50 Titel.</string>
+    <string name="playlist_import_link_follow">Neue Titel kommen dazu, sobald du die Playlist öffnest. Entfernt wird nie etwas.</string>
+    <string name="playlist_import_link_reading">Playlist wird gelesen…</string>
+    <string name="playlist_import_link_partial">Von %2$s konnten nur die ersten %1$s Titel gelesen werden.</string>
+    <string name="playlist_link_check">Nach neuen Titeln suchen</string>
+    <string name="playlist_link_from">Von %1$s</string>
+    <string name="playlist_link_added">Neue Titel hinzugefügt: %1$s</string>
+    <string name="playlist_link_up_to_date">Keine neuen Titel</string>
+    <string name="playlist_link_failed">Suche nach neuen Titeln fehlgeschlagen</string>
+    <string name="playlist_link_stop">Keine neuen Titel mehr hinzufügen</string>
+    <string name="playlist_link_stopped">Neue Titel werden nicht mehr hinzugefügt</string>
+    <string name="core_link_invalid">Das ist kein Playlist-Link, den wir lesen können.</string>
+    <string name="core_link_not_found">Playlist nicht gefunden. Prüfe, ob sie öffentlich ist.</string>
+    <string name="core_link_busy">Zu viele Links in kurzer Zeit. Versuch es in ein paar Minuten noch mal.</string>
+    <string name="core_link_failed">Die Playlist kann gerade nicht gelesen werden. Versuch es später noch mal.</string>
+    <string name="core_link_empty">Diese Playlist enthält keine Titel.</string>
 </resources>

@@ -486,9 +486,12 @@ private struct PlaylistContent: View {
     @State private var dragOffset: CGFloat = 0
     @State private var moved = 0
     @State private var sharing = false
+    @State private var checking = false
+    @State private var missing: [ImportEntry] = []
     private let rowHeight: CGFloat = 56
     private var manual: Bool { editable && playlist.smart == nil }
     private var mine: Bool { playlist.shared?.owner ?? true }
+    private var link: PlaylistLink? { manual && playlist.shared == nil ? playlist.link : nil }
 
     init(playlist: UserPlaylist, editable: Bool) {
         self.playlist = playlist
@@ -528,6 +531,10 @@ private struct PlaylistContent: View {
             library.recordRecent(.playlist, id: playlist.id, title: playlist.name, subtitle: nil, artwork: playlist.cover ?? playlist.images.first)
         }
         .task(id: playlist.smart != nil) { if editable, playlist.smart != nil { await library.refreshSmart(playlist.id) } }
+        .task(id: link?.url) { if link != nil { check(manual: false) } }
+        .sheet(isPresented: Binding(get: { !missing.isEmpty }, set: { if !$0 { missing = [] } })) {
+            MissingSongsSheet(name: playlist.name, entries: missing)
+        }
         .onChange(of: playlist.tracks) { _, t in if dragging == nil { order = keyed(t) } }
         .sheet(isPresented: Binding(get: { ask == .edit }, set: { if !$0 { ask = nil } })) {
             PlaylistEditor(initial: playlist) { name, description, cover, isPublic in
@@ -575,6 +582,25 @@ private struct PlaylistContent: View {
         }
     }
 
+    private func check(manual: Bool) {
+        guard !checking else { return }
+        checking = manual
+        Task {
+            do {
+                let r = try await library.checkLink(playlist.id, manual: manual)
+                if r.added > 0 {
+                    router.showToast(String(localized: "New songs added: \(r.added.formatted())"))
+                } else if manual, r.missing.isEmpty {
+                    router.showToast(String(localized: "No new songs"))
+                }
+                if manual { missing = r.missing }
+            } catch {
+                if manual { router.showToast(error.localizedDescription) }
+            }
+            if manual { checking = false }
+        }
+    }
+
     private func remove() {
         let toast = mine ? String(localized: "Playlist deleted") : String(localized: "You left the playlist", comment: "Toast after leaving a shared playlist.")
         library.deletePlaylist(playlist.id)
@@ -611,7 +637,8 @@ private struct PlaylistContent: View {
                     playlist.shared == nil ? nil : String(localized: "Shared playlist", comment: "Playlist subtitle: a playlist several people edit together."),
                     playlist.shared.map { peopleCount($0.members.count) },
                     editable && (playlist.shared == nil || playlist.isPublic) ? (playlist.isPublic ? String(localized: "Public") : String(localized: "Private")) : nil,
-                    songCount(tracks.count), playlist.durationMs > 0 ? formatTotalDuration(playlist.durationMs) : nil].compactMap { $0 }.joined(separator: " · "))
+                    songCount(tracks.count), playlist.durationMs > 0 ? formatTotalDuration(playlist.durationMs) : nil,
+                    link.map { String(localized: "From \($0.serviceName)") }].compactMap { $0 }.joined(separator: " · "))
                     .mono(.bodyMedium).foregroundStyle(Mono.muted)
             }
             .padding(.top, 8)
@@ -639,6 +666,13 @@ private struct PlaylistContent: View {
                     DownloadButton(tracks: tracks, size: 21, frame: 44, tint: accent)
                     Menu {
                         if mine { Button { ask = .edit } label: { Label("Edit playlist", systemImage: "pencil") } }
+                        if link != nil {
+                            Button { check(manual: true) } label: { Label("Check for new songs", systemImage: "arrow.clockwise") }.disabled(checking)
+                            Button {
+                                library.stopLink(playlist.id)
+                                router.showToast(String(localized: "New songs won't be added anymore"))
+                            } label: { Label("Stop adding new songs", systemImage: "xmark.circle") }
+                        }
                         Button(role: .destructive) { ask = .delete } label: {
                             if mine { Label("Delete", systemImage: "trash") } else { Label("Leave playlist", systemImage: "rectangle.portrait.and.arrow.right") }
                         }

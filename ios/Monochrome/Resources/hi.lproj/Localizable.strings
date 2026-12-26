@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "लिंक वाला कोई भी इसे देख सकता है।";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "फ़ाइल से ट्रैक इंपोर्ट करें";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "सख़्त एल्बम मैचिंग";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "%@ का और अप्रकाशित संगीत";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "लिंक या फ़ाइल से इंपोर्ट करें";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "लिंक";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "प्लेलिस्ट का लिंक पेस्ट करें";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Spotify, Apple Music, YouTube Music, Deezer और Tidal की सार्वजनिक प्लेलिस्ट के साथ काम करता है। Tidal हमें सिर्फ़ पहले 50 गाने दिखाता है।";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "प्लेलिस्ट खोलने पर नए गाने जुड़ जाते हैं। कुछ भी कभी हटाया नहीं जाता।";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "प्लेलिस्ट पढ़ी जा रही है…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "%2$@ से सिर्फ़ पहले %1$@ गाने पढ़े जा सके।";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "नए गाने खोजें";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "%@ से";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "नए गाने जोड़े गए: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "कोई नया गाना नहीं";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "नए गाने नहीं खोजे जा सके";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "नए गाने जोड़ना बंद करें";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "अब नए गाने नहीं जोड़े जाएँगे";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "यह ऐसा प्लेलिस्ट लिंक नहीं है जिसे हम पढ़ सकें।";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "प्लेलिस्ट नहीं मिली। देखें कि वह सार्वजनिक है।";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "कम समय में बहुत ज़्यादा लिंक। कुछ मिनट बाद फिर कोशिश करें।";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "अभी यह प्लेलिस्ट नहीं पढ़ी जा सकी। बाद में फिर कोशिश करें।";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "इस प्लेलिस्ट में कोई गाना नहीं है।";

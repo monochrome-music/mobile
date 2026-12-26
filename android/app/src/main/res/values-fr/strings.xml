@@ -898,7 +898,6 @@
     <string name="playlist_import_missing_clip_label">Titres manquants</string>
     <string name="playlist_import_progress_title">Import des titres depuis %1$s</string>
     <string name="playlist_import_progress_body">Cela peut prendre un moment selon la taille de votre playlist. Merci de patienter.</string>
-    <string name="playlist_import_from_file">Importer des titres depuis un fichier</string>
     <string name="playlist_import_strict_title">Correspondance stricte des albums</string>
     <string name="playlist_import_strict_body">Ne faire correspondre que les titres du même album.</string>
     <string name="playlist_import_choose_file">Choisir un fichier</string>
@@ -1165,4 +1164,24 @@
         <item quantity="many">%1$d disponibles</item>
         <item quantity="other">%1$d disponibles</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importer depuis un lien ou un fichier</string>
+    <string name="playlist_import_link">Lien</string>
+    <string name="playlist_import_link_label">Colle un lien de playlist</string>
+    <string name="playlist_import_link_hint">Fonctionne avec les playlists publiques de Spotify, Apple Music, YouTube Music, Deezer et Tidal. Tidal ne nous montre que les 50 premiers titres.</string>
+    <string name="playlist_import_link_follow">Les nouveaux titres sont ajoutés chaque fois que tu ouvres la playlist. Rien n’est jamais retiré.</string>
+    <string name="playlist_import_link_reading">Lecture de la playlist…</string>
+    <string name="playlist_import_link_partial">Seuls les %1$s premiers titres ont pu être lus sur %2$s.</string>
+    <string name="playlist_link_check">Chercher de nouveaux titres</string>
+    <string name="playlist_link_from">Depuis %1$s</string>
+    <string name="playlist_link_added">Nouveaux titres ajoutés : %1$s</string>
+    <string name="playlist_link_up_to_date">Aucun nouveau titre</string>
+    <string name="playlist_link_failed">Impossible de chercher de nouveaux titres</string>
+    <string name="playlist_link_stop">Ne plus ajouter les nouveaux titres</string>
+    <string name="playlist_link_stopped">Les nouveaux titres ne seront plus ajoutés</string>
+    <string name="core_link_invalid">Ce n’est pas un lien de playlist que nous pouvons lire.</string>
+    <string name="core_link_not_found">Playlist introuvable. Vérifie qu’elle est publique.</string>
+    <string name="core_link_busy">Trop de liens en peu de temps. Réessaie dans quelques minutes.</string>
+    <string name="core_link_failed">Impossible de lire cette playlist pour le moment. Réessaie plus tard.</string>
+    <string name="core_link_empty">Cette playlist ne contient aucun titre.</string>
 </resources>

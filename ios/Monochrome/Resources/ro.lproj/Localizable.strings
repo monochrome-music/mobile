@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Oricine are linkul îl poate vedea.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Importă piese dintr-un fișier";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Potrivire strictă după album";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Mai multe piese nelansate de la %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Importă dintr-un link sau fișier";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Link";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Lipește linkul unui playlist";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Funcționează cu playlisturi publice de pe Spotify, Apple Music, YouTube Music, Deezer și Tidal. Tidal ne arată doar primele 50 de piese.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Piesele noi se adaugă de fiecare dată când deschizi playlistul. Nimic nu este eliminat.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Se citește playlistul…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "S-au putut citi doar primele %1$@ piese de pe %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Caută piese noi";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "De pe %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Piese noi adăugate: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Nicio piesă nouă";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Nu s-au putut căuta piese noi";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Nu mai adăuga piese noi";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Piesele noi nu vor mai fi adăugate";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Acesta nu este un link de playlist pe care îl putem citi.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Playlistul nu a fost găsit. Verifică dacă este public.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Prea multe linkuri în scurt timp. Încearcă din nou peste câteva minute.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Playlistul nu poate fi citit acum. Încearcă mai târziu.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Acest playlist nu conține piese.";

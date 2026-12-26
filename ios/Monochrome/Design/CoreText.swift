@@ -66,6 +66,16 @@ func coreText(_ text: String) -> String {
         return String(localized: "Only the owner can do that", comment: "Error when a member tries something only the playlist owner may do.")
     case .sharedOffline:
         return String(localized: "You need to be online to change a shared playlist", comment: "Error when a shared playlist can't be changed without internet.")
+    case .linkInvalid:
+        return String(localized: "That isn't a playlist link we can read.", comment: "Error when the pasted text is not a supported playlist link.")
+    case .linkNotFound:
+        return String(localized: "That playlist wasn't found. Make sure it's public.", comment: "Error when the linked playlist is missing or private.")
+    case .linkBusy:
+        return String(localized: "Too many links in a short time. Try again in a few minutes.", comment: "Error when too many links were read in a short time.")
+    case .linkFailed:
+        return String(localized: "Couldn't read that playlist right now. Try again later.", comment: "Error when the linked playlist could not be loaded.")
+    case .linkEmpty:
+        return String(localized: "That playlist has no songs in it.", comment: "Error when the linked playlist has no songs.")
     case .usernameEmpty:
         return String(localized: "Username cannot be empty", comment: "Profile editor error when the username field is empty.")
     case .libraryImportFailed:

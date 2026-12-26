@@ -229,27 +229,7 @@ impl MonoCore {
         let ctx = self.ctx.clone();
         let catalog = self.catalog.clone();
         run(async move {
-            let total = playlist.entries.len() as u32;
-            let groups = group_entries(&playlist.entries);
-            let mut found: Vec<Option<Track>> = vec![None; playlist.entries.len()];
-            let mut done = 0u32;
-            let mut lookups = futures::stream::iter(groups)
-                .map(|rows: Vec<usize>| {
-                    let (ctx, catalog, entry) = (ctx.clone(), catalog.clone(), playlist.entries[rows[0]].clone());
-                    async move { (rows, match_entry(&ctx, &catalog, &entry, strict_album).await) }
-                })
-                .buffer_unordered(PARALLEL_LOOKUPS);
-            while let Some((rows, hit)) = lookups.next().await {
-                done += rows.len() as u32;
-                if let Some(l) = &listener {
-                    let e = &playlist.entries[rows[0]];
-                    l.on_progress(done, total, e.title.clone(), e.artist.clone());
-                }
-                for i in rows {
-                    found[i] = hit.clone();
-                }
-            }
-            drop(lookups);
+            let found: Vec<Option<Track>> = match_all(&ctx, &catalog, &playlist.entries, strict_album, listener.as_ref()).await.into_iter().map(Lookup::track).collect();
             let playlists = split_playlists(&playlist, &found);
             let mut tracks = vec![];
             let mut missing = vec![];
@@ -258,9 +238,6 @@ impl MonoCore {
                     Some(t) => tracks.push(t),
                     None => missing.push(entry),
                 }
-            }
-            if let Some(l) = &listener {
-                l.on_progress(total, total, String::new(), String::new());
             }
             if tracks.is_empty() {
                 return Err(no_tracks(playlist.format.unwrap_or(ImportFormat::Csv)));
@@ -555,14 +532,63 @@ async fn search_tracks(ctx: &Ctx, catalog: &Catalog, q: &str) -> Result<Vec<Trac
     Ok(catalog.search_inner(q).await?.tracks)
 }
 
-async fn match_entry(ctx: &Ctx, catalog: &Catalog, entry: &ImportEntry, strict_album: bool) -> Option<Track> {
+#[derive(Debug, Clone)]
+pub(crate) enum Lookup {
+    Found(Box<Track>),
+    Missing,
+    Failed,
+}
+
+impl Lookup {
+    fn track(self) -> Option<Track> {
+        match self {
+            Lookup::Found(t) => Some(*t),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) async fn match_all(ctx: &Ctx, catalog: &Catalog, entries: &[ImportEntry], strict_album: bool, listener: Option<&Arc<dyn ImportProgressListener>>) -> Vec<Lookup> {
+    let total = entries.len() as u32;
+    let mut found = vec![Lookup::Missing; entries.len()];
+    let mut done = 0u32;
+    let mut lookups = futures::stream::iter(group_entries(entries))
+        .map(|rows: Vec<usize>| {
+            let entry = entries[rows[0]].clone();
+            async move {
+                let hit = match match_entry(ctx, catalog, &entry, strict_album).await {
+                    Ok(Some(t)) => Lookup::Found(Box::new(t)),
+                    Ok(None) => Lookup::Missing,
+                    Err(_) => Lookup::Failed,
+                };
+                (rows, hit)
+            }
+        })
+        .buffer_unordered(PARALLEL_LOOKUPS);
+    while let Some((rows, hit)) = lookups.next().await {
+        done += rows.len() as u32;
+        if let Some(l) = listener {
+            let e = &entries[rows[0]];
+            l.on_progress(done, total, e.title.clone(), e.artist.clone());
+        }
+        for i in rows {
+            found[i] = hit.clone();
+        }
+    }
+    if let Some(l) = listener {
+        l.on_progress(total, total, String::new(), String::new());
+    }
+    found
+}
+
+async fn match_entry(ctx: &Ctx, catalog: &Catalog, entry: &ImportEntry, strict_album: bool) -> Result<Option<Track>> {
     if entry.title.is_empty() {
-        return None;
+        return Ok(None);
     }
     let q = format!("\"{}\" {}", entry.title, entry.artist).trim().to_string();
-    let items = search_tracks(ctx, catalog, &q).await.ok()?;
+    let items = search_tracks(ctx, catalog, &q).await?;
     if items.is_empty() {
-        return None;
+        return Ok(None);
     }
     let mut albums = HashMap::new();
     if !entry.album.is_empty() && !items.iter().any(|t| isrc_match(t, &entry.isrc)) {
@@ -580,7 +606,7 @@ async fn match_entry(ctx: &Ctx, catalog: &Catalog, entry: &ImportEntry, strict_a
             }
         }
     }
-    best_match(&items, entry, strict_album, &albums)
+    Ok(best_match(&items, entry, strict_album, &albums))
 }
 
 fn normalize_header(h: &str) -> String {
@@ -1129,6 +1155,7 @@ mod tests {
             is_public: false,
             smart: None,
             shared: None,
+            link: None,
         };
         let csv = playlist_csv(&pl, &HashMap::new());
         let lines: Vec<&str> = csv.lines().collect();

@@ -254,6 +254,7 @@ pub(crate) fn parse_playlist(o: &Obj, key: &str) -> UserPlaylist {
         is_public: bool_of(o, "isPublic") || bool_of(o, "is_public"),
         smart: obj_of(o, "smart").and_then(crate::smart::parse_rules),
         shared: None,
+        link: obj_of(o, "link").and_then(crate::playlist_link::parse_link),
     }
 }
 
@@ -274,6 +275,10 @@ pub(crate) fn build_playlist(p: &UserPlaylist, raw: Option<&Obj>, track: impl Fn
             m.insert("smart".into(), json!(rules));
         }
     }
+    match &p.link {
+        Some(link) => m.insert("link".into(), json!(link)),
+        None => m.remove("link"),
+    };
     m
 }
 
@@ -305,7 +310,8 @@ fn merge_playlist(local: &UserPlaylist, cloud: &UserPlaylist) -> UserPlaylist {
     if cloud.updated_at > local.updated_at {
         cloud.clone()
     } else {
-        UserPlaylist { smart: local.smart.clone().or_else(|| cloud.smart.clone()), ..local.clone() }
+        let link = if cloud.updated_at == local.updated_at { local.link.clone().or_else(|| cloud.link.clone()) } else { local.link.clone() };
+        UserPlaylist { smart: local.smart.clone().or_else(|| cloud.smart.clone()), link, ..local.clone() }
     }
 }
 
@@ -449,6 +455,7 @@ pub(crate) fn parse_public(o: &Obj) -> UserPlaylist {
         is_public: true,
         smart: None,
         shared: None,
+        link: None,
     }
 }
 

@@ -5,7 +5,9 @@ import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import st.monochrome.core.smartSupported
 import androidx.compose.ui.res.pluralStringResource
 import st.monochrome.app.R
@@ -52,6 +54,9 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import st.monochrome.app.data.ImportEntry
 import st.monochrome.app.data.SavedTrack
 import st.monochrome.app.data.UserPlaylist
 import st.monochrome.app.data.artistLine
@@ -85,6 +91,7 @@ import st.monochrome.app.data.cover
 import st.monochrome.app.data.durationMs
 import st.monochrome.app.data.images
 import st.monochrome.app.data.isSaved
+import st.monochrome.app.data.serviceName
 import st.monochrome.app.data.shareUrl
 import st.monochrome.app.data.trackList
 import st.monochrome.app.ui.LocalMono
@@ -177,6 +184,31 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
     val scope = rememberCoroutineScope()
     val tools = rememberPlaylistTools(playlist, manual)
     val export = rememberPlaylistExport(playlist)
+    val link = playlist.link?.takeIf { manual && shared == null }
+    var checking by remember(playlist.id) { mutableStateOf(false) }
+    var missing by remember(playlist.id) { mutableStateOf<List<ImportEntry>>(emptyList()) }
+
+    fun check(asked: Boolean) {
+        if (checking) return
+        checking = asked
+        mono.container.scope.launch {
+            try {
+                val r = mono.container.playlistIO.checkLink(playlist.id, asked)
+                val added = r.added.toInt()
+                if (added > 0) mono.toast(mono.str(R.string.playlist_link_added, NumberFormat.getInstance().format(added)))
+                else if (asked && r.missing.isEmpty()) mono.toast(mono.str(R.string.playlist_link_up_to_date))
+                if (asked) missing = r.missing
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (asked) mono.toast(e.message?.let(mono::core) ?: mono.str(R.string.playlist_link_failed))
+            } finally {
+                if (asked) checking = false
+            }
+        }
+    }
+
+    LaunchedEffect(playlist.id, link?.url) { if (link != null) check(false) }
 
     LaunchedEffect(playlist.id, playlist.name) {
         mono.library.recordRecent("playlist", playlist.id, playlist.name, "", playlist.cover ?: playlist.images.firstOrNull())
@@ -238,6 +270,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                 if (editable && (shared == null || playlist.isPublic)) add(if (playlist.isPublic) stringResource(R.string.playlist_public) else stringResource(R.string.playlist_private))
                                 add(pluralStringResource(R.plurals.common_song_count, tracks.size, tracks.size))
                                 if (playlist.durationMs > 0) add(formatLongDuration(playlist.durationMs))
+                                if (link != null) add(stringResource(R.string.playlist_link_from, link.serviceName))
                             }.joinToString(" · "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Mono.Muted,
@@ -260,6 +293,10 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                     else -> Ask.None.also { share() }
                                 }
                             }) { Icon(Icons.Rounded.Share, stringResource(R.string.action_share), tint = Mono.Muted) }
+                            if (link != null && !reorder) IconButton(onClick = { check(true) }, enabled = !checking) {
+                                if (checking) CircularProgressIndicator(Modifier.size(18.dp), color = Mono.Muted, strokeWidth = 2.dp)
+                                else Icon(Icons.Rounded.Refresh, stringResource(R.string.playlist_link_check), tint = Mono.Muted)
+                            }
                             if (!reorder) Box {
                                 var more by remember { mutableStateOf(false) }
                                 Quiet { IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = Mono.Muted) } }
@@ -288,6 +325,15 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
                                         text = { Text(stringResource(R.string.playlist_reorder)) },
                                         leadingIcon = { Icon(Icons.Rounded.SwapVert, null) },
                                         onClick = { more = false; reorder = true },
+                                    )
+                                    if (link != null) GlassItem(
+                                        text = { Text(stringResource(R.string.playlist_link_stop)) },
+                                        leadingIcon = { Icon(Icons.Rounded.LinkOff, null) },
+                                        onClick = {
+                                            more = false
+                                            mono.container.playlistIO.stopLink(playlist.id)
+                                            mono.toast(mono.str(R.string.playlist_link_stopped))
+                                        },
                                     )
                                     if (tracks.isNotEmpty()) PlaylistExportItems { more = false; export(it) }
                                     GlassItem(
@@ -370,6 +416,8 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
         }
     }
+
+    if (missing.isNotEmpty()) MissingSongsDialog(playlist.name, missing) { missing = emptyList() }
 
     when (ask) {
         Ask.Edit -> PlaylistEditorDialog(playlist, onDismiss = { ask = Ask.None }) { name, description, cover, isPublic ->

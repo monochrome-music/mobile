@@ -211,6 +211,7 @@ struct UserPlaylist: Hashable, Identifiable, Sendable {
     var isPublic: Bool = false
     var smart: SmartRules?
     var shared: SharedInfo?
+    var link: PlaylistLink?
 
     var images: [String] {
         var seen = Set<String>()

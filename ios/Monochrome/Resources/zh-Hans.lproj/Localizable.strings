@@ -529,7 +529,6 @@
 "Name" = "名称";
 "Description" = "描述";
 "Anyone with the link can view it." = "任何拥有链接的人都可以查看。";
-"Import tracks from a file" = "从文件导入歌曲";
 "Strict album matching" = "严格匹配专辑";
 "Only match tracks from the same album." = "仅匹配同一专辑中的歌曲。";
 "Choose file" = "选择文件";
@@ -881,3 +880,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "%@ 的更多未发行作品";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "从链接或文件导入";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "链接";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "粘贴歌单链接";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "支持 Spotify、Apple Music、YouTube Music、Deezer 和 Tidal 的公开歌单。Tidal 只能读取前 50 首歌曲。";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "每次打开歌单时都会添加新歌曲，不会移除任何内容。";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "正在读取歌单…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "只能从 %2$@ 读取前 %1$@ 首歌曲。";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "检查新歌曲";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "来自 %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "已添加新歌曲：%@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "没有新歌曲";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "无法检查新歌曲";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "停止添加新歌曲";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "不再添加新歌曲";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "这不是我们能读取的歌单链接。";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "找不到该歌单，请确认它是公开的。";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "短时间内链接过多，请几分钟后再试。";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "暂时无法读取该歌单，请稍后再试。";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "该歌单中没有歌曲。";

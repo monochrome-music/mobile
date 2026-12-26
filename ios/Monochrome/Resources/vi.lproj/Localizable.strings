@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Ai có liên kết đều có thể xem.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Nhập bài hát từ tệp";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Khớp album nghiêm ngặt";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Nhạc chưa phát hành khác của %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Nhập từ liên kết hoặc tệp";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Liên kết";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Dán liên kết danh sách phát";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Dùng được với danh sách phát công khai trên Spotify, Apple Music, YouTube Music, Deezer và Tidal. Tidal chỉ cho xem 50 bài đầu tiên.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Bài hát mới được thêm mỗi khi bạn mở danh sách phát. Không có gì bị xóa.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Đang đọc danh sách phát…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Chỉ đọc được %1$@ bài đầu tiên từ %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Kiểm tra bài hát mới";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Từ %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Bài hát mới đã thêm: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Không có bài hát mới";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Không thể kiểm tra bài hát mới";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Ngừng thêm bài hát mới";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Bài hát mới sẽ không được thêm nữa";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Đây không phải liên kết danh sách phát mà chúng tôi đọc được.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Không tìm thấy danh sách phát. Hãy chắc chắn nó ở chế độ công khai.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Quá nhiều liên kết trong thời gian ngắn. Hãy thử lại sau vài phút.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Hiện không đọc được danh sách phát này. Hãy thử lại sau.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Danh sách phát này không có bài hát nào.";

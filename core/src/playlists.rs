@@ -2,6 +2,7 @@ use crate::library::{remove_first, SavedTrack};
 use crate::listener::CoreListener;
 use crate::models::*;
 use crate::playlist_io::ImportedPlaylist;
+use crate::playlist_link::PlaylistLink;
 use crate::rt::now_ms;
 use crate::shared::{ops_between, rearranged, Change, SharedInfo};
 use crate::smart::SmartRules;
@@ -41,6 +42,9 @@ pub struct UserPlaylist {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[uniffi(default = None)]
     pub shared: Option<SharedInfo>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub link: Option<PlaylistLink>,
 }
 
 impl UserPlaylist {
@@ -123,6 +127,7 @@ fn new_playlist(name: String, tracks: Vec<Track>, description: String, cover: Op
         is_public,
         smart: None,
         shared: None,
+        link: None,
     }
 }
 
@@ -310,6 +315,36 @@ impl Playlists {
 
     fn edit_folders(&self, f: impl FnOnce(&[UserFolder]) -> Vec<UserFolder>) {
         self.update(|s| Some(PlaylistsState { folders: f(&s.folders), ..s.clone() }))
+    }
+
+    pub(crate) fn create_linked(&self, name: String, tracks: Vec<Track>, description: String, is_public: bool, link: PlaylistLink) -> UserPlaylist {
+        let p = UserPlaylist { link: Some(link), ..new_playlist(name, tracks, description, None, is_public) };
+        let created = p.clone();
+        self.update(move |s| {
+            let mut n = s.clone();
+            n.playlists.insert(0, p);
+            Some(n)
+        });
+        created
+    }
+
+    pub(crate) fn add_linked(&self, id: &str, tracks: Vec<Track>, link: PlaylistLink) -> u32 {
+        let mut added = 0;
+        self.edit(id, |p| {
+            if p.shared.is_some() || p.link.as_ref().map(|l| &l.url) != Some(&link.url) {
+                return None;
+            }
+            let have: HashSet<&str> = p.tracks.iter().map(|t| t.track.id.as_str()).collect();
+            let at = now_ms();
+            let fresh: Vec<SavedTrack> = distinct_tracks(tracks).into_iter().filter(|t| !have.contains(t.id.as_str())).map(|track| SavedTrack { track, at }).collect();
+            added = fresh.len() as u32;
+            Some(UserPlaylist { tracks: p.tracks.iter().cloned().chain(fresh).collect(), link: Some(link), ..p.clone() })
+        });
+        added
+    }
+
+    pub(crate) fn unlink(&self, id: &str) {
+        self.edit(id, |p| p.link.is_some().then(|| UserPlaylist { link: None, ..p.clone() }))
     }
 
     pub(crate) fn add_smart(&self, name: String, smart: SmartRules, tracks: Vec<Track>) -> UserPlaylist {
@@ -617,6 +652,7 @@ mod tests {
             is_public: false,
             smart: None,
             shared: None,
+            link: None,
         };
         assert_eq!(p.images(), vec!["a", "b", "c", "d"]);
         p.cover = Some(" x ".into());

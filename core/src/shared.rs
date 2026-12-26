@@ -202,6 +202,7 @@ fn parse_doc(doc: &Obj, account: &str) -> Option<UserPlaylist> {
             members,
             added_by,
         }),
+        link: None,
     })
 }
 

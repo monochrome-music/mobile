@@ -142,6 +142,26 @@ final class LibraryStore {
         refreshPlaylists()
     }
 
+    func createLinked(name: String, description: String, isPublic: Bool, list: LinkedList) -> UserPlaylist? {
+        let p = data.playlistIO?.createLinked(
+            name: name.trimmingCharacters(in: .whitespaces), description: description.trimmingCharacters(in: .whitespaces), isPublic: isPublic, list: list
+        )
+        refreshPlaylists()
+        return p
+    }
+
+    func checkLink(_ id: String, manual: Bool) async throws -> (added: Int, missing: [ImportEntry]) {
+        guard let io = data.playlistIO else { return (0, []) }
+        let r = try await io.checkLink(id, manual: manual)
+        refreshPlaylists()
+        return r
+    }
+
+    func stopLink(_ id: String) {
+        data.playlistIO?.stopLink(id)
+        refreshPlaylists()
+    }
+
     func createPlaylists(_ lists: [ImportedList], description: String, isPublic: Bool) -> [UserPlaylist] {
         let made = data.createPlaylists(lists, description: description.trimmingCharacters(in: .whitespaces), isPublic: isPublic)
         refreshPlaylists()

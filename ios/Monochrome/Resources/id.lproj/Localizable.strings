@@ -529,7 +529,6 @@
 "Name" = "Nama";
 "Description" = "Deskripsi";
 "Anyone with the link can view it." = "Siapa pun yang punya link-nya dapat melihatnya.";
-"Import tracks from a file" = "Impor lagu dari file";
 "Strict album matching" = "Pencocokan album ketat";
 "Only match tracks from the same album." = "Hanya cocokkan lagu dari album yang sama.";
 "Choose file" = "Pilih file";
@@ -881,3 +880,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Lagu belum dirilis lainnya dari %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Impor dari tautan atau file";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Tautan";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Tempel tautan playlist";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Bisa untuk playlist publik di Spotify, Apple Music, YouTube Music, Deezer, dan Tidal. Tidal hanya menampilkan 50 lagu pertama.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Lagu baru ditambahkan setiap kali kamu membuka playlist. Tidak ada yang pernah dihapus.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Membaca playlist…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Hanya %1$@ lagu pertama yang bisa dibaca dari %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Cek lagu baru";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Dari %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Lagu baru ditambahkan: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Tidak ada lagu baru";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Tidak bisa mengecek lagu baru";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Berhenti menambahkan lagu baru";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Lagu baru tidak akan ditambahkan lagi";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Itu bukan tautan playlist yang bisa kami baca.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Playlist tidak ditemukan. Pastikan playlist itu publik.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Terlalu banyak tautan dalam waktu singkat. Coba lagi beberapa menit lagi.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Playlist itu belum bisa dibaca. Coba lagi nanti.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Playlist itu tidak berisi lagu.";

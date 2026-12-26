@@ -4,7 +4,16 @@ import MonochromeCore
 typealias ImportFormat = MonochromeCore.ImportFormat
 typealias ImportEntry = MonochromeCore.ImportEntry
 typealias ParsedPlaylist = MonochromeCore.ParsedPlaylist
+typealias PlaylistLink = MonochromeCore.PlaylistLink
 typealias PlaylistSort = MonochromeCore.PlaylistSort
+
+struct LinkedList {
+    let title: String
+    let tracks: [Track]
+    let missing: [ImportEntry]
+    let link: PlaylistLink
+    let partial: Int?
+}
 
 struct PlaylistIO: @unchecked Sendable {
     fileprivate let core: MonoCore
@@ -37,6 +46,26 @@ struct PlaylistIO: @unchecked Sendable {
         } catch let e as CoreError { throw MonoError(e) }
     }
 
+    func importLink(_ url: String, progress: @escaping @Sendable (Int, Int, String, String) -> Void) async throws -> LinkedList {
+        do {
+            let r = try await core.importPlaylistLink(url: url, listener: ProgressBridge(progress))
+            return LinkedList(title: r.title, tracks: r.tracks.map(Track.init), missing: r.missing, link: r.link, partial: r.partial.map(Int.init))
+        } catch let e as CoreError { throw MonoError(e) }
+    }
+
+    func createLinked(name: String, description: String, isPublic: Bool, list: LinkedList) -> UserPlaylist {
+        UserPlaylist(core.createLinkedPlaylist(name: name, tracks: list.tracks.map(MonochromeCore.Track.init), description: description, isPublic: isPublic, link: list.link))
+    }
+
+    func checkLink(_ id: String, manual: Bool) async throws -> (added: Int, missing: [ImportEntry]) {
+        do {
+            let r = try await core.checkPlaylistLink(id: id, manual: manual)
+            return (Int(r.added), r.missing)
+        } catch let e as CoreError { throw MonoError(e) }
+    }
+
+    func stopLink(_ id: String) { core.stopPlaylistLink(id: id) }
+
     func export(_ playlist: UserPlaylist, json: Bool) async throws -> String {
         let p = MonochromeCore.UserPlaylist(playlist)
         do {
@@ -50,6 +79,10 @@ struct PlaylistIO: @unchecked Sendable {
 
 extension MonoData {
     var playlistIO: PlaylistIO? { (self as? CoreData).map { PlaylistIO(core: $0.core) } }
+}
+
+extension PlaylistLink {
+    var serviceName: String { linkServiceName(service: service) }
 }
 
 extension PlaylistSort {

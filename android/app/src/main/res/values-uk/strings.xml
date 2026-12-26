@@ -979,7 +979,6 @@
     <string name="playlist_import_missing_clip_label">Відсутні треки</string>
     <string name="playlist_import_progress_title">Імпорт треків із %1$s</string>
     <string name="playlist_import_progress_body">Це може зайняти деякий час залежно від розміру плейлиста. Будь ласка, зачекайте.</string>
-    <string name="playlist_import_from_file">Імпортувати треки з файлу</string>
     <string name="playlist_import_strict_title">Суворе зіставлення альбомів</string>
     <string name="playlist_import_strict_body">Зіставляти лише треки з того самого альбому.</string>
     <string name="playlist_import_choose_file">Вибрати файл</string>
@@ -1258,4 +1257,24 @@
         <item quantity="many">Доступно: %1$d</item>
         <item quantity="other">Доступно: %1$d</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Імпорт за посиланням або з файлу</string>
+    <string name="playlist_import_link">Посилання</string>
+    <string name="playlist_import_link_label">Вставте посилання на плейлист</string>
+    <string name="playlist_import_link_hint">Працює з відкритими плейлистами Spotify, Apple Music, YouTube Music, Deezer і Tidal. Tidal показує нам лише перші 50 треків.</string>
+    <string name="playlist_import_link_follow">Нові треки додаються щоразу, коли ви відкриваєте плейлист. Нічого не видаляється.</string>
+    <string name="playlist_import_link_reading">Читання плейлиста…</string>
+    <string name="playlist_import_link_partial">Із %2$s вдалося прочитати лише перші треки: %1$s.</string>
+    <string name="playlist_link_check">Перевірити нові треки</string>
+    <string name="playlist_link_from">Із %1$s</string>
+    <string name="playlist_link_added">Додано нових треків: %1$s</string>
+    <string name="playlist_link_up_to_date">Нових треків немає</string>
+    <string name="playlist_link_failed">Не вдалося перевірити нові треки</string>
+    <string name="playlist_link_stop">Не додавати нові треки</string>
+    <string name="playlist_link_stopped">Нові треки більше не додаватимуться</string>
+    <string name="core_link_invalid">Це не посилання на плейлист, яке ми можемо прочитати.</string>
+    <string name="core_link_not_found">Плейлист не знайдено. Перевірте, чи він відкритий.</string>
+    <string name="core_link_busy">Забагато посилань за короткий час. Спробуйте за кілька хвилин.</string>
+    <string name="core_link_failed">Зараз не вдається прочитати плейлист. Спробуйте пізніше.</string>
+    <string name="core_link_empty">У цьому плейлисті немає треків.</string>
 </resources>

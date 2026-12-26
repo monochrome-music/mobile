@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "リンクを知っている人は誰でも閲覧できます。";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "ファイルから曲をインポート";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "アルバムを厳密に照合";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "%@の他の未発表曲";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "リンクまたはファイルからインポート";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "リンク";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "プレイリストのリンクを貼り付け";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Spotify, Apple Music, YouTube Music, Deezer、Tidalの公開プレイリストに対応しています。Tidalは最初の50曲までしか読み込めません。";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "プレイリストを開くたびに新しい曲が追加されます。曲が削除されることはありません。";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "プレイリストを読み込み中…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "%2$@から読み込めたのは最初の%1$@曲だけです。";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "新しい曲を確認";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "%@から";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "追加された新しい曲：%@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "新しい曲はありません";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "新しい曲を確認できませんでした";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "新しい曲の追加をやめる";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "新しい曲は今後追加されません";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "読み込めるプレイリストのリンクではありません。";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "プレイリストが見つかりません。公開されているか確認してください。";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "短時間にリンクが多すぎます。数分後にもう一度お試しください。";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "今はこのプレイリストを読み込めません。後でもう一度お試しください。";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "このプレイリストには曲がありません。";

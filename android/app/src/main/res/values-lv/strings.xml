@@ -898,7 +898,6 @@
     <string name="playlist_import_missing_clip_label">Trūkstošās dziesmas</string>
     <string name="playlist_import_progress_title">Importē dziesmas no %1$s</string>
     <string name="playlist_import_progress_body">Atkarībā no saraksta lieluma tas var aizņemt kādu laiku. Lūdzu, uzgaidi.</string>
-    <string name="playlist_import_from_file">Importēt dziesmas no faila</string>
     <string name="playlist_import_strict_title">Stingra albumu atbilstība</string>
     <string name="playlist_import_strict_body">Saskaņot tikai dziesmas no tā paša albuma.</string>
     <string name="playlist_import_choose_file">Izvēlēties failu</string>
@@ -1165,4 +1164,24 @@
         <item quantity="one">Pieejama %1$d</item>
         <item quantity="other">Pieejamas %1$d</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importēt no saites vai faila</string>
+    <string name="playlist_import_link">Saite</string>
+    <string name="playlist_import_link_label">Ielīmē atskaņošanas saraksta saiti</string>
+    <string name="playlist_import_link_hint">Darbojas ar publiskiem sarakstiem no Spotify, Apple Music, YouTube Music, Deezer un Tidal. Tidal mums rāda tikai pirmās 50 dziesmas.</string>
+    <string name="playlist_import_link_follow">Jaunas dziesmas tiek pievienotas katru reizi, kad atver sarakstu. Nekas netiek noņemts.</string>
+    <string name="playlist_import_link_reading">Nolasa sarakstu…</string>
+    <string name="playlist_import_link_partial">No %2$s izdevās nolasīt tikai pirmās %1$s dziesmas.</string>
+    <string name="playlist_link_check">Meklēt jaunas dziesmas</string>
+    <string name="playlist_link_from">No %1$s</string>
+    <string name="playlist_link_added">Pievienotas jaunas dziesmas: %1$s</string>
+    <string name="playlist_link_up_to_date">Jaunu dziesmu nav</string>
+    <string name="playlist_link_failed">Neizdevās meklēt jaunas dziesmas</string>
+    <string name="playlist_link_stop">Vairs nepievienot jaunas dziesmas</string>
+    <string name="playlist_link_stopped">Jaunas dziesmas vairs netiks pievienotas</string>
+    <string name="core_link_invalid">Šī nav saraksta saite, ko varam nolasīt.</string>
+    <string name="core_link_not_found">Saraksts nav atrasts. Pārliecinies, ka tas ir publisks.</string>
+    <string name="core_link_busy">Pārāk daudz saišu īsā laikā. Mēģini vēlreiz pēc dažām minūtēm.</string>
+    <string name="core_link_failed">Šobrīd sarakstu nevar nolasīt. Mēģini vēlāk.</string>
+    <string name="core_link_empty">Šajā sarakstā nav dziesmu.</string>
 </resources>

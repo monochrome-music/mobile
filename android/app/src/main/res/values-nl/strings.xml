@@ -866,7 +866,6 @@
     <string name="playlist_import_missing_clip_label">Ontbrekende nummers</string>
     <string name="playlist_import_progress_title">Nummers importeren uit %1$s</string>
     <string name="playlist_import_progress_body">Dit kan even duren, afhankelijk van de grootte van je playlist. Even geduld.</string>
-    <string name="playlist_import_from_file">Nummers importeren uit een bestand</string>
     <string name="playlist_import_strict_title">Strikt op album koppelen</string>
     <string name="playlist_import_strict_body">Koppel alleen nummers van hetzelfde album.</string>
     <string name="playlist_import_choose_file">Bestand kiezen</string>
@@ -1124,4 +1123,24 @@
         <item quantity="one">%1$d beschikbaar</item>
         <item quantity="other">%1$d beschikbaar</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Importeren via link of bestand</string>
+    <string name="playlist_import_link">Link</string>
+    <string name="playlist_import_link_label">Plak een afspeellijstlink</string>
+    <string name="playlist_import_link_hint">Werkt met openbare afspeellijsten van Spotify, Apple Music, YouTube Music, Deezer en Tidal. Tidal toont ons alleen de eerste 50 nummers.</string>
+    <string name="playlist_import_link_follow">Nieuwe nummers worden toegevoegd zodra je de afspeellijst opent. Er wordt nooit iets verwijderd.</string>
+    <string name="playlist_import_link_reading">Afspeellijst lezen…</string>
+    <string name="playlist_import_link_partial">Alleen de eerste %1$s nummers van %2$s konden worden gelezen.</string>
+    <string name="playlist_link_check">Zoeken naar nieuwe nummers</string>
+    <string name="playlist_link_from">Van %1$s</string>
+    <string name="playlist_link_added">Nieuwe nummers toegevoegd: %1$s</string>
+    <string name="playlist_link_up_to_date">Geen nieuwe nummers</string>
+    <string name="playlist_link_failed">Kon niet zoeken naar nieuwe nummers</string>
+    <string name="playlist_link_stop">Geen nieuwe nummers meer toevoegen</string>
+    <string name="playlist_link_stopped">Nieuwe nummers worden niet meer toegevoegd</string>
+    <string name="core_link_invalid">Dat is geen afspeellijstlink die we kunnen lezen.</string>
+    <string name="core_link_not_found">Afspeellijst niet gevonden. Controleer of die openbaar is.</string>
+    <string name="core_link_busy">Te veel links in korte tijd. Probeer het over een paar minuten opnieuw.</string>
+    <string name="core_link_failed">De afspeellijst kan nu niet worden gelezen. Probeer het later opnieuw.</string>
+    <string name="core_link_empty">Deze afspeellijst bevat geen nummers.</string>
 </resources>

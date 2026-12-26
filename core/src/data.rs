@@ -587,7 +587,7 @@ mod tests {
             saved: vec![ItemRef { kind: "mix".into(), id: "m".into(), title: "Mix".into(), subtitle: "Sub".into(), artwork: None, at: 3, count: 0, owner: None }],
             ..Default::default()
         };
-        let pl = UserPlaylist { id: "p".into(), name: "P".into(), tracks: vec![SavedTrack { track: track("3"), at: 1 }], cover: None, description: String::new(), created_at: 1, updated_at: 2, is_public: false, smart: None, shared: None };
+        let pl = UserPlaylist { id: "p".into(), name: "P".into(), tracks: vec![SavedTrack { track: track("3"), at: 1 }], cover: None, description: String::new(), created_at: 1, updated_at: 2, is_public: false, smart: None, shared: None, link: None };
         let v = library_json(&lib, &[pl], &[]);
         assert_eq!(v["history_tracks"][0]["timestamp"], json!(7));
         assert_eq!(v["favorites_tracks"][0]["duration"], json!(200));

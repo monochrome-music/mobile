@@ -866,7 +866,6 @@
     <string name="playlist_import_missing_clip_label">Eksik parçalar</string>
     <string name="playlist_import_progress_title">Parçalar içe aktarılıyor (%1$s)</string>
     <string name="playlist_import_progress_body">Bu işlem çalma listenin boyutuna göre biraz sürebilir. Lütfen sabırlı ol.</string>
-    <string name="playlist_import_from_file">Parçaları bir dosyadan içe aktar</string>
     <string name="playlist_import_strict_title">Katı albüm eşleştirme</string>
     <string name="playlist_import_strict_body">Yalnızca aynı albümdeki parçaları eşleştir.</string>
     <string name="playlist_import_choose_file">Dosya seç</string>
@@ -1124,4 +1123,24 @@
         <item quantity="one">%1$d mevcut</item>
         <item quantity="other">%1$d mevcut</item>
     </plurals>
+
+    <string name="playlist_import_link_or_file">Bağlantıdan veya dosyadan içe aktar</string>
+    <string name="playlist_import_link">Bağlantı</string>
+    <string name="playlist_import_link_label">Çalma listesi bağlantısı yapıştır</string>
+    <string name="playlist_import_link_hint">Spotify, Apple Music, YouTube Music, Deezer ve Tidal\'daki herkese açık listelerle çalışır. Tidal bize yalnızca ilk 50 parçayı gösterir.</string>
+    <string name="playlist_import_link_follow">Listeyi her açtığında yeni parçalar eklenir. Hiçbir şey kaldırılmaz.</string>
+    <string name="playlist_import_link_reading">Çalma listesi okunuyor…</string>
+    <string name="playlist_import_link_partial">%2$s listesinden yalnızca ilk %1$s parça okunabildi.</string>
+    <string name="playlist_link_check">Yeni parçaları denetle</string>
+    <string name="playlist_link_from">Kaynak: %1$s</string>
+    <string name="playlist_link_added">Eklenen yeni parçalar: %1$s</string>
+    <string name="playlist_link_up_to_date">Yeni parça yok</string>
+    <string name="playlist_link_failed">Yeni parçalar denetlenemedi</string>
+    <string name="playlist_link_stop">Yeni parça eklemeyi durdur</string>
+    <string name="playlist_link_stopped">Artık yeni parça eklenmeyecek</string>
+    <string name="core_link_invalid">Bu, okuyabildiğimiz bir çalma listesi bağlantısı değil.</string>
+    <string name="core_link_not_found">Çalma listesi bulunamadı. Herkese açık olduğundan emin ol.</string>
+    <string name="core_link_busy">Kısa sürede çok fazla bağlantı. Birkaç dakika sonra tekrar dene.</string>
+    <string name="core_link_failed">Çalma listesi şu anda okunamıyor. Daha sonra tekrar dene.</string>
+    <string name="core_link_empty">Bu çalma listesinde parça yok.</string>
 </resources>

@@ -5940,6 +5940,14 @@ public protocol MonoCoreProtocol: AnyObject, Sendable {
     
     func setPlaylistSort(id: String, sort: PlaylistSort) 
     
+    func checkPlaylistLink(id: String, manual: Bool) async throws  -> LinkCheck
+    
+    func createLinkedPlaylist(name: String, tracks: [Track], description: String, isPublic: Bool, link: PlaylistLink)  -> UserPlaylist
+    
+    func importPlaylistLink(url: String, listener: ImportProgressListener?) async throws  -> LinkImport
+    
+    func stopPlaylistLink(id: String) 
+    
     func lastfmStats(username: String) async  -> LastfmStats
     
     func lastfmTarget(kind: LastfmKind, name: String, artist: String?) async throws  -> LastfmTarget
@@ -6775,6 +6783,61 @@ open func setPlaylistSort(id: String, sort: PlaylistSort)  {try! rustCall() {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
         FfiConverterTypePlaylistSort_lower(sort),uniffiCallStatus
+    )
+}
+}
+    
+open func checkPlaylistLink(id: String, manual: Bool)async throws  -> LinkCheck  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_monocore_check_playlist_link(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id),FfiConverterBool.lower(manual)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeLinkCheck_lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func createLinkedPlaylist(name: String, tracks: [Track], description: String, isPublic: Bool, link: PlaylistLink) -> UserPlaylist  {
+    return try!  FfiConverterTypeUserPlaylist_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_create_linked_playlist(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterSequenceTypeTrack.lower(tracks),
+        FfiConverterString.lower(description),
+        FfiConverterBool.lower(isPublic),
+        FfiConverterTypePlaylistLink_lower(link),uniffiCallStatus
+    )
+})
+}
+    
+open func importPlaylistLink(url: String, listener: ImportProgressListener?)async throws  -> LinkImport  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_mono_core_fn_method_monocore_import_playlist_link(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(url),FfiConverterOptionTypeImportProgressListener.lower(listener)
+                )
+            },
+            pollFunc: ffi_mono_core_rust_future_poll_rust_buffer,
+            completeFunc: ffi_mono_core_rust_future_complete_rust_buffer,
+            freeFunc: ffi_mono_core_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeLinkImport_lift,
+            errorHandler: FfiConverterTypeCoreError_lift
+        )
+}
+    
+open func stopPlaylistLink(id: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_monocore_stop_playlist_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -13909,6 +13972,126 @@ public func FfiConverterTypeLibraryState_lift(_ buf: RustBuffer) throws -> Libra
 }
 
 
+public struct LinkCheck: Equatable, Hashable {
+    public var added: UInt32
+    public var missing: [ImportEntry]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(added: UInt32, missing: [ImportEntry]) {
+        self.added = added
+        self.missing = missing
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LinkCheck: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLinkCheck: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LinkCheck {
+        return
+            try LinkCheck(
+                added: FfiConverterUInt32.read(from: &buf), 
+                missing: FfiConverterSequenceTypeImportEntry.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LinkCheck, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.added, into: &buf)
+        FfiConverterSequenceTypeImportEntry.write(value.missing, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkCheck_lift(_ buf: RustBuffer) throws -> LinkCheck {
+    return try FfiConverterTypeLinkCheck.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLinkCheck_lower(_ value: LinkCheck) -> RustBuffer {
+    return FfiConverterTypeLinkCheck.lower(value)
+}
+
+
+public struct LinkImport: Equatable, Hashable {
+    public var title: String
+    public var tracks: [Track]
+    public var missing: [ImportEntry]
+    public var link: PlaylistLink
+    public var partial: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, tracks: [Track], missing: [ImportEntry], link: PlaylistLink, partial: UInt32?) {
+        self.title = title
+        self.tracks = tracks
+        self.missing = missing
+        self.link = link
+        self.partial = partial
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LinkImport: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLinkImport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LinkImport {
+        return
+            try LinkImport(
+                title: FfiConverterString.read(from: &buf), 
+                tracks: FfiConverterSequenceTypeTrack.read(from: &buf), 
+                missing: FfiConverterSequenceTypeImportEntry.read(from: &buf), 
+                link: FfiConverterTypePlaylistLink.read(from: &buf), 
+                partial: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LinkImport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterSequenceTypeTrack.write(value.tracks, into: &buf)
+        FfiConverterSequenceTypeImportEntry.write(value.missing, into: &buf)
+        FfiConverterTypePlaylistLink.write(value.link, into: &buf)
+        FfiConverterOptionUInt32.write(value.partial, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkImport_lift(_ buf: RustBuffer) throws -> LinkImport {
+    return try FfiConverterTypeLinkImport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLinkImport_lower(_ value: LinkImport) -> RustBuffer {
+    return FfiConverterTypeLinkImport.lower(value)
+}
+
+
 public struct LyricLine: Equatable, Hashable {
     public var timeMs: Int64
     public var text: String
@@ -14554,6 +14737,68 @@ public func FfiConverterTypePinnedItem_lift(_ buf: RustBuffer) throws -> PinnedI
 #endif
 @Sendable public func FfiConverterTypePinnedItem_lower(_ value: PinnedItem) -> RustBuffer {
     return FfiConverterTypePinnedItem.lower(value)
+}
+
+
+public struct PlaylistLink: Equatable, Hashable {
+    public var url: String
+    public var service: String
+    public var seen: String
+    public var missed: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, service: String, seen: String, missed: String) {
+        self.url = url
+        self.service = service
+        self.seen = seen
+        self.missed = missed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PlaylistLink: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePlaylistLink: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PlaylistLink {
+        return
+            try PlaylistLink(
+                url: FfiConverterString.read(from: &buf), 
+                service: FfiConverterString.read(from: &buf), 
+                seen: FfiConverterString.read(from: &buf), 
+                missed: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PlaylistLink, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.service, into: &buf)
+        FfiConverterString.write(value.seen, into: &buf)
+        FfiConverterString.write(value.missed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePlaylistLink_lift(_ buf: RustBuffer) throws -> PlaylistLink {
+    return try FfiConverterTypePlaylistLink.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePlaylistLink_lower(_ value: PlaylistLink) -> RustBuffer {
+    return FfiConverterTypePlaylistLink.lower(value)
 }
 
 
@@ -17598,10 +17843,11 @@ public struct UserPlaylist: Equatable, Hashable {
     public var isPublic: Bool
     public var smart: SmartRules?
     public var shared: SharedInfo?
+    public var link: PlaylistLink?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, tracks: [SavedTrack] = [], cover: String? = nil, description: String = "", createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0), isPublic: Bool = false, smart: SmartRules? = nil, shared: SharedInfo? = nil) {
+    public init(id: String, name: String, tracks: [SavedTrack] = [], cover: String? = nil, description: String = "", createdAt: Int64 = Int64(0), updatedAt: Int64 = Int64(0), isPublic: Bool = false, smart: SmartRules? = nil, shared: SharedInfo? = nil, link: PlaylistLink? = nil) {
         self.id = id
         self.name = name
         self.tracks = tracks
@@ -17612,6 +17858,7 @@ public struct UserPlaylist: Equatable, Hashable {
         self.isPublic = isPublic
         self.smart = smart
         self.shared = shared
+        self.link = link
     }
 
     
@@ -17639,7 +17886,8 @@ public struct FfiConverterTypeUserPlaylist: FfiConverterRustBuffer {
                 updatedAt: FfiConverterInt64.read(from: &buf), 
                 isPublic: FfiConverterBool.read(from: &buf), 
                 smart: FfiConverterOptionTypeSmartRules.read(from: &buf), 
-                shared: FfiConverterOptionTypeSharedInfo.read(from: &buf)
+                shared: FfiConverterOptionTypeSharedInfo.read(from: &buf), 
+                link: FfiConverterOptionTypePlaylistLink.read(from: &buf)
         )
     }
 
@@ -17654,6 +17902,7 @@ public struct FfiConverterTypeUserPlaylist: FfiConverterRustBuffer {
         FfiConverterBool.write(value.isPublic, into: &buf)
         FfiConverterOptionTypeSmartRules.write(value.smart, into: &buf)
         FfiConverterOptionTypeSharedInfo.write(value.shared, into: &buf)
+        FfiConverterOptionTypePlaylistLink.write(value.link, into: &buf)
     }
 }
 
@@ -18337,6 +18586,11 @@ public enum CoreMessage: Equatable, Hashable {
     case sharedSignIn
     case sharedOwnerOnly
     case sharedOffline
+    case linkInvalid
+    case linkNotFound
+    case linkBusy
+    case linkFailed
+    case linkEmpty
 
 
 
@@ -18446,6 +18700,16 @@ public struct FfiConverterTypeCoreMessage: FfiConverterRustBuffer {
         case 39: return .sharedOwnerOnly
         
         case 40: return .sharedOffline
+        
+        case 41: return .linkInvalid
+        
+        case 42: return .linkNotFound
+        
+        case 43: return .linkBusy
+        
+        case 44: return .linkFailed
+        
+        case 45: return .linkEmpty
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -18623,6 +18887,26 @@ public struct FfiConverterTypeCoreMessage: FfiConverterRustBuffer {
         
         case .sharedOffline:
             writeInt(&buf, Int32(40))
+        
+        
+        case .linkInvalid:
+            writeInt(&buf, Int32(41))
+        
+        
+        case .linkNotFound:
+            writeInt(&buf, Int32(42))
+        
+        
+        case .linkBusy:
+            writeInt(&buf, Int32(43))
+        
+        
+        case .linkFailed:
+            writeInt(&buf, Int32(44))
+        
+        
+        case .linkEmpty:
+            writeInt(&buf, Int32(45))
         
         }
     }
@@ -20472,6 +20756,30 @@ fileprivate struct FfiConverterOptionTypeLyricsExport: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLyricsExport.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePlaylistLink: FfiConverterRustBuffer {
+    typealias SwiftType = PlaylistLink?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePlaylistLink.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePlaylistLink.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -22710,6 +23018,14 @@ public func playlistTrackOrder(tracks: [SavedTrack], sort: PlaylistSort, query: 
     )
 })
 }
+public func linkServiceName(service: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_func_link_service_name(
+        FfiConverterString.lower(service),uniffiCallStatus
+    )
+})
+}
 public func playlistImages(playlist: UserPlaylist) -> [String]  {
     return try!  FfiConverterSequenceString.lift(try! rustCall() {
         uniffiCallStatus in
@@ -23056,6 +23372,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mono_core_checksum_func_playlist_track_order() != 7732) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mono_core_checksum_func_link_service_name() != 12375) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mono_core_checksum_func_playlist_images() != 3031) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -23333,6 +23652,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_monocore_set_playlist_sort() != 5386) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_check_playlist_link() != 59231) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_create_linked_playlist() != 61890) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_import_playlist_link() != 58166) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_monocore_stop_playlist_link() != 13938) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_monocore_lastfm_stats() != 29086) {

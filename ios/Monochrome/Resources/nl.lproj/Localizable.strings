@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Iedereen met de link kan hem bekijken.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Nummers importeren uit een bestand";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Strikt op album koppelen";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Meer onuitgebracht werk van %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Importeren via link of bestand";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Link";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Plak een afspeellijstlink";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Werkt met openbare afspeellijsten van Spotify, Apple Music, YouTube Music, Deezer en Tidal. Tidal toont ons alleen de eerste 50 nummers.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Nieuwe nummers worden toegevoegd zodra je de afspeellijst opent. Er wordt nooit iets verwijderd.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Afspeellijst lezen…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Alleen de eerste %1$@ nummers van %2$@ konden worden gelezen.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Zoeken naar nieuwe nummers";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Van %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Nieuwe nummers toegevoegd: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Geen nieuwe nummers";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Kon niet zoeken naar nieuwe nummers";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Geen nieuwe nummers meer toevoegen";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Nieuwe nummers worden niet meer toegevoegd";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Dat is geen afspeellijstlink die we kunnen lezen.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Afspeellijst niet gevonden. Controleer of die openbaar is.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Te veel links in korte tijd. Probeer het over een paar minuten opnieuw.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "De afspeellijst kan nu niet worden gelezen. Probeer het later opnieuw.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Deze afspeellijst bevat geen nummers.";

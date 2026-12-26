@@ -1588,9 +1588,6 @@
 /* Description of the Public toggle. Used in PlaylistImport. */
 "Anyone with the link can view it." = "Qualquer pessoa com o link pode ver.";
 
-/* Section heading. Used in PlaylistImport. */
-"Import tracks from a file" = "Importar músicas de um arquivo";
-
 /* Toggle title. Used in PlaylistImport. */
 "Strict album matching" = "Correspondência estrita de álbum";
 
@@ -2565,3 +2562,60 @@
 
 /* Section title: other unreleased projects of the artist. The placeholder is the artist name. Used in UnreleasedScreens. */
 "More unreleased from %@" = "Mais inéditas de %@";
+
+/* Label above the link and file format chips. */
+"Import from a link or file" = "Importar de um link ou arquivo";
+
+/* Chip next to CSV, XML etc.: import from a pasted link (noun). Short. */
+"Link" = "Link";
+
+/* Label of the text field for the playlist link. */
+"Paste a playlist link" = "Cole o link de uma playlist";
+
+/* Hint below the playlist link field. */
+"Works with public playlists on Spotify, Apple Music, YouTube Music, Deezer and Tidal. Tidal only shows us the first 50 songs." = "Funciona com playlists públicas do Spotify, Apple Music, YouTube Music, Deezer e Tidal. O Tidal só nos mostra as primeiras 50 músicas.";
+
+/* Second hint below the playlist link field. */
+"New songs are added whenever you open the playlist. Nothing is ever removed." = "Músicas novas são adicionadas sempre que você abre a playlist. Nada é removido.";
+
+/* Shown while the linked playlist is being loaded. */
+"Reading the playlist..." = "Lendo a playlist…";
+
+/* Toast after importing part of a playlist. First placeholder: number of songs, second: service name. */
+"Only the first %@ songs could be read from %@." = "Só foi possível ler as primeiras %1$@ músicas do %2$@.";
+
+/* Button on a playlist made from a link. */
+"Check for new songs" = "Procurar músicas novas";
+
+/* Playlist subtitle: the service the playlist was imported from. The placeholder is the service name. */
+"From %@" = "Do %@";
+
+/* Toast after new songs were added. The placeholder is the number of songs. */
+"New songs added: %@" = "Músicas novas adicionadas: %@";
+
+/* Toast when the linked playlist has nothing new. */
+"No new songs" = "Nenhuma música nova";
+
+/* Toast when checking the linked playlist failed. */
+"Could not check for new songs" = "Não foi possível procurar músicas novas";
+
+/* Menu item: stop adding songs from the linked playlist. */
+"Stop adding new songs" = "Parar de adicionar músicas novas";
+
+/* Toast after choosing to stop adding new songs. */
+"New songs won't be added anymore" = "Músicas novas não serão mais adicionadas";
+
+/* Error when the pasted text is not a supported playlist link. */
+"That isn't a playlist link we can read." = "Esse não é um link de playlist que conseguimos ler.";
+
+/* Error when the linked playlist is missing or private. */
+"That playlist wasn't found. Make sure it's public." = "Playlist não encontrada. Verifique se ela é pública.";
+
+/* Error when too many links were read in a short time. */
+"Too many links in a short time. Try again in a few minutes." = "Muitos links em pouco tempo. Tente de novo em alguns minutos.";
+
+/* Error when the linked playlist could not be loaded. */
+"Couldn't read that playlist right now. Try again later." = "Não foi possível ler a playlist agora. Tente mais tarde.";
+
+/* Error when the linked playlist has no songs. */
+"That playlist has no songs in it." = "Essa playlist não tem músicas.";

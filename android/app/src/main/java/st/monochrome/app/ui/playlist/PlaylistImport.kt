@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -61,11 +62,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.NumberFormat
 import st.monochrome.app.data.ImportEntry
 import st.monochrome.app.data.ImportFormat
 import st.monochrome.app.data.ParsedPlaylist
 import st.monochrome.app.data.PlaylistIO
 import st.monochrome.app.data.label
+import st.monochrome.app.data.serviceName
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.MonoTextField
 import st.monochrome.app.ui.components.PillButton
@@ -112,7 +115,8 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
     var description by remember { mutableStateOf("") }
     var isPublic by remember { mutableStateOf(false) }
     var strictAlbum by remember { mutableStateOf(false) }
-    var format by remember { mutableStateOf(ImportFormat.CSV) }
+    var format by remember { mutableStateOf<ImportFormat?>(null) }
+    var url by remember { mutableStateOf("") }
     var parsed by remember { mutableStateOf<ParsedPlaylist?>(null) }
     var fileName by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -122,15 +126,14 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
     var title by remember { mutableStateOf(mono.str(R.string.playlist_import_preparing)) }
     var artist by remember { mutableStateOf("") }
     var report by remember { mutableStateOf<MissingReport?>(null) }
-    var copied by remember { mutableStateOf(false) }
-    val canImport = name.isNotBlank() && parsed != null && job == null
+    val canImport = job == null && if (format == null) url.isNotBlank() else name.isNotBlank() && parsed != null
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         error = null
         scope.launch {
             val file = displayName(context, uri)
-            val f = PlaylistIO.format(file) ?: format
+            val f = PlaylistIO.format(file) ?: format ?: ImportFormat.CSV
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
@@ -152,61 +155,60 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
         }
     }
 
-    val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        val r = report
-        if (uri == null || r == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(PlaylistIO.missingCsv(r.entries).toByteArray()) } }.isSuccess
-            }
-            mono.toast(mono.str(if (ok) R.string.playlist_import_missing_saved else R.string.playlist_import_missing_save_failed))
+    suspend fun fromFile(trimmed: String, progress: (Int, Int, String, String) -> Unit): MissingReport {
+        val p = checkNotNull(parsed)
+        val r = mono.container.playlistIO.import(p, strictAlbum, progress)
+        val lists = r.playlists.map { if (it.name.isEmpty()) it.copy(name = trimmed) else it }
+        val created = withContext(Dispatchers.IO) {
+            mono.playlists.createMany(lists, description, isPublic).firstOrNull()
+                ?: mono.playlists.create(trimmed, r.tracks, description, p.cover, isPublic)
         }
+        if (r.missing.isEmpty()) mono.toast(mono.plural(R.plurals.playlist_import_done, r.tracks.size, r.tracks.size))
+        return MissingReport(created.id, trimmed, r.missing)
     }
 
-    LaunchedEffect(copied) {
-        if (copied) {
-            delay(2000)
-            copied = false
-        }
+    suspend fun fromLink(trimmed: String, progress: (Int, Int, String, String) -> Unit): MissingReport {
+        val io = mono.container.playlistIO
+        val r = io.importLink(url.trim(), progress)
+        val called = trimmed.ifEmpty { r.title.take(100).ifBlank { r.link.serviceName } }
+        val created = withContext(Dispatchers.IO) { io.createLinked(called, description, isPublic, r) }
+        val partial = r.partial
+        if (partial != null) mono.toast(mono.str(R.string.playlist_import_link_partial, NumberFormat.getInstance().format(partial.toInt()), r.link.serviceName))
+        else if (r.missing.isEmpty()) mono.toast(mono.plural(R.plurals.playlist_import_done, r.tracks.size, r.tracks.size))
+        return MissingReport(created.id, called, r.missing)
     }
 
     fun start() {
-        val p = parsed ?: return
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) {
+        if (format != null && trimmed.isEmpty()) {
             error = mono.str(R.string.playlist_import_name_required)
             return
         }
         error = null
         current = 0
-        total = p.entries.size
+        total = if (format == null) 0 else parsed?.entries?.size ?: 0
         title = mono.str(R.string.playlist_import_preparing)
         artist = ""
-        val strict = strictAlbum
+        val progress = { c: Int, t: Int, ti: String, ar: String ->
+            scope.launch {
+                current = c
+                total = t
+                if (ti.isNotEmpty() || ar.isNotEmpty()) {
+                    title = ti.ifEmpty { mono.str(R.string.playlist_import_unknown_track) }
+                    artist = ar
+                }
+            }
+            Unit
+        }
         job = scope.launch {
             try {
-                val r = mono.container.playlistIO.import(p, strict) { c, t, ti, ar ->
-                    scope.launch {
-                        current = c
-                        total = t
-                        if (ti.isNotEmpty() || ar.isNotEmpty()) {
-                            title = ti.ifEmpty { mono.str(R.string.playlist_import_unknown_track) }
-                            artist = ar
-                        }
-                    }
-                }
-                val lists = r.playlists.map { if (it.name.isEmpty()) it.copy(name = trimmed) else it }
-                val created = withContext(Dispatchers.IO) {
-                    mono.playlists.createMany(lists, description, isPublic).firstOrNull()
-                        ?: mono.playlists.create(trimmed, r.tracks, description, p.cover, isPublic)
-                }
+                val done = if (format == null) fromLink(trimmed, progress) else fromFile(trimmed, progress)
                 job = null
-                if (r.missing.isEmpty()) {
-                    mono.toast(mono.plural(R.plurals.playlist_import_done, r.tracks.size, r.tracks.size))
+                if (done.entries.isEmpty()) {
                     onDismiss()
-                    mono.openPlaylist(created.id)
+                    mono.openPlaylist(done.playlistId)
                 } else {
-                    report = MissingReport(created.id, trimmed, r.missing)
+                    report = done
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -235,42 +237,26 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when {
                     r != null -> {
-                        Text(
-                            stringResource(R.string.playlist_import_missing_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Mono.Muted,
-                        )
-                        Text(stringResource(R.string.playlist_import_missing_title), style = MaterialTheme.typography.titleMedium, color = Mono.Text)
-                        Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Mono.Elevated).padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            r.entries.take(MISSING_SHOWN).forEach { e ->
-                                Text(if (e.artist.isEmpty()) e.title else "${e.artist} - ${e.title}", style = MaterialTheme.typography.bodyMedium, color = Mono.Text)
-                            }
-                            if (r.entries.size > MISSING_SHOWN) Text("+${r.entries.size - MISSING_SHOWN}", style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-                        }
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PillButton(if (copied) stringResource(R.string.playlist_import_copied) else stringResource(R.string.playlist_import_copy), icon = Icons.Rounded.ContentCopy) {
-                                context.getSystemService(ClipboardManager::class.java)
-                                    ?.setPrimaryClip(ClipData.newPlainText(mono.str(R.string.playlist_import_missing_clip_label), PlaylistIO.missingText(context.resources, r.name, r.entries)))
-                                copied = true
-                            }
-                            PillButton(stringResource(R.string.playlist_export_csv), icon = Icons.Rounded.FileDownload) { saveCsv.launch(PlaylistIO.missingFileName(r.name)) }
-                        }
+                        MissingSongs(r.name, r.entries)
                     }
                     busy -> {
-                        Text(stringResource(R.string.playlist_import_progress_title, (parsed?.format ?: format).label), style = MaterialTheme.typography.titleLarge, color = Mono.Text)
+                        val file = format
+                        Text(if (file == null) stringResource(R.string.playlist_import_title) else stringResource(R.string.playlist_import_progress_title, (parsed?.format ?: file).label), style = MaterialTheme.typography.titleLarge, color = Mono.Text)
                         Text(stringResource(R.string.playlist_import_progress_body), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
-                        LinearProgressIndicator(
-                            progress = { if (total > 0) current / total.toFloat() else 0f },
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            color = Mono.Text,
-                            trackColor = Mono.Line,
-                        )
-                        Text("$current / $total", style = MaterialTheme.typography.labelMedium, color = Mono.Muted)
-                        Text(title, style = MaterialTheme.typography.titleMedium, color = Mono.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (artist.isNotEmpty()) Text(artist, style = MaterialTheme.typography.bodySmall, color = Mono.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (file == null && total == 0) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = Mono.Text, trackColor = Mono.Line)
+                            Text(stringResource(R.string.playlist_import_link_reading), style = MaterialTheme.typography.titleMedium, color = Mono.Text)
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { if (total > 0) current / total.toFloat() else 0f },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                color = Mono.Text,
+                                trackColor = Mono.Line,
+                            )
+                            Text("$current / $total", style = MaterialTheme.typography.labelMedium, color = Mono.Muted)
+                            Text(title, style = MaterialTheme.typography.titleMedium, color = Mono.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (artist.isNotEmpty()) Text(artist, style = MaterialTheme.typography.bodySmall, color = Mono.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     else -> {
                         MonoTextField(
@@ -285,22 +271,31 @@ private fun PlaylistImportDialog(onDismiss: () -> Unit) {
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         )
                         ToggleRow(stringResource(R.string.playlist_public), stringResource(R.string.playlist_public_body), isPublic) { isPublic = it }
-                        Text(stringResource(R.string.playlist_import_from_file), style = MaterialTheme.typography.labelMedium, color = Mono.Muted)
+                        Text(stringResource(R.string.playlist_import_link_or_file), style = MaterialTheme.typography.labelMedium, color = Mono.Muted)
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Formats.forEach { f ->
+                            (listOf(null) + Formats).forEach { f ->
                                 val on = f == format
                                 Text(
-                                    f.label,
+                                    f?.label ?: stringResource(R.string.playlist_import_link),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (on) Color.Black else Mono.Text,
                                     modifier = Modifier.clip(CircleShape).background(if (on) Mono.Text else Mono.Elevated)
-                                        .clickable { format = f }.padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .clickable { format = f; error = null }.padding(horizontal = 16.dp, vertical = 8.dp),
                                 )
                             }
                         }
-                        hints(format).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Mono.Muted) }
+                        val file = format
+                        if (file == null) {
+                            MonoTextField(
+                                url, { url = it.take(2000); error = null }, stringResource(R.string.playlist_import_link_label),
+                                Modifier.fillMaxWidth(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                            )
+                            Text(stringResource(R.string.playlist_import_link_hint), style = MaterialTheme.typography.bodySmall, color = Mono.Muted)
+                            Text(stringResource(R.string.playlist_import_link_follow), style = MaterialTheme.typography.bodySmall, color = Mono.Muted)
+                        } else hints(file).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Mono.Muted) }
                         if (format == ImportFormat.CSV) ToggleRow(stringResource(R.string.playlist_import_strict_title), stringResource(R.string.playlist_import_strict_body), strictAlbum) { strictAlbum = it }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (file != null) Row(verticalAlignment = Alignment.CenterVertically) {
                             PillButton(if (fileName == null) stringResource(R.string.playlist_import_choose_file) else stringResource(R.string.playlist_import_change_file), icon = Icons.Rounded.Description) {
                                 picker.launch(arrayOf("*/*"))
                             }
@@ -352,4 +347,68 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
         }
         Switch(checked = checked, onCheckedChange = onChange, colors = monoSwitchColors())
     }
+}
+
+@Composable
+private fun MissingSongs(name: String, entries: List<ImportEntry>) {
+    val mono = LocalMono.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var copied by remember { mutableStateOf(false) }
+    val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(PlaylistIO.missingCsv(entries).toByteArray()) } }.isSuccess
+            }
+            mono.toast(mono.str(if (ok) R.string.playlist_import_missing_saved else R.string.playlist_import_missing_save_failed))
+        }
+    }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(2000)
+            copied = false
+        }
+    }
+
+    Text(
+        stringResource(R.string.playlist_import_missing_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Mono.Muted,
+    )
+    Text(stringResource(R.string.playlist_import_missing_title), style = MaterialTheme.typography.titleMedium, color = Mono.Text)
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Mono.Elevated).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        entries.take(MISSING_SHOWN).forEach { e ->
+            Text(if (e.artist.isEmpty()) e.title else "${e.artist} - ${e.title}", style = MaterialTheme.typography.bodyMedium, color = Mono.Text)
+        }
+        if (entries.size > MISSING_SHOWN) Text("+${entries.size - MISSING_SHOWN}", style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+    }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PillButton(if (copied) stringResource(R.string.playlist_import_copied) else stringResource(R.string.playlist_import_copy), icon = Icons.Rounded.ContentCopy) {
+            context.getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(ClipData.newPlainText(mono.str(R.string.playlist_import_missing_clip_label), PlaylistIO.missingText(context.resources, name, entries)))
+            copied = true
+        }
+        PillButton(stringResource(R.string.playlist_export_csv), icon = Icons.Rounded.FileDownload) { saveCsv.launch(PlaylistIO.missingFileName(name)) }
+    }
+}
+
+@Composable
+fun MissingSongsDialog(name: String, entries: List<ImportEntry>, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Mono.Raised,
+        titleContentColor = Mono.Text,
+        title = { Text(stringResource(R.string.playlist_import_note)) },
+        text = {
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MissingSongs(name, entries)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.playlist_import_ok), color = Mono.Text) } },
+    )
 }
