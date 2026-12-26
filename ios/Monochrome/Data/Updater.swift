@@ -6,6 +6,7 @@ struct AppRelease: Equatable, Sendable {
     let version: String
     let ipa: URL
     let page: URL
+    let size: Int64?
 }
 
 enum AppInstaller: String, CaseIterable, Identifiable {
@@ -35,6 +36,44 @@ enum AppInstaller: String, CaseIterable, Identifiable {
     }
 }
 
+struct SharedUpdate: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+private final class Transfer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: URLSessionDownloadTask?
+    private var watch: NSKeyValueObservation?
+    private var cancelled = false
+
+    func run(_ url: URL, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        try await withCheckedThrowingContinuation { done in
+            let task = URLSession.shared.downloadTask(with: url) { file, response, error in
+                done.resume(with: Result {
+                    guard let file, (response as? HTTPURLResponse)?.statusCode == 200 else { throw error ?? URLError(.badServerResponse) }
+                    let kept = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+                    try FileManager.default.moveItem(at: file, to: kept)
+                    return kept
+                })
+            }
+            lock.withLock {
+                self.task = task
+                watch = task.progress.observe(\.fractionCompleted) { p, _ in progress(p.fractionCompleted) }
+                task.resume()
+                if cancelled { task.cancel() }
+            }
+        }
+    }
+
+    func cancel() {
+        lock.withLock {
+            cancelled = true
+            task?.cancel()
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class Updater {
@@ -49,6 +88,10 @@ final class Updater {
     private(set) var state: State = .idle
     private(set) var prompt = false
     private(set) var installers: [AppInstaller] = []
+    private(set) var progress: Double?
+    private(set) var downloadFailed = false
+    var shared: SharedUpdate?
+    private var download: Task<Void, Never>?
     var auto: Bool {
         didSet { UserDefaults.standard.set(auto, forKey: Self.autoKey) }
     }
@@ -88,6 +131,7 @@ final class Updater {
             prompt = false
             return
         }
+        downloadFailed = false
         installers = AppInstaller.allCases.filter(\.installed)
         state = .available(found)
         prompt = manual || UserDefaults.standard.string(forKey: Self.skippedKey) != found.version
@@ -108,6 +152,49 @@ final class Updater {
         }
     }
 
+    func share(_ release: AppRelease) {
+        guard download == nil else { return }
+        downloadFailed = false
+        progress = 0
+        download = Task {
+            let file = try? await Self.save(release) { [weak self] p in
+                Task { @MainActor in
+                    if let self, self.progress != nil { self.progress = p }
+                }
+            }
+            let cancelled = Task.isCancelled
+            download = nil
+            progress = nil
+            if let file, !cancelled { shared = SharedUpdate(url: file) } else { downloadFailed = !cancelled }
+        }
+    }
+
+    func cancelShare() { download?.cancel() }
+
+    private nonisolated static func save(_ release: AppRelease, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appending(path: "Update", directoryHint: .isDirectory)
+        let file = folder.appending(path: "Monochrome-\(release.version).ipa")
+        if let size = release.size, bytes(file) == size { return file }
+        let transfer = Transfer()
+        let part = try await withTaskCancellationHandler {
+            try await transfer.run(release.ipa, progress: progress)
+        } onCancel: {
+            transfer.cancel()
+        }
+        defer { try? files.removeItem(at: part) }
+        try Task.checkCancellation()
+        if let size = release.size, bytes(part) != size { throw URLError(.cannotDecodeContentData) }
+        try? files.removeItem(at: folder)
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        try files.moveItem(at: part, to: file)
+        return file
+    }
+
+    private nonisolated static func bytes(_ file: URL) -> Int64? {
+        (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.int64Value
+    }
+
     nonisolated static func isNewer(_ candidate: String, than current: String) -> Bool {
         func parts(_ s: String) -> [Int]? {
             let p = s.split(separator: ".").map { Int($0) }
@@ -126,6 +213,7 @@ final class Updater {
         struct Version: Decodable {
             let version: String
             let downloadURL: URL
+            let size: Int64?
         }
 
         let apps: [App]
@@ -138,6 +226,6 @@ final class Updater {
         let source = try JSONDecoder().decode(Source.self, from: data)
         guard let latest = source.apps.first?.versions.first,
               let page = URL(string: "https://github.com/\(repo)/releases/tag/v\(latest.version)") else { throw URLError(.cannotParseResponse) }
-        return AppRelease(version: latest.version, ipa: latest.downloadURL, page: page)
+        return AppRelease(version: latest.version, ipa: latest.downloadURL, page: page, size: latest.size)
     }
 }

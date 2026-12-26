@@ -321,6 +321,8 @@
     <string name="playback_settings_automix_style_quick">Mixagens rápidas</string>
     <string name="playback_settings_automix_tempo_title">Ajuste de tempo do AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ajusta o andamento em até 8% para sincronizar as batidas; desativado, no máximo 2%</string>
+    <string name="playback_settings_preload_mobile_title">Carregar a próxima música antes com dados móveis</string>
+    <string name="playback_settings_preload_mobile_detail">Carrega a próxima música inteira com antecedência para reduzir falhas com sinal fraco. Sempre ativo no Wi-Fi. Usa mais dados se você pular músicas.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d segundo</item>
         <item quantity="many">%1$d de segundos</item>

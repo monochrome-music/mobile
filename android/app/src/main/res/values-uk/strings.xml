@@ -329,6 +329,8 @@
     <string name="playback_settings_automix_style_quick">Швидкі переходи</string>
     <string name="playback_settings_automix_tempo_title">Підлаштування темпу AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Змінює темп до 8%, щоб поєднати ритм; якщо вимкнено, не більше ніж на 2%</string>
+    <string name="playback_settings_preload_mobile_title">Завантажувати наступний трек заздалегідь у мобільній мережі</string>
+    <string name="playback_settings_preload_mobile_detail">Заздалегідь завантажує наступний трек повністю, щоб слабкий сигнал рідше спричиняв паузи. Через Wi-Fi завжди ввімкнено. Пропускання треків витрачає більше трафіку.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d секунда</item>
         <item quantity="few">%1$d секунди</item>

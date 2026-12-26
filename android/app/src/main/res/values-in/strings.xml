@@ -281,6 +281,8 @@
     <string name="playback_settings_automix_style_quick">Paduan cepat</string>
     <string name="playback_settings_automix_tempo_title">Penyelarasan Tempo AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ubah tempo hingga 8% untuk menyelaraskan ketukan; jika mati, perubahan dibatasi 2%</string>
+    <string name="playback_settings_preload_mobile_title">Muat lagu berikutnya lebih awal di data seluler</string>
+    <string name="playback_settings_preload_mobile_detail">Memuat seluruh lagu berikutnya lebih awal agar sinyal lemah lebih jarang menimbulkan jeda. Selalu aktif di Wi-Fi. Memakai lebih banyak data jika Anda melewati lagu.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d detik</item>
     </plurals>

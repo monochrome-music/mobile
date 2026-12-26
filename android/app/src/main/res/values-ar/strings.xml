@@ -321,6 +321,8 @@
     <string name="playback_settings_automix_style_quick">مزج سريع</string>
     <string name="playback_settings_automix_tempo_title">مطابقة سرعة الإيقاع في AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">تعديل السرعة حتى 8% لمطابقة الإيقاع، وعند الإيقاف لا يتجاوز التغيير 2%</string>
+    <string name="playback_settings_preload_mobile_title">تحميل الأغنية التالية مبكرًا عبر بيانات الجوال</string>
+    <string name="playback_settings_preload_mobile_detail">يحمّل الأغنية التالية كاملة مسبقًا لتقليل الانقطاع عند ضعف الإشارة. مفعّل دائمًا على Wi-Fi. يستهلك بيانات أكثر عند التخطي.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">ثانية واحدة</item>

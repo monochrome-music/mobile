@@ -289,6 +289,8 @@
     <string name="playback_settings_automix_style_quick">Schnelle Mixe</string>
     <string name="playback_settings_automix_tempo_title">AutoMix-Tempoanpassung</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Tempo um bis zu 8% anpassen, um die Beats anzugleichen; wenn aus, höchstens 2%</string>
+    <string name="playback_settings_preload_mobile_title">Nächsten Titel bei mobilen Daten früh laden</string>
+    <string name="playback_settings_preload_mobile_detail">Lädt den ganzen nächsten Titel im Voraus, damit schwacher Empfang seltener zu Pausen führt. Im WLAN immer aktiv. Verbraucht mehr Daten beim Überspringen.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d Sekunde</item>
         <item quantity="other">%1$d Sekunden</item>

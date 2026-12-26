@@ -289,6 +289,8 @@
     <string name="playback_settings_automix_style_quick">Snelle mixen</string>
     <string name="playback_settings_automix_tempo_title">AutoMix-tempo afstemmen</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Pas het tempo tot 8% aan om de beats gelijk te zetten; indien uit, hoogstens 2%</string>
+    <string name="playback_settings_preload_mobile_title">Volgend nummer vroeg laden via mobiele data</string>
+    <string name="playback_settings_preload_mobile_detail">Laadt het hele volgende nummer vooraf, zodat een zwak signaal minder vaak pauzes geeft. Altijd aan via wifi. Verbruikt meer data als je nummers overslaat.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d seconde</item>
         <item quantity="other">%1$d seconden</item>

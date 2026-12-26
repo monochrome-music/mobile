@@ -297,6 +297,8 @@
     <string name="playback_settings_automix_style_quick">Mix rapidi</string>
     <string name="playback_settings_automix_tempo_title">Adattamento del tempo AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Modifica il tempo fino all\'8% per allineare i battiti; se disattivato, al massimo del 2%</string>
+    <string name="playback_settings_preload_mobile_title">Carica prima il brano successivo con dati mobili</string>
+    <string name="playback_settings_preload_mobile_detail">Carica in anticipo tutto il brano successivo per ridurre le interruzioni con segnale debole. Sempre attivo in Wi-Fi. Usa più dati se salti i brani.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d secondo</item>
         <item quantity="many">%1$d secondi</item>

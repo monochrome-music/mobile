@@ -289,6 +289,8 @@
     <string name="playback_settings_automix_style_quick">Hızlı miksler</string>
     <string name="playback_settings_automix_tempo_title">AutoMix Tempo Eşleme</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ritmi eşlemek için tempoyu en fazla %8 değiştirir; kapalıyken değişim en fazla %2 olur</string>
+    <string name="playback_settings_preload_mobile_title">Mobil veride sonraki şarkıyı erken yükle</string>
+    <string name="playback_settings_preload_mobile_detail">Zayıf sinyalde kesintileri azaltmak için sonraki şarkının tamamını önceden yükler. Wi-Fi\'da her zaman açıktır. Şarkı atlarsanız daha fazla veri kullanır.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d saniye</item>
         <item quantity="other">%1$d saniye</item>

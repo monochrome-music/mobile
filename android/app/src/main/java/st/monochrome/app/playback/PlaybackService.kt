@@ -38,6 +38,7 @@ class PlaybackService : MediaLibraryService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var sync: ConnectSync? = null
     private var watch: QueueWatch? = null
+    private var nextLoader: NextLoader? = null
     private var notice: AudioSessionNotice? = null
     private val retries = HashMap<String, Int>()
     private val reported = HashSet<String>()
@@ -78,6 +79,7 @@ class PlaybackService : MediaLibraryService() {
         mixSink.attach(player.playbackLooper)
 
         watch = QueueWatch(player, container, scope)
+        nextLoader = NextLoader(this, player, container, dataSource, scope)
         player.addListener(ScrobbleListener(player, container.core.smart()))
         player.addListener(ResumeListener(this, scope))
         notice = AudioSessionNotice(this, player.audioSessionId).also(player::addListener)
@@ -247,6 +249,7 @@ class PlaybackService : MediaLibraryService() {
         sync?.detach()
         sync = null
         watch?.release()
+        nextLoader?.release()
         notice?.close()
         audio?.release()
         scope.cancel()

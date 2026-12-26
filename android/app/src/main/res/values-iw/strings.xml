@@ -297,6 +297,8 @@
     <string name="playback_settings_automix_style_quick">מיזוגים מהירים</string>
     <string name="playback_settings_automix_tempo_title">התאמת קצב ב-AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">שינוי הקצב בעד 8% כדי להתאים את הפעימות; כשכבוי, השינוי מוגבל ל-2%</string>
+    <string name="playback_settings_preload_mobile_title">טעינה מוקדמת של השיר הבא בנתונים סלולריים</string>
+    <string name="playback_settings_preload_mobile_detail">טוען מראש את כל השיר הבא כדי לצמצם הפסקות כשהקליטה חלשה. תמיד פעיל ב-Wi-Fi. צורך יותר נתונים כשמדלגים על שירים.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">שנייה אחת</item>
         <item quantity="two">שתי שניות</item>

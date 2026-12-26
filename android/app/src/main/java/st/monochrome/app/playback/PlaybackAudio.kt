@@ -45,6 +45,7 @@ data class PlaybackConfig(
     val gapless: Boolean = true,
     val replayGain: ReplayGainMode = ReplayGainMode.Track,
     val preamp: Float = 3f,
+    val preloadMobile: Boolean = false,
 )
 
 class PlaybackSettings private constructor(context: Context) {
@@ -63,6 +64,7 @@ class PlaybackSettings private constructor(context: Context) {
         gapless = prefs.getBoolean("gapless", true),
         replayGain = ReplayGainMode.entries.firstOrNull { it.key == prefs.getString("replayGain", null) } ?: ReplayGainMode.Track,
         preamp = prefs.getFloat("preamp", 3f),
+        preloadMobile = prefs.getBoolean("preloadMobile", false),
     )
 
     fun update(change: (PlaybackConfig) -> PlaybackConfig) {
@@ -79,6 +81,7 @@ class PlaybackSettings private constructor(context: Context) {
             .putBoolean("gapless", c.gapless)
             .putString("replayGain", c.replayGain.key)
             .putFloat("preamp", c.preamp)
+            .putBoolean("preloadMobile", c.preloadMobile)
             .apply()
     }
 

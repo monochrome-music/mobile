@@ -297,6 +297,8 @@
     <string name="playback_settings_automix_style_quick">Ātras pārejas</string>
     <string name="playback_settings_automix_tempo_title">AutoMix tempa saskaņošana</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Maina tempu līdz 8%, lai saskaņotu ritmu; ja izslēgts, ne vairāk kā 2%</string>
+    <string name="playback_settings_preload_mobile_title">Agrāk ielādēt nākamo dziesmu mobilajos datos</string>
+    <string name="playback_settings_preload_mobile_detail">Iepriekš ielādē visu nākamo dziesmu, lai vājš signāls retāk radītu pārtraukumus. Wi-Fi tīklā vienmēr ieslēgts. Izlaižot dziesmas, tiek patērēts vairāk datu.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="zero">%1$d sekundes</item>
         <item quantity="one">%1$d sekunde</item>

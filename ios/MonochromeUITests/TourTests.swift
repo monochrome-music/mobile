@@ -59,6 +59,28 @@ final class TourTests: XCTestCase {
         }
     }
 
+    func testUpdateShare() {
+        app.launchArguments = ["-updates.checked", "0", "-updates.skipped", "none"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Update available"].waitForExistence(timeout: 20))
+        let share = app.buttons["Download and share"].firstMatch
+        let cancel = app.buttons["Cancel"].firstMatch
+        app.buttons["Update"].firstMatch.tap()
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        shot("update_share_menu", wait: 0.6)
+        share.tap()
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        shot("update_share_progress", wait: 0.3)
+        cancel.tap()
+        XCTAssertTrue(app.buttons["Update"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Update"].firstMatch.tap()
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        share.tap()
+        let sheet = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 120))
+        shot("update_share_sheet", wait: 2)
+    }
+
     func testExplore() {
         app.launch()
         shot("home")

@@ -281,6 +281,8 @@
     <string name="playback_settings_automix_style_quick">快速混音</string>
     <string name="playback_settings_automix_tempo_title">AutoMix 速度匹配</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">最多調整 8% 的速度以對齊節拍；關閉時最多調整 2%</string>
+    <string name="playback_settings_preload_mobile_title">使用行動數據時提前載入下一首</string>
+    <string name="playback_settings_preload_mobile_detail">提前載入完整的下一首歌曲，減少訊號弱時的中斷。使用 Wi-Fi 時一律開啟。略過歌曲會耗用更多數據。</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d 秒</item>
     </plurals>

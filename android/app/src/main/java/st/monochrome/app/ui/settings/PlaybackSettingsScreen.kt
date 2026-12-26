@@ -113,6 +113,9 @@ fun PlaybackSettingsScreen(contentPadding: PaddingValues) {
                     Switch(c.automixTempo, { on -> settings.update { it.copy(automixTempo = on) } }, colors = monoSwitchColors())
                 }
             }
+            Option(stringResource(R.string.playback_settings_preload_mobile_title), stringResource(R.string.playback_settings_preload_mobile_detail), onClick = { settings.update { it.copy(preloadMobile = !it.preloadMobile) } }) {
+                Switch(c.preloadMobile, { on -> settings.update { it.copy(preloadMobile = on) } }, colors = monoSwitchColors())
+            }
             Line()
             Title(stringResource(R.string.playback_settings_group_volume))
             Option(stringResource(R.string.playback_settings_replaygain_title), stringResource(R.string.playback_settings_replaygain_detail)) {
