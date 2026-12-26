@@ -87,7 +87,7 @@ class NextLoader(
         val address = next?.address
         if (loading != null && (address != loading || !buffered(KEEP_MS))) stop()
         if (address == null || loading != null || address == finished || address == opened) return
-        if (SystemClock.elapsedRealtime() < waitUntil || !buffered(START_MS)) return
+        if (SystemClock.elapsedRealtime() < waitUntil || !buffered(START_MS) || !reached()) return
         start(next, address)
     }
 
@@ -144,7 +144,14 @@ class NextLoader(
         return player.bufferedPosition - player.currentPosition >= ms || end != C.TIME_UNSET && player.bufferedPosition >= end - 500
     }
 
+    private fun reached(): Boolean {
+        if (settings.state.value.preload != PreloadMode.Half) return true
+        val end = player.duration
+        return end != C.TIME_UNSET && player.currentPosition >= end / 2
+    }
+
     private fun allowed(): Boolean {
+        if (settings.state.value.preload == PreloadMode.Off) return false
         if (settings.state.value.preloadMobile) return true
         val caps = connectivity?.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
         val cellular = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) && !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)

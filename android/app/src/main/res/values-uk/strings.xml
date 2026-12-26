@@ -330,7 +330,12 @@
     <string name="playback_settings_automix_tempo_title">Підлаштування темпу AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Змінює темп до 8%, щоб поєднати ритм; якщо вимкнено, не більше ніж на 2%</string>
     <string name="playback_settings_preload_mobile_title">Завантажувати наступний трек заздалегідь у мобільній мережі</string>
-    <string name="playback_settings_preload_mobile_detail">Заздалегідь завантажує наступний трек повністю, щоб слабкий сигнал рідше спричиняв паузи. Через Wi-Fi завжди ввімкнено. Пропускання треків витрачає більше трафіку.</string>
+    <string name="playback_settings_preload_title">Завантажувати наступний трек заздалегідь</string>
+    <string name="playback_settings_preload_detail">Заздалегідь завантажує наступний трек повністю, щоб слабкий сигнал рідше спричиняв паузи. Пропускання треків витрачає більше трафіку.</string>
+    <string name="playback_settings_preload_start">Одразу</string>
+    <string name="playback_settings_preload_half">З середини</string>
+    <string name="playback_settings_preload_off">Вимкнено</string>
+    <string name="playback_settings_preload_mobile_detail">Якщо вимкнено, треки завантажуються заздалегідь лише через Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d секунда</item>
         <item quantity="few">%1$d секунди</item>

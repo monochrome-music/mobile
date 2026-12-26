@@ -282,7 +282,12 @@
     <string name="playback_settings_automix_tempo_title">AutoMixのテンポ合わせ</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">ビートを合わせるためテンポを最大8%調整します。オフの場合は最大2%です</string>
     <string name="playback_settings_preload_mobile_title">モバイルデータで次の曲を早めに読み込む</string>
-    <string name="playback_settings_preload_mobile_detail">次の曲全体を先に読み込み、電波が弱いときの途切れを減らします。Wi-Fi では常にオンです。曲をスキップするとデータ使用量が増えます。</string>
+    <string name="playback_settings_preload_title">次の曲を早めに読み込む</string>
+    <string name="playback_settings_preload_detail">次の曲全体を先に読み込み、電波が弱いときの途切れを減らします。 曲をスキップするとデータ使用量が増えます。</string>
+    <string name="playback_settings_preload_start">すぐに</string>
+    <string name="playback_settings_preload_half">半分再生後</string>
+    <string name="playback_settings_preload_off">オフ</string>
+    <string name="playback_settings_preload_mobile_detail">オフの場合、Wi-Fi のときだけ早めに読み込みます。</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d秒</item>
     </plurals>

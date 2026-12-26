@@ -298,7 +298,12 @@
     <string name="playback_settings_automix_tempo_title">Ajuste de tempo de AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ajusta el tempo hasta un 8% para sincronizar el ritmo; si está desactivado, un 2% como máximo</string>
     <string name="playback_settings_preload_mobile_title">Cargar antes la siguiente canción con datos móviles</string>
-    <string name="playback_settings_preload_mobile_detail">Carga por adelantado toda la siguiente canción para reducir los cortes con poca señal. Siempre activo con Wi-Fi. Gasta más datos si saltas canciones.</string>
+    <string name="playback_settings_preload_title">Cargar antes la siguiente canción</string>
+    <string name="playback_settings_preload_detail">Carga por adelantado toda la siguiente canción para reducir los cortes con poca señal. Gasta más datos si saltas canciones.</string>
+    <string name="playback_settings_preload_start">De inmediato</string>
+    <string name="playback_settings_preload_half">A la mitad</string>
+    <string name="playback_settings_preload_off">Desactivado</string>
+    <string name="playback_settings_preload_mobile_detail">Si está desactivado, solo se carga antes con Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d segundo</item>
         <item quantity="many">%1$d de segundos</item>

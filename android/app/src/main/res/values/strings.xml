@@ -580,7 +580,12 @@
     <!-- Playback settings toggle subtitle. The percent signs are literal. -->
     <string name="playback_settings_automix_tempo_detail" formatted="false">Nudge tempo by up to 8% to beatmatch; when off, changes are limited to 2%</string>
     <string name="playback_settings_preload_mobile_title">Load next song early on mobile data</string>
-    <string name="playback_settings_preload_mobile_detail">Loads the whole next song ahead of time, so a weak signal is less likely to cause gaps. Always on with Wi-Fi. Uses more data if you skip.</string>
+    <string name="playback_settings_preload_title">Load next song early</string>
+    <string name="playback_settings_preload_detail">Loads the whole next song ahead of time, so a weak signal is less likely to cause gaps. Uses more data if you skip.</string>
+    <string name="playback_settings_preload_start">Right away</string>
+    <string name="playback_settings_preload_half">Halfway</string>
+    <string name="playback_settings_preload_off">Off</string>
+    <string name="playback_settings_preload_mobile_detail">When this is off, songs only load early on Wi-Fi.</string>
     <!-- Crossfade duration option. %1$d is a number of seconds. -->
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d second</item>

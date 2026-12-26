@@ -282,7 +282,12 @@
     <string name="playback_settings_automix_tempo_title">AutoMix 템포 맞추기</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">비트를 맞추기 위해 템포를 최대 8% 조정합니다. 끄면 최대 2%로 제한됩니다</string>
     <string name="playback_settings_preload_mobile_title">모바일 데이터에서 다음 곡 미리 불러오기</string>
-    <string name="playback_settings_preload_mobile_detail">다음 곡 전체를 미리 불러와 신호가 약할 때 끊김을 줄입니다. Wi-Fi에서는 항상 켜져 있습니다. 곡을 건너뛰면 데이터를 더 사용합니다.</string>
+    <string name="playback_settings_preload_title">다음 곡 미리 불러오기</string>
+    <string name="playback_settings_preload_detail">다음 곡 전체를 미리 불러와 신호가 약할 때 끊김을 줄입니다. 곡을 건너뛰면 데이터를 더 사용합니다.</string>
+    <string name="playback_settings_preload_start">바로</string>
+    <string name="playback_settings_preload_half">절반 재생 후</string>
+    <string name="playback_settings_preload_off">끔</string>
+    <string name="playback_settings_preload_mobile_detail">끄면 Wi-Fi에서만 곡을 미리 불러옵니다.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d초</item>
     </plurals>

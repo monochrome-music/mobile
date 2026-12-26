@@ -34,6 +34,12 @@ enum class ReplayGainMode(val key: String, @StringRes val label: Int) {
     Album("album", R.string.replaygain_mode_album),
 }
 
+enum class PreloadMode(val key: String, @StringRes val label: Int) {
+    Start("start", R.string.playback_settings_preload_start),
+    Half("half", R.string.playback_settings_preload_half),
+    Off("off", R.string.playback_settings_preload_off),
+}
+
 data class PlaybackConfig(
     val speed: Float = 1f,
     val preservePitch: Boolean = true,
@@ -45,6 +51,7 @@ data class PlaybackConfig(
     val gapless: Boolean = true,
     val replayGain: ReplayGainMode = ReplayGainMode.Track,
     val preamp: Float = 3f,
+    val preload: PreloadMode = PreloadMode.Start,
     val preloadMobile: Boolean = false,
 )
 
@@ -64,6 +71,7 @@ class PlaybackSettings private constructor(context: Context) {
         gapless = prefs.getBoolean("gapless", true),
         replayGain = ReplayGainMode.entries.firstOrNull { it.key == prefs.getString("replayGain", null) } ?: ReplayGainMode.Track,
         preamp = prefs.getFloat("preamp", 3f),
+        preload = PreloadMode.entries.firstOrNull { it.key == prefs.getString("preload", null) } ?: PreloadMode.Start,
         preloadMobile = prefs.getBoolean("preloadMobile", false),
     )
 
@@ -81,6 +89,7 @@ class PlaybackSettings private constructor(context: Context) {
             .putBoolean("gapless", c.gapless)
             .putString("replayGain", c.replayGain.key)
             .putFloat("preamp", c.preamp)
+            .putString("preload", c.preload.key)
             .putBoolean("preloadMobile", c.preloadMobile)
             .apply()
     }

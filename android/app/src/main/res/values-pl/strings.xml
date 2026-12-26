@@ -306,7 +306,12 @@
     <string name="playback_settings_automix_tempo_title">Dopasowanie tempa AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Zmienia tempo o maks. 8%, aby zgrać rytm; po wyłączeniu o maks. 2%</string>
     <string name="playback_settings_preload_mobile_title">Wczytuj następny utwór wcześniej przy danych komórkowych</string>
-    <string name="playback_settings_preload_mobile_detail">Wczytuje z wyprzedzeniem cały następny utwór, aby ograniczyć przerwy przy słabym sygnale. Zawsze włączone w sieci Wi-Fi. Pomijanie utworów zużywa więcej danych.</string>
+    <string name="playback_settings_preload_title">Wczytuj następny utwór wcześniej</string>
+    <string name="playback_settings_preload_detail">Wczytuje z wyprzedzeniem cały następny utwór, aby ograniczyć przerwy przy słabym sygnale. Pomijanie utworów zużywa więcej danych.</string>
+    <string name="playback_settings_preload_start">Od razu</string>
+    <string name="playback_settings_preload_half">W połowie</string>
+    <string name="playback_settings_preload_off">Wyłączone</string>
+    <string name="playback_settings_preload_mobile_detail">Gdy wyłączone, utwory wczytują się wcześniej tylko w sieci Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d sekunda</item>
         <item quantity="few">%1$d sekundy</item>

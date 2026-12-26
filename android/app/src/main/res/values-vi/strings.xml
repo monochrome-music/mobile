@@ -282,7 +282,12 @@
     <string name="playback_settings_automix_tempo_title">Khớp nhịp độ AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Điều chỉnh nhịp độ tối đa 8% để khớp nhịp; khi tắt, tối đa 2%</string>
     <string name="playback_settings_preload_mobile_title">Tải sớm bài tiếp theo khi dùng dữ liệu di động</string>
-    <string name="playback_settings_preload_mobile_detail">Tải trước toàn bộ bài tiếp theo để giảm gián đoạn khi sóng yếu. Luôn bật khi dùng Wi-Fi. Tốn thêm dữ liệu nếu bạn bỏ qua bài hát.</string>
+    <string name="playback_settings_preload_title">Tải sớm bài tiếp theo</string>
+    <string name="playback_settings_preload_detail">Tải trước toàn bộ bài tiếp theo để giảm gián đoạn khi sóng yếu. Tốn thêm dữ liệu nếu bạn bỏ qua bài hát.</string>
+    <string name="playback_settings_preload_start">Ngay lập tức</string>
+    <string name="playback_settings_preload_half">Giữa bài</string>
+    <string name="playback_settings_preload_off">Tắt</string>
+    <string name="playback_settings_preload_mobile_detail">Khi tắt, bài hát chỉ được tải sớm qua Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d giây</item>
     </plurals>

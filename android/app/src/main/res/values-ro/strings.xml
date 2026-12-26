@@ -298,7 +298,12 @@
     <string name="playback_settings_automix_tempo_title">Potrivirea tempoului AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ajustează tempoul cu până la 8% pentru a sincroniza ritmul; dezactivat, cel mult 2%</string>
     <string name="playback_settings_preload_mobile_title">Încarcă devreme piesa următoare pe date mobile</string>
-    <string name="playback_settings_preload_mobile_detail">Încarcă din timp toată piesa următoare, ca semnalul slab să provoace mai rar întreruperi. Mereu activ pe Wi-Fi. Consumă mai multe date dacă sari peste piese.</string>
+    <string name="playback_settings_preload_title">Încarcă devreme piesa următoare</string>
+    <string name="playback_settings_preload_detail">Încarcă din timp toată piesa următoare, ca semnalul slab să provoace mai rar întreruperi. Consumă mai multe date dacă sari peste piese.</string>
+    <string name="playback_settings_preload_start">Imediat</string>
+    <string name="playback_settings_preload_half">La jumătate</string>
+    <string name="playback_settings_preload_off">Dezactivat</string>
+    <string name="playback_settings_preload_mobile_detail">Când e dezactivat, piesele se încarcă devreme doar pe Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d secundă</item>
         <item quantity="few">%1$d secunde</item>

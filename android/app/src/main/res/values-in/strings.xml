@@ -282,7 +282,12 @@
     <string name="playback_settings_automix_tempo_title">Penyelarasan Tempo AutoMix</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">Ubah tempo hingga 8% untuk menyelaraskan ketukan; jika mati, perubahan dibatasi 2%</string>
     <string name="playback_settings_preload_mobile_title">Muat lagu berikutnya lebih awal di data seluler</string>
-    <string name="playback_settings_preload_mobile_detail">Memuat seluruh lagu berikutnya lebih awal agar sinyal lemah lebih jarang menimbulkan jeda. Selalu aktif di Wi-Fi. Memakai lebih banyak data jika Anda melewati lagu.</string>
+    <string name="playback_settings_preload_title">Muat lagu berikutnya lebih awal</string>
+    <string name="playback_settings_preload_detail">Memuat seluruh lagu berikutnya lebih awal agar sinyal lemah lebih jarang menimbulkan jeda. Memakai lebih banyak data jika Anda melewati lagu.</string>
+    <string name="playback_settings_preload_start">Langsung</string>
+    <string name="playback_settings_preload_half">Di pertengahan</string>
+    <string name="playback_settings_preload_off">Nonaktif</string>
+    <string name="playback_settings_preload_mobile_detail">Jika nonaktif, lagu hanya dimuat lebih awal di Wi-Fi.</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d detik</item>
     </plurals>

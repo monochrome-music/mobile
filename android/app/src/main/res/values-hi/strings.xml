@@ -290,7 +290,12 @@
     <string name="playback_settings_automix_tempo_title">AutoMix टेम्पो मिलान</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">बीट मिलाने के लिए टेम्पो 8% तक बदलें; बंद होने पर बदलाव 2% तक सीमित रहता है</string>
     <string name="playback_settings_preload_mobile_title">मोबाइल डेटा पर अगला गाना पहले से लोड करें</string>
-    <string name="playback_settings_preload_mobile_detail">पूरा अगला गाना पहले से लोड करता है, ताकि कमज़ोर सिग्नल में रुकावट कम हो। Wi-Fi पर हमेशा चालू। गाने स्किप करने पर ज़्यादा डेटा लगता है।</string>
+    <string name="playback_settings_preload_title">अगला गाना पहले से लोड करें</string>
+    <string name="playback_settings_preload_detail">पूरा अगला गाना पहले से लोड करता है, ताकि कमज़ोर सिग्नल में रुकावट कम हो। गाने स्किप करने पर ज़्यादा डेटा लगता है।</string>
+    <string name="playback_settings_preload_start">तुरंत</string>
+    <string name="playback_settings_preload_half">आधा होने पर</string>
+    <string name="playback_settings_preload_off">बंद</string>
+    <string name="playback_settings_preload_mobile_detail">यह बंद होने पर गाने सिर्फ़ Wi-Fi पर पहले से लोड होते हैं।</string>
     <plurals name="playback_settings_seconds">
         <item quantity="one">%1$d सेकंड</item>
         <item quantity="other">%1$d सेकंड</item>

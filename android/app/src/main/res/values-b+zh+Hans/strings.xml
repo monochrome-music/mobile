@@ -282,7 +282,12 @@
     <string name="playback_settings_automix_tempo_title">AutoMix 速度匹配</string>
     <string name="playback_settings_automix_tempo_detail" formatted="false">最多调整 8% 的速度以对齐节拍；关闭时最多调整 2%</string>
     <string name="playback_settings_preload_mobile_title">使用移动数据时提前加载下一首</string>
-    <string name="playback_settings_preload_mobile_detail">提前加载完整的下一首歌曲，减少信号弱时的中断。使用 Wi-Fi 时始终开启。跳过歌曲会消耗更多流量。</string>
+    <string name="playback_settings_preload_title">提前加载下一首</string>
+    <string name="playback_settings_preload_detail">提前加载完整的下一首歌曲，减少信号弱时的中断。跳过歌曲会消耗更多流量。</string>
+    <string name="playback_settings_preload_start">立即</string>
+    <string name="playback_settings_preload_half">播放到一半时</string>
+    <string name="playback_settings_preload_off">关闭</string>
+    <string name="playback_settings_preload_mobile_detail">关闭时，仅在使用 Wi-Fi 时提前加载。</string>
     <plurals name="playback_settings_seconds">
         <item quantity="other">%1$d 秒</item>
     </plurals>

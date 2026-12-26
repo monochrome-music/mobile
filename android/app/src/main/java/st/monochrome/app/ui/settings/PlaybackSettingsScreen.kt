@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import st.monochrome.app.playback.AutomixMode
 import st.monochrome.app.playback.PlaybackSettings
+import st.monochrome.app.playback.PreloadMode
 import st.monochrome.app.playback.ReplayGainMode
 import st.monochrome.app.ui.LocalMono
 import st.monochrome.app.ui.components.monoSwitchColors
@@ -113,8 +114,11 @@ fun PlaybackSettingsScreen(contentPadding: PaddingValues) {
                     Switch(c.automixTempo, { on -> settings.update { it.copy(automixTempo = on) } }, colors = monoSwitchColors())
                 }
             }
-            Option(stringResource(R.string.playback_settings_preload_mobile_title), stringResource(R.string.playback_settings_preload_mobile_detail), onClick = { settings.update { it.copy(preloadMobile = !it.preloadMobile) } }) {
-                Switch(c.preloadMobile, { on -> settings.update { it.copy(preloadMobile = on) } }, colors = monoSwitchColors())
+            Option(stringResource(R.string.playback_settings_preload_title), stringResource(R.string.playback_settings_preload_detail)) {
+                LocalResources.current.let { r -> Choice(r.getString(c.preload.label), PreloadMode.entries, { r.getString(it.label) }) { m -> settings.update { it.copy(preload = m) } } }
+            }
+            Option(stringResource(R.string.playback_settings_preload_mobile_title), stringResource(R.string.playback_settings_preload_mobile_detail), enabled = c.preload != PreloadMode.Off, onClick = { settings.update { it.copy(preloadMobile = !it.preloadMobile) } }) {
+                Switch(c.preloadMobile, { on -> settings.update { it.copy(preloadMobile = on) } }, enabled = c.preload != PreloadMode.Off, colors = monoSwitchColors())
             }
             Line()
             Title(stringResource(R.string.playback_settings_group_volume))
@@ -212,7 +216,7 @@ private fun Option(
 ) {
     Row(
         Modifier.fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 10.dp)
             .alpha(if (enabled) 1f else 0.4f),
         verticalAlignment = Alignment.CenterVertically,
