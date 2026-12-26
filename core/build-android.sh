@@ -12,7 +12,7 @@ if [ -z "${ANDROID_NDK_HOME:-}" ]; then
 fi
 cd "$CORE"
 mkdir -p "$OUT/jniLibs" "$OUT/kotlin"
-cargo ndk --platform 26 -t arm64-v8a -t x86_64 -o "$OUT/jniLibs" build --release -p mono_core
+cargo ndk --platform 26 -t arm64-v8a -t armeabi-v7a -t x86_64 -o "$OUT/jniLibs" build --release -p mono_core
 cargo build -p mono_core
 case "$(uname)" in Darwin) LIB=libmono_core.dylib ;; *) LIB=libmono_core.so ;; esac
 cargo run -q -p uniffi-bindgen -- generate --library "target/debug/$LIB" --language kotlin --no-format --out-dir "$OUT/kotlin"

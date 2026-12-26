@@ -368,7 +368,7 @@ fn children(b: &[u8]) -> Option<Vec<(usize, usize)>> {
     while pos + 8 <= b.len() {
         let size = u32::from_be_bytes([b[pos], b[pos + 1], b[pos + 2], b[pos + 3]]) as usize;
         let size = if size == 0 { b.len() - pos } else { size };
-        if size < 8 || pos + size > b.len() {
+        if size < 8 || size > b.len() - pos {
             return None;
         }
         out.push((pos, size));
