@@ -101,6 +101,9 @@ final class Updater {
     private static let skippedKey = "updates.skipped"
     private static let interval: TimeInterval = 6 * 3600
     private nonisolated static let repo = "monochrome-music/mobile"
+    private nonisolated static let site = "https://github.com"
+    private nonisolated static let repoKey = "updates.repo"
+    private nonisolated static let repoFromKey = "updates.repoFrom"
 
     private init() {
         auto = UserDefaults.standard.object(forKey: Self.autoKey) as? Bool ?? true
@@ -216,16 +219,43 @@ final class Updater {
             let size: Int64?
         }
 
+        let repository: String?
         let apps: [App]
     }
 
+    private nonisolated static func isRepo(_ name: String) -> Bool {
+        name.wholeMatch(of: /[A-Za-z0-9-]{1,39}\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}/) != nil
+    }
+
+    private nonisolated static func savedRepo() -> String {
+        let store = UserDefaults.standard
+        guard store.string(forKey: repoFromKey) == repo, let saved = store.string(forKey: repoKey), isRepo(saved) else { return repo }
+        return saved
+    }
+
+    private nonisolated static func same(_ a: String, _ b: String?) -> Bool {
+        a.lowercased() == b?.lowercased()
+    }
+
     private nonisolated static func fetch() async throws -> AppRelease {
-        let url = URL(string: "https://github.com/\(repo)/releases/latest/download/source.json")!
+        var current = savedRepo()
+        var source = try await self.source(of: current)
+        if let next = source.repository, isRepo(next), !same(next, current),
+           let moved = try? await self.source(of: next), same(next, moved.repository) {
+            UserDefaults.standard.set(next, forKey: repoKey)
+            UserDefaults.standard.set(repo, forKey: repoFromKey)
+            current = next
+            source = moved
+        }
+        guard let latest = source.apps.first?.versions.first,
+              let page = URL(string: "\(site)/\(current)/releases/tag/v\(latest.version)") else { throw URLError(.cannotParseResponse) }
+        return AppRelease(version: latest.version, ipa: latest.downloadURL, page: page, size: latest.size)
+    }
+
+    private nonisolated static func source(of repo: String) async throws -> Source {
+        let url = URL(string: "\(site)/\(repo)/releases/latest/download/source.json")!
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        let source = try JSONDecoder().decode(Source.self, from: data)
-        guard let latest = source.apps.first?.versions.first,
-              let page = URL(string: "https://github.com/\(repo)/releases/tag/v\(latest.version)") else { throw URLError(.cannotParseResponse) }
-        return AppRelease(version: latest.version, ipa: latest.downloadURL, page: page, size: latest.size)
+        return try JSONDecoder().decode(Source.self, from: data)
     }
 }

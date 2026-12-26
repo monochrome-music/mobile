@@ -266,8 +266,27 @@ class Updater(private val context: Context, http: OkHttpClient) {
         dir.listFiles()?.forEach { it.delete() }
     }
 
+    private fun savedRepo(): String =
+        prefs.getString(KEY_REPO, null)?.takeIf { prefs.getString(KEY_REPO_FROM, null) == REPO && REPO_NAME.matches(it) } ?: REPO
+
+    private fun namedRepo(repo: String): String? = runCatching {
+        val req = Request.Builder().url("$SITE/$repo/releases/latest/download/source.json")
+            .header("Cache-Control", "no-cache")
+            .build()
+        api.newCall(req).execute().use { r -> if (r.isSuccessful) JSONObject(r.body.string()).optString("repository") else null }
+            ?.takeIf { REPO_NAME.matches(it) }
+    }.getOrNull()
+
+    private fun currentRepo(): String {
+        val saved = savedRepo()
+        val next = namedRepo(saved) ?: return saved
+        if (next.equals(saved, ignoreCase = true) || !next.equals(namedRepo(next), ignoreCase = true)) return saved
+        prefs.edit().putString(KEY_REPO, next).putString(KEY_REPO_FROM, REPO).apply()
+        return next
+    }
+
     private fun fetchLatest(): AppRelease? {
-        val req = Request.Builder().url(LATEST_URL)
+        val req = Request.Builder().url("$API/repos/${currentRepo()}/releases/latest")
             .header("Accept", "application/vnd.github+json")
             .header("Cache-Control", "no-cache")
             .build()
@@ -363,7 +382,12 @@ class Updater(private val context: Context, http: OkHttpClient) {
 
     companion object {
         const val ACTION_STATUS = "st.monochrome.app.UPDATE_STATUS"
-        private const val LATEST_URL = "https://api.github.com/repos/monochrome-music/mobile/releases/latest"
+        private const val REPO = "monochrome-music/mobile"
+        private const val SITE = "https://github.com"
+        private const val API = "https://api.github.com"
+        private val REPO_NAME = Regex("[A-Za-z0-9-]{1,39}/(?!\\.{1,2}$)[A-Za-z0-9._-]{1,100}")
+        private const val KEY_REPO = "repo"
+        private const val KEY_REPO_FROM = "repo-from"
         private const val KEY_AUTO = "auto-check"
         private const val KEY_LAST_CHECK = "last-check"
         private const val KEY_SKIPPED = "skipped-version"

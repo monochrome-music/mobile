@@ -193,12 +193,14 @@ jobs:
             --argjson size "$(stat -c %s "dist/$ipa")" \
             --arg icon "$raw/ios/Monochrome/Resources/Assets.xcassets/AppIcon.appiconset/icon.png" \
             --arg site "$base" \
+            --arg repo "$GITHUB_REPOSITORY" \
             '{
               name: "Monochrome",
               identifier: "st.monochrome.source",
               subtitle: "Native Monochrome app for iOS",
               iconURL: $icon,
               website: $site,
+              repository: $repo,
               apps: [{
                 name: "Monochrome",
                 bundleIdentifier: "st.monochrome.ios",
@@ -222,7 +224,7 @@ jobs:
               }],
               news: []
             }' > dist/source.json
-          jq -e '.apps[0].versions[0].size > 0' dist/source.json > /dev/null
+          jq -e '.repository != "" and .apps[0].versions[0].size > 0' dist/source.json > /dev/null
 
       - name: Publish
         run: |
