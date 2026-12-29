@@ -116,19 +116,20 @@ fun TrackMenuSheet(track: Track, onDismiss: () -> Unit) {
                     }
                 }
             }
-            if (track.playable) when (download?.state) {
-                DownloadState.COMPLETED -> MenuItem(Icons.Rounded.DownloadForOffline, stringResource(R.string.download_button_remove)) {
+            if (track.playable && download == null) MenuItem(Icons.Rounded.ArrowCircleDown, stringResource(R.string.action_download)) {
+                act { mono.download(listOf(track)) }
+            }
+            if (track.playable && download?.state == DownloadState.FAILED) MenuItem(Icons.Rounded.Refresh, stringResource(R.string.track_menu_retry_download)) {
+                act { mono.download(listOf(track)) }
+            }
+            when (download?.state) {
+                DownloadState.COMPLETED, DownloadState.FAILED -> MenuItem(Icons.Rounded.DownloadForOffline, stringResource(R.string.download_button_remove)) {
                     act { mono.downloads.remove(listOf(track.id)); mono.toast(mono.str(R.string.track_menu_download_removed)) }
                 }
                 DownloadState.QUEUED, DownloadState.DOWNLOADING -> MenuItem(Icons.Rounded.Close, stringResource(R.string.download_button_cancel)) {
                     act { mono.downloads.cancel(listOf(track.id)) }
                 }
-                DownloadState.FAILED -> MenuItem(Icons.Rounded.Refresh, stringResource(R.string.track_menu_retry_download)) {
-                    act { mono.download(listOf(track)) }
-                }
-                null -> MenuItem(Icons.Rounded.ArrowCircleDown, stringResource(R.string.action_download)) {
-                    act { mono.download(listOf(track)) }
-                }
+                null -> Unit
             }
             if (track.playable && download?.state == DownloadState.COMPLETED) MenuItem(Icons.Rounded.FileDownload, stringResource(R.string.common_export_to_folder)) {
                 act { mono.container.exporter.request(listOf(track.id), false) }

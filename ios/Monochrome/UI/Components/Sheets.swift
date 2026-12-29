@@ -219,6 +219,9 @@ struct TrackMenuSheet: View {
                     SheetAction(icon: "arrow.clockwise.circle", label: String(localized: "Retry download"), tint: Mono.error) {
                         act { downloads.retry([track.id]) }
                     }
+                    SheetAction(icon: "trash", label: String(localized: "Remove download")) {
+                        act { downloads.remove([track.id]); router.showToast(String(localized: "Download removed")) }
+                    }
                 case .done?:
                     SheetAction(icon: "arrow.down.circle.fill", label: String(localized: "Remove download"), tint: model.accent) {
                         act { downloads.remove([track.id]); router.showToast(String(localized: "Download removed")) }
