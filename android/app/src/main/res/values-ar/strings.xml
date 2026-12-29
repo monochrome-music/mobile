@@ -345,6 +345,8 @@
     <string name="playback_settings_increase">رفع</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">يُطبَّق ReplayGain عندما يوفّر البث بيانات الجهارة.</string>
+    <string name="playback_settings_hires_title">إخراج عالي الدقة</string>
+    <string name="playback_settings_hires_detail">إرسال الأغاني بدقة 24 بت إلى محوّل DAC أو السماعات دون خفضها إلى 16 بت. يتوقف مؤقتًا عند تغيير سرعة التشغيل أو تفعيل AutoMix</string>
     <string name="playback_settings_group_devices">الأجهزة</string>
     <string name="playback_settings_sync_title">المزامنة بين الأجهزة</string>
     <string name="playback_settings_sync_detail">عرض التشغيل والتحكم فيه على أجهزتك الأخرى المسجّل دخولها</string>

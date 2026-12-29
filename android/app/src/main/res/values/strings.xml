@@ -609,6 +609,10 @@
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <!-- Note under the ReplayGain options. -->
     <string name="playback_settings_replaygain_note">ReplayGain is applied when the stream provides loudness data.</string>
+    <!-- Playback setting: keeps 24-bit audio at full depth on its way to the DAC. "Hi-Res" is an industry term. -->
+    <string name="playback_settings_hires_title">Hi-Res Output</string>
+    <!-- Subtitle of the Hi-Res Output setting. DAC means digital-to-analog converter. -->
+    <string name="playback_settings_hires_detail">Send 24-bit songs to your DAC or headphones without reducing them to 16-bit. Paused while playback speed is changed or AutoMix is on</string>
     <!-- Playback settings section header (shown uppercased). Short. -->
     <string name="playback_settings_group_devices">Devices</string>
     <!-- Playback settings toggle title: control playback across the user's devices. -->

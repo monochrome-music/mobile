@@ -351,6 +351,8 @@
     <string name="playback_settings_increase">Збільшити</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain застосовується, коли потік містить дані про гучність.</string>
+    <string name="playback_settings_hires_title">Виведення Hi-Res</string>
+    <string name="playback_settings_hires_detail">Передає 24-бітні пісні на ЦАП або навушники без зниження до 16 біт. Призупиняється, коли змінено швидкість або ввімкнено AutoMix</string>
     <string name="playback_settings_group_devices">Пристрої</string>
     <string name="playback_settings_sync_title">Синхронізація між пристроями</string>
     <string name="playback_settings_sync_detail">Переглядайте відтворення на інших пристроях, де ви ввійшли, і керуйте ним</string>

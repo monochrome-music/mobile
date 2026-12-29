@@ -146,6 +146,9 @@ fun PlaybackSettingsScreen(contentPadding: PaddingValues) {
                 color = Mono.Faint,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
+            Option(stringResource(R.string.playback_settings_hires_title), stringResource(R.string.playback_settings_hires_detail), onClick = { settings.update { it.copy(hiRes = !it.hiRes) } }) {
+                Switch(c.hiRes, { on -> settings.update { it.copy(hiRes = on) } }, colors = monoSwitchColors())
+            }
             Line()
             Title(stringResource(R.string.playback_settings_group_devices))
             val connect = mono.container.connect

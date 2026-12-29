@@ -309,6 +309,8 @@
     <string name="playback_settings_increase">Artır</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain, akış ses yüksekliği verisi sağladığında uygulanır.</string>
+    <string name="playback_settings_hires_title">Hi-Res Çıkış</string>
+    <string name="playback_settings_hires_detail">24 bit şarkıları 16 bite düşürmeden DAC\'ınıza veya kulaklığınıza gönderir. Oynatma hızı değiştirildiğinde veya AutoMix açıkken duraklatılır</string>
     <string name="playback_settings_group_devices">Cihazlar</string>
     <string name="playback_settings_sync_title">Cihazlar arasında senkronize et</string>
     <string name="playback_settings_sync_detail">Giriş yaptığın diğer cihazlardaki çalmayı gör ve kontrol et</string>

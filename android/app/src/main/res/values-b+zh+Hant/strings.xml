@@ -300,6 +300,8 @@
     <string name="playback_settings_increase">增加</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">串流提供響度資料時，才會套用 ReplayGain。</string>
+    <string name="playback_settings_hires_title">高解析度輸出</string>
+    <string name="playback_settings_hires_detail">將 24 位元歌曲直接輸出到 DAC 或耳機，不降為 16 位元。變更播放速度或開啟 AutoMix 時暫停使用</string>
     <string name="playback_settings_group_devices">裝置</string>
     <string name="playback_settings_sync_title">跨裝置同步</string>
     <string name="playback_settings_sync_detail">查看並控制你在其他已登入裝置上的播放</string>

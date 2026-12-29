@@ -309,6 +309,8 @@
     <string name="playback_settings_increase">Verhogen</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain wordt toegepast als de stream luidheidsgegevens bevat.</string>
+    <string name="playback_settings_hires_title">Hi-Res-uitvoer</string>
+    <string name="playback_settings_hires_detail">Stuur 24-bits nummers naar je DAC of koptelefoon zonder ze te verlagen naar 16-bits. Gepauzeerd als de afspeelsnelheid is aangepast of AutoMix aanstaat</string>
     <string name="playback_settings_group_devices">Apparaten</string>
     <string name="playback_settings_sync_title">Synchroniseren tussen apparaten</string>
     <string name="playback_settings_sync_detail">Bekijk en bedien het afspelen op je andere ingelogde apparaten</string>

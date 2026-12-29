@@ -54,6 +54,7 @@ data class PlaybackConfig(
     val preamp: Float = 3f,
     val preload: PreloadMode = PreloadMode.Start,
     val preloadMobile: Boolean = false,
+    val hiRes: Boolean = false,
 )
 
 class PlaybackSettings private constructor(context: Context) {
@@ -74,6 +75,7 @@ class PlaybackSettings private constructor(context: Context) {
         preamp = prefs.getFloat("preamp", 3f),
         preload = PreloadMode.entries.firstOrNull { it.key == prefs.getString("preload", null) } ?: PreloadMode.Start,
         preloadMobile = prefs.getBoolean("preloadMobile", false),
+        hiRes = prefs.getBoolean("hiRes", false),
     )
 
     fun update(change: (PlaybackConfig) -> PlaybackConfig) {
@@ -92,6 +94,7 @@ class PlaybackSettings private constructor(context: Context) {
             .putFloat("preamp", c.preamp)
             .putString("preload", c.preload.key)
             .putBoolean("preloadMobile", c.preloadMobile)
+            .putBoolean("hiRes", c.hiRes)
             .apply()
     }
 
@@ -223,8 +226,10 @@ class PlaybackAudio(
         player.addListener(listener)
         jobs += scope.launch {
             combine(settings.state, following) { s, f -> if (f) s.copy(speed = 1f) else s }.collect {
+                val reopen = config.hiRes != it.hiRes
                 config = it
                 apply()
+                if (reopen) reopenDecoder()
             }
         }
         jobs += scope.launch { SleepTimer.state.collectLatest(::runSleep) }
@@ -248,6 +253,16 @@ class PlaybackAudio(
         }
         automix.configure(c)
         refreshGain()
+    }
+
+    private fun reopenDecoder() {
+        finishFade()
+        dropFader()
+        automix.interrupt()
+        applyVolume()
+        if (player.playbackState != Player.STATE_BUFFERING && player.playbackState != Player.STATE_READY) return
+        player.stop()
+        player.prepare()
     }
 
     private suspend fun runSleep(s: SleepTimer.State) {

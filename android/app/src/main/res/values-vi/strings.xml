@@ -300,6 +300,8 @@
     <string name="playback_settings_increase">Tăng</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain được áp dụng khi luồng phát có dữ liệu độ lớn âm thanh.</string>
+    <string name="playback_settings_hires_title">Đầu ra Hi-Res</string>
+    <string name="playback_settings_hires_detail">Gửi bài hát 24-bit đến DAC hoặc tai nghe mà không giảm xuống 16-bit. Tạm dừng khi thay đổi tốc độ phát hoặc bật AutoMix</string>
     <string name="playback_settings_group_devices">Thiết bị</string>
     <string name="playback_settings_sync_title">Đồng bộ giữa các thiết bị</string>
     <string name="playback_settings_sync_detail">Xem và điều khiển việc phát nhạc trên các thiết bị khác đã đăng nhập của bạn</string>

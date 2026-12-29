@@ -318,6 +318,8 @@
     <string name="playback_settings_increase">Crește</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain se aplică atunci când streamul oferă date despre loudness.</string>
+    <string name="playback_settings_hires_title">Ieșire Hi-Res</string>
+    <string name="playback_settings_hires_detail">Trimite melodiile pe 24 de biți la DAC sau căști fără a le reduce la 16 biți. Suspendată când viteza de redare este modificată sau AutoMix este activat</string>
     <string name="playback_settings_group_devices">Dispozitive</string>
     <string name="playback_settings_sync_title">Sincronizare între dispozitive</string>
     <string name="playback_settings_sync_detail">Vezi și controlează redarea pe celelalte dispozitive conectate la cont</string>

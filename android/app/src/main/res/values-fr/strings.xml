@@ -318,6 +318,8 @@
     <string name="playback_settings_increase">Augmenter</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain s\'applique lorsque le flux fournit des données de volume sonore.</string>
+    <string name="playback_settings_hires_title">Sortie Hi-Res</string>
+    <string name="playback_settings_hires_detail">Envoie les titres 24 bits à votre DAC ou casque sans les réduire à 16 bits. Suspendue si la vitesse est modifiée ou si AutoMix est activé</string>
     <string name="playback_settings_group_devices">Appareils</string>
     <string name="playback_settings_sync_title">Synchroniser entre appareils</string>
     <string name="playback_settings_sync_detail">Voir et contrôler la lecture sur vos autres appareils connectés</string>

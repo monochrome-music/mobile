@@ -300,6 +300,8 @@
     <string name="playback_settings_increase">Tambah</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain diterapkan jika stream menyediakan data kenyaringan.</string>
+    <string name="playback_settings_hires_title">Output Hi-Res</string>
+    <string name="playback_settings_hires_detail">Kirim lagu 24-bit ke DAC atau headphone tanpa menurunkannya ke 16-bit. Dijeda saat kecepatan pemutaran diubah atau AutoMix aktif</string>
     <string name="playback_settings_group_devices">Perangkat</string>
     <string name="playback_settings_sync_title">Sinkronkan Antarperangkat</string>
     <string name="playback_settings_sync_detail">Lihat dan kontrol pemutaran di perangkat lain tempat kamu masuk</string>

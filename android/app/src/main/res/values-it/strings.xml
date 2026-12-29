@@ -318,6 +318,8 @@
     <string name="playback_settings_increase">Aumenta</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">Il ReplayGain viene applicato quando lo stream fornisce i dati di loudness.</string>
+    <string name="playback_settings_hires_title">Uscita Hi-Res</string>
+    <string name="playback_settings_hires_detail">Invia i brani a 24 bit al DAC o alle cuffie senza ridurli a 16 bit. Sospesa se cambi la velocità di riproduzione o attivi AutoMix</string>
     <string name="playback_settings_group_devices">Dispositivi</string>
     <string name="playback_settings_sync_title">Sincronizza tra dispositivi</string>
     <string name="playback_settings_sync_detail">Visualizza e controlla la riproduzione sugli altri dispositivi collegati al tuo account</string>

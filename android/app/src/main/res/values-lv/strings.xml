@@ -318,6 +318,8 @@
     <string name="playback_settings_increase">Palielināt</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain tiek lietots, ja straume nodrošina skaļuma datus.</string>
+    <string name="playback_settings_hires_title">Hi-Res izvade</string>
+    <string name="playback_settings_hires_detail">Nosūta 24 bitu dziesmas uz DAC vai austiņām, nesamazinot tās līdz 16 bitiem. Apturēta, ja mainīts atskaņošanas ātrums vai ieslēgts AutoMix</string>
     <string name="playback_settings_group_devices">Ierīces</string>
     <string name="playback_settings_sync_title">Sinhronizēt ierīcēs</string>
     <string name="playback_settings_sync_detail">Skati un vadi atskaņošanu citās ierīcēs, kurās esi pierakstījies</string>

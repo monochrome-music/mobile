@@ -300,6 +300,8 @@
     <string name="playback_settings_increase">上げる</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ストリームにラウドネスデータが含まれる場合にReplayGainが適用されます。</string>
+    <string name="playback_settings_hires_title">ハイレゾ出力</string>
+    <string name="playback_settings_hires_detail">24ビットの曲を16ビットに落とさずDACやヘッドホンに出力します。再生速度の変更中やAutoMixがオンの間は一時的に無効になります</string>
     <string name="playback_settings_group_devices">デバイス</string>
     <string name="playback_settings_sync_title">デバイス間で同期</string>
     <string name="playback_settings_sync_detail">ログイン中の他のデバイスで再生状況を確認・操作します</string>

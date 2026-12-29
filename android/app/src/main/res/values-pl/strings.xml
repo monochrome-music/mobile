@@ -327,6 +327,8 @@
     <string name="playback_settings_increase">Zwiększ</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain działa, gdy strumień zawiera dane o głośności.</string>
+    <string name="playback_settings_hires_title">Wyjście Hi-Res</string>
+    <string name="playback_settings_hires_detail">Wysyła utwory 24-bitowe do DAC lub słuchawek bez obniżania ich do 16 bitów. Wstrzymane po zmianie prędkości odtwarzania lub włączeniu AutoMix</string>
     <string name="playback_settings_group_devices">Urządzenia</string>
     <string name="playback_settings_sync_title">Synchronizacja między urządzeniami</string>
     <string name="playback_settings_sync_detail">Podglądaj odtwarzanie i steruj nim na innych urządzeniach, na których się zalogowano</string>

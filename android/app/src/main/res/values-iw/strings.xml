@@ -318,6 +318,8 @@
     <string name="playback_settings_increase">הגדלה</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain מופעל כשהסטרים מספק נתוני עוצמה.</string>
+    <string name="playback_settings_hires_title">פלט Hi-Res</string>
+    <string name="playback_settings_hires_detail">שליחת שירים ב-24 ביט ל-DAC או לאוזניות בלי להפחית אותם ל-16 ביט. מושהה כשמהירות הניגון משתנה או כש-AutoMix פועל</string>
     <string name="playback_settings_group_devices">מכשירים</string>
     <string name="playback_settings_sync_title">סנכרון בין מכשירים</string>
     <string name="playback_settings_sync_detail">צפייה בניגון ושליטה בו במכשירים האחרים שמחוברים לחשבון</string>

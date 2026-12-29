@@ -309,6 +309,8 @@
     <string name="playback_settings_increase">बढ़ाएँ</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain तब लागू होता है जब स्ट्रीम में लाउडनेस डेटा मौजूद हो।</string>
+    <string name="playback_settings_hires_title">हाई-रेज़ आउटपुट</string>
+    <string name="playback_settings_hires_detail">24-बिट गानों को 16-बिट में घटाए बिना आपके DAC या हेडफ़ोन तक भेजता है। प्लेबैक स्पीड बदलने या AutoMix चालू होने पर रुक जाता है</string>
     <string name="playback_settings_group_devices">डिवाइस</string>
     <string name="playback_settings_sync_title">सभी डिवाइसों पर सिंक करें</string>
     <string name="playback_settings_sync_detail">साइन इन किए गए अपने दूसरे डिवाइसों पर प्लेबैक देखें और कंट्रोल करें</string>

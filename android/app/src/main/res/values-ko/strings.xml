@@ -300,6 +300,8 @@
     <string name="playback_settings_increase">높이기</string>
     <string name="playback_settings_db_value">%1$+.1f dB</string>
     <string name="playback_settings_replaygain_note">ReplayGain은 스트림에 음량 데이터가 있을 때 적용돼요.</string>
+    <string name="playback_settings_hires_title">고해상도 출력</string>
+    <string name="playback_settings_hires_detail">24비트 곡을 16비트로 낮추지 않고 DAC나 헤드폰으로 출력합니다. 재생 속도를 바꾸거나 AutoMix가 켜져 있으면 일시 중지됩니다</string>
     <string name="playback_settings_group_devices">기기</string>
     <string name="playback_settings_sync_title">기기 간 동기화</string>
     <string name="playback_settings_sync_detail">로그인한 다른 기기의 재생 상태를 확인하고 제어</string>
