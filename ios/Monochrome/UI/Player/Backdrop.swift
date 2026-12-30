@@ -70,7 +70,6 @@ final class FlowRenderer: NSObject, MTKViewDelegate {
     private var device: MTLDevice?
     private var queue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
-    private var loader: MTKTextureLoader?
     private var from: MTLTexture?
     private var to: MTLTexture?
     private var current: UIImage?
@@ -91,7 +90,6 @@ final class FlowRenderer: NSObject, MTKViewDelegate {
         self.device = device
         self.queue = queue
         self.pipeline = pipeline
-        loader = MTKTextureLoader(device: device)
         view.device = device
         view.colorPixelFormat = .bgra8Unorm
         view.framebufferOnly = true
@@ -105,12 +103,25 @@ final class FlowRenderer: NSObject, MTKViewDelegate {
     }
 
     func setCover(_ image: UIImage) {
-        guard image !== current, let cg = image.cgImage, let loader else { return }
+        guard image !== current, let cg = image.cgImage else { return }
         current = image
-        guard let tex = try? loader.newTexture(cgImage: cg, options: [.SRGB: false]) else { return }
+        guard let tex = texture(cg) else { return }
         from = to ?? tex
         to = tex
         mixStart = CACurrentMediaTime()
+    }
+
+    // MTKTextureLoader misreads the xRGB thumbnails ImageIO makes, which turns every cover blue.
+    private func texture(_ cg: CGImage) -> MTLTexture? {
+        let w = cg.width, h = cg.height
+        guard let device,
+              let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
+        guard let bytes = ctx.data, let tex = device.makeTexture(descriptor: desc) else { return nil }
+        tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: bytes, bytesPerRow: w * 4)
+        return tex
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
