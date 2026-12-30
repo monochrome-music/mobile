@@ -176,6 +176,9 @@ impl MonoCore {
         let lyrics = LyricsApi::new(ctx.clone(), session.clone(), index.clone());
         let library = Arc::new(Library::new(ctx.file("library.json"), listener.clone()));
         let playlists = Arc::new(Playlists::new(ctx.file("playlists.json"), listener.clone()));
+        let (lib, pl) = (library.get(), playlists.get());
+        let saved = lib.liked.iter().map(|t| &t.track).chain(lib.history.iter().map(|h| &h.track));
+        saved.chain(pl.playlists.iter().flat_map(|p| p.tracks.iter()).map(|t| &t.track)).for_each(legacy::note_track);
         library.store.observe(Box::new(|_, b| {
             unreleased::keep(b.liked.iter().map(|t| t.track.id.as_str()).chain(b.history.iter().map(|h| h.track.id.as_str())));
         }));

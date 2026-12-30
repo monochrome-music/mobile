@@ -408,6 +408,8 @@ pub struct Streams {
     chosen: JsonFile<BTreeMap<String, Chosen>>,
     fallen: Mutex<HashSet<String>>,
     strikes: Mutex<HashMap<String, i64>>,
+    /// Current ids of songs saved under one the catalog has dropped.
+    renamed: Mutex<HashMap<String, String>>,
     listener: Arc<dyn CoreListener>,
 }
 
@@ -427,6 +429,7 @@ impl Streams {
             chosen,
             fallen: Mutex::default(),
             strikes: Mutex::default(),
+            renamed: Mutex::default(),
             listener,
         }
     }
@@ -549,14 +552,27 @@ impl Streams {
         Ok(info)
     }
 
+    async fn current_id(&self, track_id: &str) -> String {
+        let Some(old) = crate::legacy::track_hint(track_id) else { return track_id.into() };
+        if let Some(id) = self.renamed.lock().unwrap().get(track_id) {
+            return id.clone();
+        }
+        let catalog = crate::catalog::Catalog::new(self.ctx.clone());
+        let found = crate::playlist_io::search_tracks(&self.ctx, &catalog, format!("{} {}", old.title, old.artist).trim()).await.unwrap_or_default();
+        let Some(id) = crate::legacy::current_copy(&old, &found).map(|t| t.id.clone()) else { return track_id.into() };
+        self.renamed.lock().unwrap().insert(track_id.into(), id.clone());
+        id
+    }
+
     async fn play(&self, track_id: &str, quality: &str, choice: SourceChoice, key: &str) -> Result<(StreamInfo, i64)> {
         let root = self.ctx.root();
+        let id = self.current_id(track_id).await;
         let mut renewed = false;
         let mut waits = 0;
         loop {
             let s = self.session.ensure_inner(false).await;
             let failed = self.plays.lock().unwrap().get(track_id).and_then(|p| p.failed.clone());
-            let res = self.ctx.http.get(play_url(&root, track_id, quality, choice, failed.as_deref(), &s)).send().await?;
+            let res = self.ctx.http.get(play_url(&root, &id, quality, choice, failed.as_deref(), &s)).send().await?;
             let status = res.status().as_u16();
             let retry_after = res.headers().get("retry-after").and_then(|h| h.to_str().ok()).map(str::to_string);
             let body = res.text().await.unwrap_or_default();
@@ -1026,6 +1042,27 @@ pub(crate) mod tests {
     fn grant(path: &str) -> (u16, String) {
         let only = path.split("only=").nth(1).map(|s| s.split('&').next().unwrap()).unwrap_or("auto");
         (200, serde_json::json!({ "url": format!("https://cdn/{only}"), "rid": format!("r-{only}"), "exp": now_ms() / 1000 + 86_400, "quality": "high", "format": "aac", "bitrate": 256 }).to_string())
+    }
+
+    #[test]
+    fn songs_saved_under_an_old_id_play_their_current_copy() {
+        let (root, seen) = server(|path| {
+            if path.contains("/search/") {
+                return (200, serde_json::json!({ "tracks": [{ "id": "158480925994713099", "title": "Gone", "artists": [{ "id": "1", "name": "Band" }], "duration": 200_000 }] }).to_string());
+            }
+            grant(path)
+        });
+        let old = serde_json::json!({ "id": "77640699", "title": "Gone", "artists": [{ "id": "1", "name": "Band" }], "duration": 200_000 });
+        crate::legacy::note_track(&crate::catalog::parse_track(old.as_object().unwrap()).unwrap());
+        let (s, _) = streams(&root);
+        crate::rt::rt().block_on(async {
+            s.resolve_inner("77640699", "high").await.unwrap();
+            s.resolve_inner("77640699", "low").await.unwrap();
+        });
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.iter().filter(|p| p.contains("/search/")).count(), 1);
+        assert_eq!(seen.iter().filter(|p| p.contains("158480925994713099")).count(), 2);
+        assert!(!seen.iter().any(|p| p.contains("77640699")));
     }
 
     #[test]

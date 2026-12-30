@@ -167,7 +167,7 @@ pub(crate) fn parse_track(o: &Obj, fallback: Option<&str>) -> Option<Track> {
     for a in &artists {
         crate::legacy::note_artist(&a.id, &a.name);
     }
-    Some(Track {
+    let track = Track {
         id,
         title: str_of(o, "title").unwrap_or_else(|| "Unknown title".into()),
         artists,
@@ -181,7 +181,9 @@ pub(crate) fn parse_track(o: &Obj, fallback: Option<&str>) -> Option<Track> {
         playable: kind.as_deref().is_none_or(|k| k == "track") && !bool_of(o, "isPodcast"),
         isrc: str_of(o, "isrc"),
         release_date: album.and_then(|a| str_of(a, "releaseDate")),
-    })
+    };
+    crate::legacy::note_track(&track);
+    Some(track)
 }
 
 pub(crate) fn min_album(a: &Album, added_at: i64) -> Obj {

@@ -1,8 +1,25 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
+use regex::Regex;
+
+use crate::models::Track;
+
 static ALBUMS: LazyLock<Mutex<HashMap<String, (String, String)>>> = LazyLock::new(Default::default);
 static ARTISTS: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Default::default);
+static TRACKS: LazyLock<Mutex<HashMap<String, Known>>> = LazyLock::new(Default::default);
+
+const MAX_LENGTH_GAP_MS: i64 = 3000;
+
+/// What a library says about a song whose id the catalog no longer has.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Known {
+    pub title: String,
+    pub artist: String,
+    isrc: String,
+    duration_ms: i64,
+    explicit: bool,
+}
 
 pub fn is_legacy_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 12 && id.bytes().all(|b| b.is_ascii_digit())
@@ -24,6 +41,50 @@ pub fn note_artist(id: &str, name: &str) {
             m.insert(id.to_string(), name.to_string());
         }
     }
+}
+
+pub fn note_track(t: &Track) {
+    // The old catalog had no ids this short.
+    if is_legacy_id(&t.id) && t.id.len() > 3 && !t.title.is_empty() && t.playable {
+        let known = Known { title: t.title.clone(), artist: t.first_artist(), isrc: isrc_key(t.isrc.as_deref()), duration_ms: t.duration_ms, explicit: t.explicit };
+        let mut m = TRACKS.lock().unwrap_or_else(|e| e.into_inner());
+        if m.len() < 50_000 {
+            m.insert(t.id.clone(), known);
+        }
+    }
+}
+
+pub fn track_hint(id: &str) -> Option<Known> {
+    TRACKS.lock().unwrap_or_else(|e| e.into_inner()).get(id).cloned()
+}
+
+fn isrc_key(s: Option<&str>) -> String {
+    s.unwrap_or_default().chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_uppercase()).collect()
+}
+
+/// Letters and digits only, without the guests some catalogs put in the title.
+fn title_key(s: &str) -> String {
+    static GUESTS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)[(\[]\s*(?:feat|ft|featuring)\b[^)\]]*[)\]]|\s(?:feat|ft)\.[^()\[\]]*").unwrap());
+    letters(&GUESTS.replace_all(s, " "))
+}
+
+fn letters(s: &str) -> String {
+    s.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect()
+}
+
+/// The catalog's current copy of a song. Another song is worse than none, so it
+/// must have the same ISRC, or the same title, artist and length.
+pub fn current_copy<'a>(old: &Known, found: &'a [Track]) -> Option<&'a Track> {
+    let usable = || found.iter().filter(|t| t.playable && !is_legacy_id(&t.id));
+    let gap = |t: &Track| if old.duration_ms > 0 && t.duration_ms > 0 { (t.duration_ms - old.duration_ms).abs() } else { 0 };
+    let same_isrc = usable().filter(|t| !old.isrc.is_empty() && isrc_key(t.isrc.as_deref()) == old.isrc).min_by_key(|t| (t.explicit != old.explicit, gap(t)));
+    same_isrc.or_else(|| {
+        let (title, artist) = (title_key(&old.title), letters(&old.artist));
+        usable()
+            .filter(|t| !title.is_empty() && !artist.is_empty() && title_key(&t.title) == title && t.artists.iter().any(|a| letters(&a.name) == artist))
+            .filter(|t| gap(t) <= MAX_LENGTH_GAP_MS)
+            .min_by_key(|t| (t.explicit != old.explicit, gap(t)))
+    })
 }
 
 pub fn album_hint(id: &str) -> Option<(String, String)> {
@@ -117,6 +178,27 @@ mod tests {
         assert_eq!(duration_secs(&json!(237)), 237.0);
         assert_eq!(duration_secs(&json!("x")), 0.0);
         assert_eq!(duration_secs(&json!(null)), 0.0);
+    }
+
+    fn song(id: &str, title: &str, artist: &str, secs: i64, isrc: &str) -> Track {
+        crate::catalog::parse_track(json!({"id": id, "title": title, "artists": [{"id": "9", "name": artist}], "duration": secs * 1000, "isrc": isrc}).as_object().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn finds_the_current_copy_of_an_old_song() {
+        note_track(&song("77640617", "Stay (feat. X)", "The Band", 200, ""));
+        note_track(&song("158480925994713088", "Stay", "The Band", 200, ""));
+        assert_eq!(track_hint("158480925994713088"), None);
+        let old = track_hint("77640617").unwrap();
+        let good = song("158480925994713088", "Stay", "the band", 202, "");
+        let others = [song("158480925994713081", "Stay (Remix)", "The Band", 200, ""), song("158480925994713082", "Stay", "Other", 200, ""), song("158480925994713083", "Stay", "The Band", 260, "")];
+        assert_eq!(current_copy(&old, &others), None);
+        assert_eq!(current_copy(&old, &[&others[..], &[good.clone()]].concat()).map(|t| &t.id), Some(&good.id));
+
+        note_track(&song("17953419", "Old name", "Someone", 180, "US-ABC-12-34567"));
+        let old = track_hint("17953419").unwrap();
+        let renamed = song("158480925994713084", "New name", "Someone", 180, "USABC1234567");
+        assert_eq!(current_copy(&old, &[others[1].clone(), renamed.clone()]).map(|t| &t.id), Some(&renamed.id));
     }
 
     #[test]

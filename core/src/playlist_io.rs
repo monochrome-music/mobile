@@ -506,7 +506,7 @@ fn best_match(items: &[Track], entry: &ImportEntry, strict_album: bool, albums: 
     best.map(|(t, _)| t.clone())
 }
 
-async fn search_tracks(ctx: &Ctx, catalog: &Catalog, q: &str) -> Result<Vec<Track>> {
+pub(crate) async fn search_tracks(ctx: &Ctx, catalog: &Catalog, q: &str) -> Result<Vec<Track>> {
     let url = format!("{}/catalog/search/tracks?q={}&limit=20", ctx.root(), enc(q));
     for attempt in 0..SEARCH_ATTEMPTS {
         let mut wait = Duration::from_millis(500 << attempt);
