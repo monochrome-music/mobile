@@ -54,6 +54,7 @@ data class PlaybackConfig(
     val preamp: Float = 3f,
     val preload: PreloadMode = PreloadMode.Start,
     val preloadMobile: Boolean = false,
+    val stopOnSwipe: Boolean = false,
 )
 
 class PlaybackSettings private constructor(context: Context) {
@@ -74,6 +75,7 @@ class PlaybackSettings private constructor(context: Context) {
         preamp = prefs.getFloat("preamp", 3f),
         preload = PreloadMode.entries.firstOrNull { it.key == prefs.getString("preload", null) } ?: PreloadMode.Start,
         preloadMobile = prefs.getBoolean("preloadMobile", false),
+        stopOnSwipe = prefs.getBoolean("stopOnSwipe", false),
     )
 
     fun update(change: (PlaybackConfig) -> PlaybackConfig) {
@@ -92,6 +94,7 @@ class PlaybackSettings private constructor(context: Context) {
             .putFloat("preamp", c.preamp)
             .putString("preload", c.preload.key)
             .putBoolean("preloadMobile", c.preloadMobile)
+            .putBoolean("stopOnSwipe", c.stopOnSwipe)
             .apply()
     }
 

@@ -419,6 +419,8 @@
     <string name="settings_autoplay_title">Autoplay</string>
     <!-- Settings toggle subtitle for Autoplay. -->
     <string name="settings_autoplay_detail">Keep playing similar songs when your queue ends</string>
+    <string name="settings_stop_on_swipe_title">Stop when app is closed</string>
+    <string name="settings_stop_on_swipe_detail">Stop the music when you swipe the app away from recent apps</string>
     <!-- Settings toggle title: also like every track when saving an album. -->
     <string name="settings_like_album_tracks_title">Like album tracks</string>
     <!-- Settings toggle subtitle. "Liked Songs" is the name of the user's liked-songs collection. -->

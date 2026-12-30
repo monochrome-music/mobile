@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.settings
 
+import st.monochrome.app.playback.PlaybackSettings
 import st.monochrome.app.data.HomePrefs
 import android.content.Intent
 import android.net.Uri
@@ -171,6 +172,24 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                 Switch(
                     checked = lib.autoplay,
                     onCheckedChange = mono.player::setAutoplay,
+                    colors = monoSwitchColors(),
+                )
+            }
+            val playback = PlaybackSettings.get(LocalContext.current)
+            val playbackConfig by playback.state.collectAsStateWithLifecycle()
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable { playback.update { it.copy(stopOnSwipe = !it.stopOnSwipe) } }
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_stop_on_swipe_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_stop_on_swipe_detail), style = MaterialTheme.typography.bodyMedium, color = Mono.Muted)
+                }
+                Switch(
+                    checked = playbackConfig.stopOnSwipe,
+                    onCheckedChange = { on -> playback.update { it.copy(stopOnSwipe = on) } },
                     colors = monoSwitchColors(),
                 )
             }
