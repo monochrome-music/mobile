@@ -104,6 +104,7 @@
         <item quantity="many">%1$d de músicas adicionadas à fila</item>
         <item quantity="other">%1$d músicas adicionadas à fila</item>
     </plurals>
+    <string name="selection_all">Selecionar tudo</string>
     <string name="selection_like">Curtir</string>
     <string name="selection_unlike">Descurtir</string>
     <string name="selection_selected">Selecionada</string>

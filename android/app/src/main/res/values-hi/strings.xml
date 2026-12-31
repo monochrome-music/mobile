@@ -86,6 +86,7 @@
         <item quantity="one">%1$d ट्रैक कतार में जोड़ा गया</item>
         <item quantity="other">%1$d ट्रैक कतार में जोड़े गए</item>
     </plurals>
+    <string name="selection_all">सभी चुनें</string>
     <string name="selection_like">पसंद करें</string>
     <string name="selection_unlike">पसंद से हटाएँ</string>
     <string name="selection_selected">चुना गया</string>

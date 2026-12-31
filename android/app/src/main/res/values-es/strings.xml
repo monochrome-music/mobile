@@ -92,6 +92,7 @@
         <item quantity="many">Se añadieron %1$d de canciones a la cola</item>
         <item quantity="other">Se añadieron %1$d canciones a la cola</item>
     </plurals>
+    <string name="selection_all">Seleccionar todo</string>
     <string name="selection_like">Me gusta</string>
     <string name="selection_unlike">Quitar de Me gusta</string>
     <string name="selection_selected">Seleccionada</string>

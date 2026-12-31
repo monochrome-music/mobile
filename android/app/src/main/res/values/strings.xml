@@ -167,6 +167,8 @@
         <item quantity="one">Added %1$d track to queue</item>
         <item quantity="other">Added %1$d tracks to queue</item>
     </plurals>
+    <!-- Selection bar button: selects every song in the list. Short. -->
+    <string name="selection_all">Select all</string>
     <!-- Selection bar button: likes all selected songs (verb). Short. -->
     <string name="selection_like">Like</string>
     <!-- Selection bar button: unlikes all selected songs (verb). Short. -->

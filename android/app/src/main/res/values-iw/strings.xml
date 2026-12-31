@@ -92,6 +92,7 @@
         <item quantity="two">שני שירים נוספו לתור</item>
         <item quantity="other">%1$d שירים נוספו לתור</item>
     </plurals>
+    <string name="selection_all">בחירת הכול</string>
     <string name="selection_like">הוספה לאהובים</string>
     <string name="selection_unlike">הסרה מהאהובים</string>
     <string name="selection_selected">נבחר</string>

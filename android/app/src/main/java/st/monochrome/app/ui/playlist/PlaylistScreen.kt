@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.playlist
 
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.ui.components.Quiet
 import st.monochrome.app.ui.components.GlassItem
 import st.monochrome.app.ui.components.GlassMenu
@@ -183,6 +184,7 @@ private fun PlaylistContent(playlist: UserPlaylist, editable: Boolean, pinned: B
     val mine = shared == null || shared.owner
     val scope = rememberCoroutineScope()
     val tools = rememberPlaylistTools(playlist, manual)
+    SelectableTracks(remember(tools.visible, playlist.tracks) { tools.visible.mapNotNull { playlist.tracks.getOrNull(it)?.track } })
     val export = rememberPlaylistExport(playlist)
     val link = playlist.link?.takeIf { manual && shared == null }
     var checking by remember(playlist.id) { mutableStateOf(false) }

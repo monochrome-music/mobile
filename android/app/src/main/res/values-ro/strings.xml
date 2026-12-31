@@ -92,6 +92,7 @@
         <item quantity="few">Am adăugat %1$d piese în coadă</item>
         <item quantity="other">Am adăugat %1$d de piese în coadă</item>
     </plurals>
+    <string name="selection_all">Selectează tot</string>
     <string name="selection_like">Apreciază</string>
     <string name="selection_unlike">Elimină din aprecieri</string>
     <string name="selection_selected">Selectată</string>

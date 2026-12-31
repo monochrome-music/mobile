@@ -80,6 +80,7 @@
     <plurals name="selection_added_to_queue">
         <item quantity="other">대기열에 %1$d곡을 추가했어요</item>
     </plurals>
+    <string name="selection_all">모두 선택</string>
     <string name="selection_like">좋아요</string>
     <string name="selection_unlike">좋아요 취소</string>
     <string name="selection_selected">선택됨</string>

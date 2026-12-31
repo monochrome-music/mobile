@@ -110,6 +110,7 @@
         <item quantity="many">Додано %1$d треків у чергу</item>
         <item quantity="other">Додано %1$d трека в чергу</item>
     </plurals>
+    <string name="selection_all">Вибрати все</string>
     <string name="selection_like">Вподобати</string>
     <string name="selection_unlike">Прибрати з вподобаних</string>
     <string name="selection_selected">Вибрано</string>

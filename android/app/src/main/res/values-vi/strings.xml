@@ -80,6 +80,7 @@
     <plurals name="selection_added_to_queue">
         <item quantity="other">Đã thêm %1$d bài hát vào danh sách chờ</item>
     </plurals>
+    <string name="selection_all">Chọn tất cả</string>
     <string name="selection_like">Thích</string>
     <string name="selection_unlike">Bỏ thích</string>
     <string name="selection_selected">Đã chọn</string>

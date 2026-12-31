@@ -427,6 +427,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. */
 "%lld selected" = "%lld개 선택됨";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "모두 선택";
+
 /* Toast after adding the selected tracks to the play queue. */
 "Added %lld tracks to queue" = "대기열에 %lld곡을 추가했어요";
 

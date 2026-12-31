@@ -34,7 +34,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +60,7 @@ object TrackSelection {
     var scope by mutableStateOf<String?>(null)
         private set
     val tracks = mutableStateListOf<Track>()
+    internal val lists = mutableStateMapOf<String, List<Track>>()
 
     fun contains(t: Track): Boolean = tracks.any { it.id == t.id }
 
@@ -76,6 +80,19 @@ object TrackSelection {
         }
     }
 
+    fun canSelectAll(): Boolean {
+        val list = lists[scope] ?: return false
+        val picked = tracks.mapTo(HashSet()) { it.id }
+        return list.any { it.id !in picked }
+    }
+
+    fun selectAll() {
+        val list = lists[scope] ?: return
+        val all = (list + tracks).distinctBy { it.id }
+        tracks.clear()
+        tracks.addAll(all)
+    }
+
     fun clear() {
         scope = null
         tracks.clear()
@@ -93,6 +110,15 @@ val LocalPlaylistSlot = compositionLocalOf<PlaylistSlot?> { null }
 fun TrackSelectable(scope: String, content: @Composable () -> Unit) {
     DisposableEffect(scope) { onDispose { TrackSelection.end(scope) } }
     CompositionLocalProvider(LocalSelectionScope provides scope, content = content)
+}
+
+@Composable
+fun SelectableTracks(tracks: List<Track>) {
+    val scope = LocalSelectionScope.current ?: return
+    DisposableEffect(scope, tracks) {
+        TrackSelection.lists[scope] = tracks
+        onDispose { if (TrackSelection.lists[scope] === tracks) TrackSelection.lists.remove(scope) }
+    }
 }
 
 @Composable
@@ -125,6 +151,8 @@ fun SelectionBar() {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(start = 4.dp),
                 )
+                val more by remember { derivedStateOf(TrackSelection::canSelectAll) }
+                if (more) TextButton(onClick = TrackSelection::selectAll) { Text(stringResource(R.string.selection_all), color = Mono.Text) }
                 TextButton(onClick = TrackSelection::clear) { Text(stringResource(R.string.action_clear), color = Mono.Muted) }
             }
             Row(Modifier.fillMaxWidth()) {
@@ -132,7 +160,7 @@ fun SelectionBar() {
                 BarItem(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.common_add_to_queue)) {
                     run {
                         if (mono.container.party.blocked()) return@run
-                        tracks.forEach(mono.player::addToQueue)
+                        mono.player.addToQueue(tracks)
                         mono.toast(mono.plural(R.plurals.selection_added_to_queue, tracks.size, tracks.size))
                     }
                 }
@@ -140,7 +168,7 @@ fun SelectionBar() {
                 BarItem(Icons.Rounded.ArrowCircleDown, stringResource(R.string.action_download)) { run { mono.download(tracks.filter { it.playable }) } }
                 BarItem(if (allLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, stringResource(if (allLiked) R.string.selection_unlike else R.string.selection_like)) {
                     run {
-                        tracks.filter { (it.id in library.likedIds) == allLiked }.forEach(mono.library::toggleLike)
+                        mono.library.setLiked(tracks, !allLiked)
                         mono.toast(mono.str(if (allLiked) R.string.common_removed_from_liked else R.string.common_added_to_liked))
                     }
                 }

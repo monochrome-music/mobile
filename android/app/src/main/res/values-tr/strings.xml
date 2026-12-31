@@ -86,6 +86,7 @@
         <item quantity="one">%1$d parça sıraya eklendi</item>
         <item quantity="other">%1$d parça sıraya eklendi</item>
     </plurals>
+    <string name="selection_all">Tümünü seç</string>
     <string name="selection_like">Beğen</string>
     <string name="selection_unlike">Beğenilenlerden kaldır</string>
     <string name="selection_selected">Seçili</string>

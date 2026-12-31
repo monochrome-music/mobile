@@ -226,6 +226,8 @@ private struct UnreleasedArtistContent: View {
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var found: [Track] { if case .ready(let tracks)? = results { tracks } else { [] } }
+
     var body: some View {
         let artist = page.artist
         DetailScaffold(title: artist.name, tint: accent, threshold: 420) {
@@ -254,7 +256,7 @@ private struct UnreleasedArtistContent: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .modifier(ExtractedAccent(url: artist.image, accent: $accent))
-        .trackSelectable("unreleased:\(artist.id)")
+        .trackSelectable("unreleased:\(artist.id)", found)
         .task(id: "\(trimmed)|\(searchAttempt)") {
             let q = trimmed
             guard !q.isEmpty else { results = nil; return }
@@ -418,7 +420,7 @@ private struct UnreleasedProjectContent: View {
             }
         }
         .modifier(ExtractedAccent(url: cover, accent: $accent))
-        .trackSelectable("unreleased:\(artist.id)/\(era.name)")
+        .trackSelectable("unreleased:\(artist.id)/\(era.name)", page.tracks)
     }
 
     private var header: some View {

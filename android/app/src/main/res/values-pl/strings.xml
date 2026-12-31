@@ -98,6 +98,7 @@
         <item quantity="many">Dodano %1$d utworów do kolejki</item>
         <item quantity="other">Dodano %1$d utworu do kolejki</item>
     </plurals>
+    <string name="selection_all">Zaznacz wszystko</string>
     <string name="selection_like">Polub</string>
     <string name="selection_unlike">Usuń z polubionych</string>
     <string name="selection_selected">Zaznaczone</string>

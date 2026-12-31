@@ -80,6 +80,7 @@
     <plurals name="selection_added_to_queue">
         <item quantity="other">%1$d曲をキューに追加しました</item>
     </plurals>
+    <string name="selection_all">すべて選択</string>
     <string name="selection_like">お気に入りに追加</string>
     <string name="selection_unlike">お気に入りから削除</string>
     <string name="selection_selected">選択済み</string>

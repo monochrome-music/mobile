@@ -427,6 +427,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. Used in TrackSelection. */
 "%lld selected" = "%lld geselecteerd";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "Alles selecteren";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "%lld nummers toegevoegd aan wachtrij";
 

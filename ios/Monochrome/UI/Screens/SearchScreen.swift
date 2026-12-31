@@ -164,7 +164,6 @@ struct SearchScreen: View {
                     .frame(maxHeight: .infinity)
             } else {
                 SearchResultsList(query: trimmed, results: r, playlists: playlists, filter: filter) { library.recordSearch(query) }
-                    .trackSelectable("search")
             }
         }
     }
@@ -291,6 +290,7 @@ private struct SearchResultsList: View {
             .padding(.top, 4)
         }
         .scrollDismissesKeyboard(.immediately)
+        .trackSelectable("search", filter == .all ? Array(results.tracks.prefix(5)) : tracks ?? results.tracks)
         .onChange(of: query) {
             tracks = nil
             albums = nil

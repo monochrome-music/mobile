@@ -141,6 +141,9 @@
 "Unpinned from Library" = "Sematan dilepas dari Koleksi";
 "Pinned" = "Disematkan";
 "%lld selected" = "%lld dipilih";
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "Pilih semua";
+
 "Added %lld tracks to queue" = "%lld lagu ditambahkan ke antrean";
 "Downloading %lld tracks" = "Mengunduh %lld lagu";
 "Unlike" = "Batal suka";

@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.R
 import st.monochrome.app.data.Track
 import st.monochrome.app.data.UnreleasedApi
@@ -132,6 +133,7 @@ private fun UnreleasedArtistContent(page: UnreleasedArtistPage, vm: UnreleasedAr
     val scope = rememberCoroutineScope()
 
     CompositionLocalProvider(LocalAccent provides accent) {
+        SelectableTracks((results as? Loadable.Ready)?.value.orEmpty())
         DetailScaffold(artist.name, listState, threshold = 520) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {

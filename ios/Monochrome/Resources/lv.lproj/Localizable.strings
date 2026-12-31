@@ -429,6 +429,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. Used in TrackSelection. */
 "%lld selected" = "Atlasītas: %lld";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "Atlasīt visu";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "Rindai pievienotas %lld dziesmas";
 

@@ -129,6 +129,7 @@ enum CoreEvent: Sendable {
 
 enum LibraryCommand: Sendable {
     case toggleLike(Track)
+    case setLiked([Track], Bool)
     case toggleAlbum(Album)
     case toggleArtist(Artist)
     case recordPlay(Track)

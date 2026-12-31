@@ -86,6 +86,7 @@
         <item quantity="one">%1$d Titel zur Warteschlange hinzugefügt</item>
         <item quantity="other">%1$d Titel zur Warteschlange hinzugefügt</item>
     </plurals>
+    <string name="selection_all">Alle auswählen</string>
     <string name="selection_like">Favorisieren</string>
     <string name="selection_unlike">Entfernen</string>
     <string name="selection_selected">Ausgewählt</string>

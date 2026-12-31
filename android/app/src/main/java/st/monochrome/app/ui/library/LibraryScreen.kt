@@ -1,6 +1,8 @@
 package st.monochrome.app.ui.library
 
 import androidx.compose.material.icons.rounded.Group
+import st.monochrome.app.ui.components.SelectableTracks
+import st.monochrome.app.ui.components.TrackSelectable
 import st.monochrome.app.ui.components.GlassShelf
 import st.monochrome.app.ui.components.GlassActions
 import st.monochrome.app.ui.components.GlassAction
@@ -158,11 +160,11 @@ fun LibraryScreen(contentPadding: PaddingValues) {
         val inner = PaddingValues(top = room.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
         HorizontalPager(pager, Modifier.fillMaxSize(), key = { it }) { page ->
             when (page) {
-                0 -> LikedTracksPage(inner)
+                0 -> TrackSelectable("library-liked") { LikedTracksPage(inner) }
                 1 -> AlbumsPage(inner) { folderId = it }
                 2 -> ArtistsPage(inner)
                 3 -> PlaylistsPage(inner) { folderId = it }
-                else -> DownloadsPage(inner)
+                else -> TrackSelectable("downloads") { DownloadsPage(inner) }
             }
         }
     }
@@ -340,6 +342,7 @@ private fun DownloadsPage(contentPadding: PaddingValues) {
     val state by mono.downloads.state.collectAsStateWithLifecycle()
     val ready = remember(state.items) { state.items.filter { it.done }.map { it.track } }
     var confirm by remember { mutableStateOf(false) }
+    SelectableTracks(remember(state.items) { state.items.map { it.track } })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
         item(key = "storage") { DownloadsStorage(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) }
         if (state.items.isEmpty()) {

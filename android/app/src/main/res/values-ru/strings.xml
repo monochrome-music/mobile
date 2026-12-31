@@ -98,6 +98,7 @@
         <item quantity="many">Добавлено в очередь: %1$d треков</item>
         <item quantity="other">Добавлено в очередь: %1$d трека</item>
     </plurals>
+    <string name="selection_all">Выбрать все</string>
     <string name="selection_like">В любимое</string>
     <string name="selection_unlike">Убрать из любимого</string>
     <string name="selection_selected">Выбрано</string>

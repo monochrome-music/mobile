@@ -80,6 +80,7 @@
     <plurals name="selection_added_to_queue">
         <item quantity="other">已將 %1$d 首歌曲加入播放佇列</item>
     </plurals>
+    <string name="selection_all">全選</string>
     <string name="selection_like">喜歡</string>
     <string name="selection_unlike">取消喜歡</string>
     <string name="selection_selected">已選取</string>

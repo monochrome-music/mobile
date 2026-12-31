@@ -54,6 +54,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.R
 import st.monochrome.app.data.CoverArt
 import st.monochrome.app.data.UnreleasedApi
@@ -120,6 +121,7 @@ private fun UnreleasedProjectContent(page: UnreleasedProject, contentPadding: Pa
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalAccent provides accent) {
+        SelectableTracks(page.tracks)
         DetailScaffold(era.name, listState, threshold = 700) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item(key = "header") {

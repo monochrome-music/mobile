@@ -5269,6 +5269,8 @@ public protocol LibraryProtocol: AnyObject, Sendable {
     
     func setAutoplay(on: Bool) 
     
+    func setLiked(tracks: [Track], liked: Bool) 
+    
     func setQuality(quality: StreamQuality) 
     
     func state()  -> LibraryState
@@ -5433,6 +5435,16 @@ open func setAutoplay(on: Bool)  {try! rustCall() {
     uniffi_mono_core_fn_method_library_set_autoplay(
             self.uniffiCloneHandle(),
         FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
+}
+    
+open func setLiked(tracks: [Track], liked: Bool)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mono_core_fn_method_library_set_liked(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeTrack.lower(tracks),
+        FfiConverterBool.lower(liked),uniffiCallStatus
     )
 }
 }
@@ -25634,6 +25646,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_library_set_autoplay() != 34942) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mono_core_checksum_method_library_set_liked() != 13573) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mono_core_checksum_method_library_set_quality() != 39151) {

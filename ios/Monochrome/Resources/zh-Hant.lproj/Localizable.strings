@@ -427,6 +427,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. Used in TrackSelection. */
 "%lld selected" = "已選取 %lld 項";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "全選";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "已將 %lld 首歌曲加入播放佇列";
 

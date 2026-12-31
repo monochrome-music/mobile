@@ -427,6 +427,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. Used in TrackSelection. */
 "%lld selected" = "%lld נבחרו";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "בחירת הכול";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "%lld שירים נוספו לתור";
 

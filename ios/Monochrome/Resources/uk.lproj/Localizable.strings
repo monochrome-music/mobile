@@ -427,6 +427,9 @@
 /* Header of the multi-select bar: number of selected tracks. Short. Used in TrackSelection. */
 "%lld selected" = "Вибрано: %lld";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "Вибрати все";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "Додано в чергу треків: %lld";
 

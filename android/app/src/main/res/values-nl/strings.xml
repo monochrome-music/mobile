@@ -86,6 +86,7 @@
         <item quantity="one">%1$d nummer toegevoegd aan wachtrij</item>
         <item quantity="other">%1$d nummers toegevoegd aan wachtrij</item>
     </plurals>
+    <string name="selection_all">Alles selecteren</string>
     <string name="selection_like">Favoriet</string>
     <string name="selection_unlike">Uit favorieten</string>
     <string name="selection_selected">Geselecteerd</string>

@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.search
 
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.data.cover
 import st.monochrome.app.ui.theme.headingCase
 import st.monochrome.app.ui.components.GlassShelf
@@ -383,6 +384,7 @@ private fun Results(
 ) {
     val mono = LocalMono.current
     val source = stringResource(R.string.search_play_source)
+    SelectableTracks(if (filter == Filter.All) r.tracks.take(5) else r.tracks)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
         when (filter) {
             Filter.All -> {

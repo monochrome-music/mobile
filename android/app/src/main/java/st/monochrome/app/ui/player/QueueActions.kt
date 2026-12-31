@@ -52,7 +52,7 @@ fun QueueActions() {
         Chip(Icons.Rounded.FavoriteBorder, stringResource(R.string.queue_like_all)) {
             val unliked = tracks.filter { it.id !in lib.likedIds }
             if (unliked.isEmpty()) return@Chip mono.toast(mono.str(R.string.queue_all_liked))
-            unliked.forEach(mono.library::toggleLike)
+            mono.library.setLiked(unliked, true)
             mono.toast(mono.plural(R.plurals.queue_added_to_liked, unliked.size, unliked.size))
         }
         Chip(Icons.Rounded.Download, stringResource(R.string.action_download)) {

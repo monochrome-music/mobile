@@ -92,6 +92,7 @@
         <item quantity="many">%1$d de titres ajoutés à la file d\'attente</item>
         <item quantity="other">%1$d titres ajoutés à la file d\'attente</item>
     </plurals>
+    <string name="selection_all">Tout sélectionner</string>
     <string name="selection_like">Favori</string>
     <string name="selection_unlike">Retirer</string>
     <string name="selection_selected">Sélectionné</string>

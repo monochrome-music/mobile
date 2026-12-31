@@ -82,6 +82,7 @@ import st.monochrome.app.ui.components.Leading
 import st.monochrome.app.ui.components.Loadable
 import st.monochrome.app.ui.components.LoadingState
 import st.monochrome.app.ui.components.MessageState
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.ui.components.TrackRow
 import st.monochrome.app.ui.components.typeName
 import st.monochrome.app.ui.mix.RadioMixButtons
@@ -139,6 +140,7 @@ private fun AlbumContent(page: AlbumPage, contentPadding: PaddingValues) {
     }
 
     CompositionLocalProvider(LocalAccent provides accent) {
+        SelectableTracks(page.tracks)
         DetailScaffold(album.title, listState, threshold = 700, actions = { EntityMenuButton(EntityTarget.OfAlbum(album)) }) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
                 item {

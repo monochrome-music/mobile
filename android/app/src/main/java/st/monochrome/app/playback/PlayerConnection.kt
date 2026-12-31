@@ -299,13 +299,15 @@ class PlayerConnection(context: Context, private val library: Library) {
         }
     }
 
-    fun addToQueue(track: Track) {
-        if (party.blocked()) return
-        if (casting) connect.enqueue(listOf(track), false) else withController { c ->
-            if (c.mediaItemCount == 0) return@withController play(listOf(track))
+    fun addToQueue(track: Track) = addToQueue(listOf(track))
+
+    fun addToQueue(tracks: List<Track>) {
+        if (tracks.isEmpty() || party.blocked()) return
+        if (casting) connect.enqueue(tracks, false) else withController { c ->
+            if (c.mediaItemCount == 0) return@withController play(tracks)
             var at = c.currentMediaItemIndex + 1
             while (at < c.mediaItemCount && c.getMediaItemAt(at).source == QueueSource.Queue) at++
-            c.addMediaItems(at, items(listOf(track), QueueSource.Queue))
+            c.addMediaItems(at, items(tracks, QueueSource.Queue))
         }
     }
 

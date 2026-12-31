@@ -78,8 +78,15 @@ final class LibraryStore {
         let liked = likedIds
         var seen = Set<String>()
         let fresh = tracks.filter { !liked.contains($0.id) && seen.insert($0.id).inserted }
-        fresh.forEach { run(.toggleLike($0)) }
+        if !fresh.isEmpty { run(.setLiked(fresh, true)) }
         return fresh.count
+    }
+    func setLiked(_ tracks: [Track], _ on: Bool) {
+        let liked = likedIds
+        let changed = tracks.filter { liked.contains($0.id) != on }
+        guard !changed.isEmpty else { return }
+        changed.forEach { ScrobbleHook.shared.liked($0, on) }
+        run(.setLiked(changed, on))
     }
     func toggleArtist(_ artist: Artist) { run(.toggleArtist(artist)) }
     func recordPlay(_ track: Track) { run(.recordPlay(track)) }

@@ -2,17 +2,16 @@ import SwiftUI
 
 struct LikedTracksList: View {
     let tracks: [Track]
+    let shown: [Track]
+    @Binding var query: String
     @Environment(PlayerEngine.self) private var player
     @Environment(DownloadStore.self) private var downloads
     @Environment(Router.self) private var router
     @Environment(AppModel.self) private var model
     @Environment(LibraryStore.self) private var library
     @AppStorage("library.likedCards") private var cards = false
-    @State private var query = ""
 
     var body: some View {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        let shown = q.isEmpty ? tracks : PlaylistIO.filter(tracks, query: q).map { tracks[$0] }
         HStack(spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .semibold)).foregroundStyle(Mono.muted)

@@ -181,7 +181,7 @@ private struct AlbumContent: View {
         }
         .modifier(ExtractedAccent(url: album.cover, accent: $accent))
         .overlay(alignment: .topTrailing) { EntityMenuButton(target: .album(album)) }
-        .trackSelectable("album:\(album.id)")
+        .trackSelectable("album:\(album.id)", page.tracks)
         .onAppear { library.recordRecent(.album, id: album.id, title: album.title, subtitle: album.artistLine, artwork: album.artwork) }
     }
 }
@@ -367,7 +367,7 @@ struct CollectionScreen: View {
         DetailScaffold(title: title, tint: tint, threshold: 200) {
             CollectionBody(title: title, tracks: tracks, tint: tint, liked: liked)
         }
-        .trackSelectable(liked ? "liked" : "history")
+        .trackSelectable(liked ? "liked" : "history", tracks)
     }
 }
 
@@ -482,6 +482,7 @@ private struct PlaylistContent: View {
     @State private var reorder = false
     @State private var ask: Ask?
     @State private var order: [KeyedTrack] = []
+    @State private var listed: [Int]?
     @State private var dragging: String?
     @State private var dragOffset: CGFloat = 0
     @State private var moved = 0
@@ -519,13 +520,13 @@ private struct PlaylistContent: View {
                         .zIndex(dragging == r.id ? 1 : 0)
                     }
                 } else {
-                    PlaylistTracks(playlist: playlist, editable: manual, exportable: editable)
+                    PlaylistTracks(playlist: playlist, editable: manual, exportable: editable, order: $listed)
                 }
                 Color.clear.frame(height: 16)
             }
         }
         .modifier(ExtractedAccent(url: playlist.cover ?? playlist.images.first, accent: $accent))
-        .trackSelectable("playlist:\(playlist.id)")
+        .trackSelectable("playlist:\(playlist.id)", listed?.filter { $0 < tracks.count }.map { tracks[$0] } ?? tracks)
         .onAppear {
             order = keyed(playlist.tracks)
             library.recordRecent(.playlist, id: playlist.id, title: playlist.name, subtitle: nil, artwork: playlist.cover ?? playlist.images.first)

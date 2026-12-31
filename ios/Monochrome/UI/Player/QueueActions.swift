@@ -43,7 +43,7 @@ struct QueueActions: View {
     private func likeAll() {
         let missing = player.queueTracks.filter { !library.isLiked($0.id) }
         guard !missing.isEmpty else { return router.showToast(String(localized: "All tracks in queue are already liked")) }
-        missing.forEach(library.toggleLike)
+        library.setLiked(missing, true)
         router.showToast(String(localized: "Added \(missing.count) tracks to Liked"))
     }
 

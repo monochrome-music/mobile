@@ -79,6 +79,7 @@ final class CoreData: MonoData, @unchecked Sendable {
         let pl = core.playlists()
         switch command {
         case .toggleLike(let t): lib.toggleLike(track: .init(t))
+        case let .setLiked(tracks, on): lib.setLiked(tracks: tracks.map(MonochromeCore.Track.init), liked: on)
         case .toggleAlbum(let a): lib.toggleAlbum(album: .init(a))
         case .toggleArtist(let a): lib.toggleArtist(artist: .init(a))
         case .recordPlay(let t): lib.recordPlay(track: .init(t))

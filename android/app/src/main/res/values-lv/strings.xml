@@ -92,6 +92,7 @@
         <item quantity="one">Rindai pievienota %1$d dziesma</item>
         <item quantity="other">Rindai pievienotas %1$d dziesmas</item>
     </plurals>
+    <string name="selection_all">Atlasīt visu</string>
     <string name="selection_like">Iecienīt</string>
     <string name="selection_unlike">Noņemt</string>
     <string name="selection_selected">Atlasīts</string>

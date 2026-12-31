@@ -80,6 +80,7 @@
     <plurals name="selection_added_to_queue">
         <item quantity="other">%1$d lagu ditambahkan ke antrean</item>
     </plurals>
+    <string name="selection_all">Pilih semua</string>
     <string name="selection_like">Sukai</string>
     <string name="selection_unlike">Batal suka</string>
     <string name="selection_selected">Dipilih</string>

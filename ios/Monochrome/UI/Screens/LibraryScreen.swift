@@ -23,11 +23,11 @@ struct LibraryScreen: View {
             PinnedRow()
             tabRow
             TabView(selection: $page) {
-                LikedTracksPage().trackSelectable("library-liked").tag(0)
+                LikedTracksPage().tag(0)
                 AlbumsPage().tag(1)
                 ArtistsPage().tag(2)
                 PlaylistsPage().tag(3)
-                DownloadsPage().trackSelectable("downloads").tag(4)
+                DownloadsPage().tag(4)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
@@ -78,9 +78,12 @@ struct LibraryScreen: View {
 private struct LikedTracksPage: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerEngine.self) private var player
+    @State private var query = ""
 
     var body: some View {
         let tracks = library.state.liked.map(\.value)
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let shown = q.isEmpty ? tracks : PlaylistIO.filter(tracks, query: q).map { tracks[$0] }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if tracks.isEmpty {
@@ -95,10 +98,11 @@ private struct LikedTracksPage: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
                     .padding(.bottom, 8)
-                    LikedTracksList(tracks: tracks)
+                    LikedTracksList(tracks: tracks, shown: shown, query: $query)
                 }
             }
         }
+        .trackSelectable("library-liked", shown)
     }
 }
 
@@ -341,6 +345,7 @@ private struct DownloadsPage: View {
                 Color.clear.frame(height: 8)
             }
         }
+        .trackSelectable("downloads", pending.map(\.track) + done)
         .task(id: downloads.content.usedBytes) {
             free = (try? URL.homeDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
         }

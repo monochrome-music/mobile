@@ -92,6 +92,7 @@
         <item quantity="many">%1$d brani aggiunti alla coda</item>
         <item quantity="other">%1$d brani aggiunti alla coda</item>
     </plurals>
+    <string name="selection_all">Seleziona tutto</string>
     <string name="selection_like">Aggiungi ai Preferiti</string>
     <string name="selection_unlike">Rimuovi dai Preferiti</string>
     <string name="selection_selected">Selezionato</string>

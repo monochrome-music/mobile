@@ -10,7 +10,7 @@ struct PlaylistTracks: View {
     @Environment(Router.self) private var router
     @State private var sort: PlaylistSort = .custom
     @State private var query = ""
-    @State private var order: [Int]?
+    @Binding var order: [Int]?
     @State private var loaded = false
     @State private var suggestions: [Track] = []
     @State private var loading = false

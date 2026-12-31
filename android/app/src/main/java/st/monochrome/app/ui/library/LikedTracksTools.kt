@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.ui.playlist.rememberPlaylistExport
 import st.monochrome.app.ui.playlist.PlaylistExportItems
 import st.monochrome.app.ui.mix.startRadio
@@ -80,6 +81,7 @@ fun LikedTracksList(liked: List<SavedTrack>, contentPadding: PaddingValues) {
     var query by rememberSaveable { mutableStateOf("") }
     val q = query.trim()
     val shown = remember(tracks, q) { if (q.isEmpty()) tracks else PlaylistIO.filter(tracks, q).map { tracks[it] } }
+    SelectableTracks(shown)
 
     if (tracks.isEmpty()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {

@@ -7,8 +7,23 @@ final class TrackSelection {
 
     private(set) var scope: String?
     private(set) var tracks: [Track] = []
+    private var lists: [String: [Track]] = [:]
 
     var active: Bool { scope != nil }
+
+    var canSelectAll: Bool {
+        guard let scope, let list = lists[scope] else { return false }
+        let picked = Set(tracks.map(\.id))
+        return list.contains { !picked.contains($0.id) }
+    }
+
+    func offer(_ list: [Track], in scope: String) { lists[scope] = list }
+
+    func selectAll() {
+        guard let scope, let list = lists[scope] else { return }
+        var seen = Set<String>()
+        tracks = (list + tracks).filter { seen.insert($0.id).inserted }
+    }
 
     func contains(_ track: Track) -> Bool { tracks.contains { $0.id == track.id } }
 
@@ -42,8 +57,10 @@ final class TrackSelection {
 }
 
 extension View {
-    func trackSelectable(_ scope: String) -> some View {
+    func trackSelectable(_ scope: String, _ tracks: [Track]) -> some View {
         environment(\.selectionScope, scope)
+            .onAppear { TrackSelection.shared.offer(tracks, in: scope) }
+            .onChange(of: tracks) { _, list in TrackSelection.shared.offer(list, in: scope) }
             .onDisappear { TrackSelection.shared.end(scope) }
     }
 }
@@ -69,10 +86,17 @@ struct SelectionBar: View {
     var body: some View {
         if selection.active {
             let tracks = selection.tracks
+            let liked = allLiked(tracks)
             VStack(spacing: 8) {
                 HStack {
                     Text("\(tracks.count) selected").mono(.titleMedium).foregroundStyle(Mono.text)
                     Spacer()
+                    if selection.canSelectAll {
+                        Button("Select all") { selection.selectAll() }
+                            .font(ThemeLook.fixed(size: 14, weight: .semibold))
+                            .foregroundStyle(Mono.text)
+                            .padding(.trailing, 12)
+                    }
                     Button("Clear") { selection.clear() }
                         .font(ThemeLook.fixed(size: 14, weight: .semibold))
                         .foregroundStyle(Mono.muted)
@@ -83,7 +107,7 @@ struct SelectionBar: View {
                     }
                     item("text.badge.plus", "Add to queue") {
                         if player.blocked { return }
-                        tracks.forEach(player.addToQueue)
+                        player.addToQueue(tracks)
                         router.showToast(String(localized: "Added \(tracks.count) tracks to queue"))
                     }
                     item("plus.circle", "Add to playlist") {
@@ -93,10 +117,9 @@ struct SelectionBar: View {
                         downloads.download(tracks)
                         router.showToast(String(localized: "Downloading \(tracks.count) tracks"))
                     }
-                    item(allLiked(tracks) ? "heart.fill" : "heart", allLiked(tracks) ? "Unlike" : "Like") {
-                        let unlike = allLiked(tracks)
-                        for t in tracks where library.isLiked(t.id) == unlike { library.toggleLike(t) }
-                        router.showToast(unlike ? String(localized: "Removed from Liked Songs") : String(localized: "Added to Liked Songs"))
+                    item(liked ? "heart.fill" : "heart", liked ? "Unlike" : "Like") {
+                        library.setLiked(tracks, !liked)
+                        router.showToast(liked ? String(localized: "Removed from Liked Songs") : String(localized: "Added to Liked Songs"))
                     }
                 }
             }
@@ -111,7 +134,7 @@ struct SelectionBar: View {
     }
 
     private func allLiked(_ tracks: [Track]) -> Bool {
-        !tracks.isEmpty && tracks.allSatisfy { library.isLiked($0.id) }
+        !tracks.isEmpty && library.likedIds.isSuperset(of: tracks.map(\.id))
     }
 
     private func item(_ icon: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {

@@ -1678,6 +1678,9 @@
 /* Settings row / screen title: sending listening history to Last.fm etc. Short. Used in ScrobblingScreen, SettingsScreens. */
 "Scrobbling" = "تسجيل الاستماعات";
 
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "تحديد الكل";
+
 /* Toast after adding the selected tracks to the play queue. Used in TrackSelection. */
 "Added %lld tracks to queue" = "تمت إضافة %lld أغنية إلى قائمة الانتظار";
 

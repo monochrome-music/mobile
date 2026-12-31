@@ -17,8 +17,15 @@ class Library internal constructor(private val core: CoreLibrary, val state: Sta
     fun likeAll(tracks: List<Track>): Int {
         val liked = state.value.likedIds
         val fresh = tracks.distinctBy { it.id }.filter { it.id !in liked }
-        fresh.forEach(core::toggleLike)
+        core.setLiked(fresh, true)
         return fresh.size
+    }
+
+    fun setLiked(tracks: List<Track>, liked: Boolean) {
+        val now = state.value.likedIds
+        val changed = tracks.filter { (it.id in now) != liked }
+        changed.forEach { ScrobbleHook.liked(it, liked) }
+        core.setLiked(changed, liked)
     }
 
     fun toggleArtist(artist: Artist) = core.toggleArtist(artist)

@@ -4,6 +4,7 @@ use crate::playlists::UserPlaylist;
 use crate::rt::now_ms;
 use crate::store::Store;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -155,6 +156,20 @@ impl Library {
     }
 }
 
+fn with_liked(s: &LibraryState, tracks: Vec<Track>, liked: bool, now: i64) -> Option<LibraryState> {
+    let mut n = s.clone();
+    if liked {
+        let mut seen: HashSet<String> = s.liked.iter().map(|t| t.track.id.clone()).collect();
+        let mut fresh: Vec<Track> = tracks.into_iter().filter(|t| seen.insert(t.id.clone())).collect();
+        fresh.reverse();
+        n.liked = fresh.into_iter().enumerate().map(|(i, track)| SavedTrack { track, at: now - i as i64 }).chain(n.liked).collect();
+    } else {
+        let ids: HashSet<&str> = tracks.iter().map(|t| t.id.as_str()).collect();
+        n.liked.retain(|t| !ids.contains(t.track.id.as_str()));
+    }
+    (n.liked.len() != s.liked.len()).then_some(n)
+}
+
 #[uniffi::export]
 impl Library {
     pub fn state(&self) -> LibraryState {
@@ -179,6 +194,10 @@ impl Library {
             }
             Some(n)
         })
+    }
+
+    pub fn set_liked(&self, tracks: Vec<Track>, liked: bool) {
+        self.edit(|s| with_liked(s, tracks, liked, now_ms()))
     }
 
     pub fn toggle_album(&self, album: Album) {
@@ -309,6 +328,19 @@ mod tests {
         assert!(s.autoplay);
         assert_eq!(s.recents[0].subtitle, "");
         assert_eq!(s.quality, StreamQuality::Lossless);
+    }
+
+    #[test]
+    fn set_liked_adds_once_and_removes_together() {
+        let t = |id: &str| -> Track { serde_json::from_str(&format!(r#"{{"id":"{id}","title":"T","artists":[],"durationMs":1}}"#)).unwrap() };
+        let ids = |s: &LibraryState| s.liked.iter().map(|l| l.track.id.clone()).collect::<Vec<_>>();
+        let s = with_liked(&LibraryState::default(), vec![t("a")], true, 10).unwrap();
+        let s = with_liked(&s, vec![t("b"), t("a"), t("c"), t("b")], true, 20).unwrap();
+        assert_eq!(ids(&s), ["c", "b", "a"]);
+        assert_eq!(s.liked.iter().map(|l| l.at).collect::<Vec<_>>(), [20, 19, 10]);
+        assert!(with_liked(&s, vec![t("a")], true, 30).is_none());
+        let s = with_liked(&s, vec![t("a"), t("c"), t("x")], false, 30).unwrap();
+        assert_eq!(ids(&s), ["b"]);
     }
 
     #[test]

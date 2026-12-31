@@ -202,13 +202,15 @@ final class PlayerEngine {
         queueChanged()
     }
 
-    func addToQueue(_ track: Track) {
+    func addToQueue(_ track: Track) { addToQueue([track]) }
+
+    func addToQueue(_ tracks: [Track]) {
         if blocked { return }
-        guard active else { return play([track]) }
-        if casting { return castAdd(track, next: false) }
+        guard active else { return play(tracks) }
+        if casting { return tracks.forEach { castAdd($0, next: false) } }
         var at = index + 1
         while at < items.count, items[at].source == .queue { at += 1 }
-        items.insert(QueueItem(track: track, source: .queue, from: nil, seq: seq()), at: at)
+        items.insert(contentsOf: tracks.map { QueueItem(track: $0, source: .queue, from: nil, seq: seq()) }, at: at)
         queueChanged()
     }
 

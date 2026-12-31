@@ -141,6 +141,9 @@
 "Unpinned from Library" = "已从音乐库取消固定";
 "Pinned" = "已固定";
 "%lld selected" = "已选择 %lld 项";
+/* Button of the multi-select bar: selects every track in the list. Short. Used in TrackSelection. */
+"Select all" = "全选";
+
 "Added %lld tracks to queue" = "已将 %lld 首歌曲添加到播放队列";
 "Downloading %lld tracks" = "正在下载 %lld 首歌曲";
 "Unlike" = "取消喜欢";

@@ -1,5 +1,6 @@
 package st.monochrome.app.ui.library
 
+import st.monochrome.app.ui.components.SelectableTracks
 import st.monochrome.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -67,6 +68,7 @@ fun CollectionScreen(kind: String, contentPadding: PaddingValues) {
         "history" -> lib.history.map { it.track }
         else -> emptyList()
     }
+    SelectableTracks(tracks)
     val tint = if (kind == "liked") Color(0xFF8A8A8A) else Color(0xFF4A4A4A)
 
     DetailScaffold(title, listState, threshold = 240) {
